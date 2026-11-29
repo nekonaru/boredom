@@ -16,6 +16,10 @@ Boredom turns routine into rituals, with a weekly challenge, bingo, and a fuller
 - **CSV export.** Share your completion history as a CSV file through the existing share sheet.
 - **Import preview.** Confirm the contents of a backup before replacing current data.
 
+## Bug fixes
+
+- **CSV export no longer evaluates formulas.** Fields beginning with `=`, `+`, `-` or `@` are prefixed with an apostrophe before export.
+
 ## v5.2.0
 
 Boredom gets mission packs, decks, a deeper reroll economy, and better backups.

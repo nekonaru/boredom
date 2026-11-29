@@ -272,6 +272,28 @@ void main() {
       );
     });
 
+    test('leading formula characters are neutralized', () {
+      for (final prefix in ['=', '+', '-', '@']) {
+        expect(CsvExport.escape('${prefix}SUM(A1:A9)'),
+            "'${prefix}SUM(A1:A9)");
+      }
+      // A leading apostrophe must be quoted but not doubled.
+      expect(CsvExport.escape("'already quoted"), "'already quoted");
+      // Only the first character is treated as a formula marker.
+      expect(CsvExport.escape('safe=formula'), 'safe=formula');
+
+      final csv = CsvExport.buildCsv([
+        entry(
+          id: 'm4',
+          title: '=HYPERLINK("http://example.com")',
+          at: DateTime(2026, 1, 4),
+          outcome: MissionOutcome.done,
+        ),
+      ]);
+      expect(csv, contains("'=HYPERLINK"));
+      expect(csv, isNot(contains(',=HYPERLINK')));
+    });
+
     test('empty export keeps the header and code does not alter values', () {
       expect(CsvExport.buildCsv([]), 'id,title,category,outcome,xp,completedAt\n');
       final csv = CsvExport.buildCsv(

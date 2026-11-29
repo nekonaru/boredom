@@ -11,12 +11,19 @@ class CsvExport {
   /// A field is wrapped in double quotes when it contains a comma, a double
   /// quote, a carriage return or a line feed. Embedded quotes are doubled.
   static String escape(String value) {
-    final needsQuotes = value.contains(',') ||
-        value.contains('"') ||
-        value.contains('\r') ||
-        value.contains('\n');
-    if (!needsQuotes) return value;
-    return '"${value.replaceAll('"', '""')}"';
+    // Spreadsheet apps evaluate a leading =, +, - or @ as a formula. Mission
+    // titles can be user written or come from an imported backup, so a plain
+    // RFC4180 quote is not enough: neutralize the first character.
+    var safe = value;
+    if (safe.isNotEmpty && '=+-@'.contains(safe[0])) {
+      safe = "'$safe";
+    }
+    final needsQuotes = safe.contains(',') ||
+        safe.contains('"') ||
+        safe.contains('\r') ||
+        safe.contains('\n');
+    if (!needsQuotes) return safe;
+    return '"${safe.replaceAll('"', '""')}"';
   }
 
   /// Builds one CSV document from [entries], header first, one row per entry.

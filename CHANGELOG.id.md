@@ -16,6 +16,10 @@ Boredom mengubah rutinitas menjadi ritual, dengan tantangan mingguan, bingo, dan
 - **Ekspor CSV.** Bagikan riwayat penyelesaian sebagai file CSV lewat sheet berbagi yang sudah ada.
 - **Pratinjau impor.** Konfirmasi isi cadangan sebelum mengganti data saat ini.
 
+## Perbaikan bug
+
+- **Ekspor CSV tidak lagi mengevaluasi formula.** Field yang diawali `=`, `+`, `-`, atau `@` diberi awalan apostrop sebelum diekspor.
+
 ## v5.2.0
 
 Boredom mendapat mission pack, deck, ekonomi reroll yang lebih dalam, dan cadangan yang lebih lengkap.
