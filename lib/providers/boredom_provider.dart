@@ -694,17 +694,34 @@ class BoredomProvider extends ChangeNotifier {
         DayPart.night => TimeBudget.fifteenMin,
       };
 
-  /// Rolls one mission from a specific category, ignoring the current filter
-  /// but still honoring the recent-play and dislike guards.
+  /// Rolls one mission from a specific category, ignoring the user's other
+  /// filters but still honoring month, chaos, recent-play, dislike and mute
+  /// guards through the normal generator.
   Future<bool> rollFromCategory(String categoryName) async {
     if (currentMission != null) return false;
-    final pool = MissionCatalog.all
+    // Strict guard: a category whose catalog entries are all disliked or
+    // recently played must not silently fall back to a disliked mission.
+    final available = MissionCatalog.all
         .where((m) => m.category.name == categoryName)
         .where((m) => !recentMissionIds.contains(m.id))
         .where((m) => !dislikedIds.contains(m.id))
         .toList();
-    if (pool.isEmpty) return false;
-    final mission = pool[_random.nextInt(pool.length)];
+    if (available.isEmpty) return false;
+    final excluded = MissionCategory.values
+        .map((c) => c.name)
+        .where((name) => name != categoryName)
+        .toSet();
+    final mission = MissionService.generate(
+      const MissionFilter(
+        mood: Mood.normal,
+        timeBudget: TimeBudget.twoHourPlus,
+        location: LocationType.anywhere,
+        energy: EnergyLevel.medium,
+      ),
+      excludeIds: {...recentMissionIds, ...dislikedIds},
+      categoryCounts: progress.categoryCounts,
+      excludeCategories: excluded,
+    );
     _missionCounter++;
     currentMission = MissionInstance(
       mission: mission,
@@ -1468,6 +1485,16 @@ class BoredomProvider extends ChangeNotifier {
 
   // ---------------- Backup ----------------
 
+  /// Parses an enum name from a backup, falling back when the value is
+  /// missing or from a newer build. Keeps restores forward compatible.
+  static T _parseEnum<T>(Object? value, List<T> values, T fallback) {
+    if (value is! String) return fallback;
+    for (final item in values) {
+      if ((item as Enum).name == value) return item;
+    }
+    return fallback;
+  }
+
   /// Serializes everything needed to restore this device state.
   Future<String> exportBackup() async {
     final data = {
@@ -1507,6 +1534,15 @@ class BoredomProvider extends ChangeNotifier {
         'enabled': reminderEnabled,
         'hour': reminderHour,
         'minute': reminderMinute,
+      },
+      // These were previously only on device, so a phone switch lost them.
+      'settings': {
+        'haptics': hapticsEnabled,
+        'onboardingDone': onboardingDone,
+        'defaultMood': defaultMood.name,
+        'defaultTime': defaultTime.name,
+        'defaultLocation': defaultLocation.name,
+        'defaultEnergy': defaultEnergy.name,
       },
     };
     return _encodeJson(data);
@@ -1662,6 +1698,39 @@ class BoredomProvider extends ChangeNotifier {
         reminderEnabled = wantEnabled;
         reminderHour = safeHour;
         reminderMinute = safeMinute;
+      }
+      // Older backups have no settings block; keep current values in that
+      // case instead of silently resetting the user's preferences.
+      final settings = data['settings'] as Map?;
+      if (settings != null) {
+        hapticsEnabled = settings['haptics'] == true;
+        onboardingDone = settings['onboardingDone'] == true;
+        defaultMood = _parseEnum<Mood>(
+          settings['defaultMood'],
+          Mood.values,
+          Mood.normal,
+        );
+        defaultTime = _parseEnum<TimeBudget>(
+          settings['defaultTime'],
+          TimeBudget.values,
+          TimeBudget.thirtyMin,
+        );
+        defaultLocation = _parseEnum<LocationType>(
+          settings['defaultLocation'],
+          LocationType.values,
+          LocationType.anywhere,
+        );
+        defaultEnergy = _parseEnum<EnergyLevel>(
+          settings['defaultEnergy'],
+          EnergyLevel.values,
+          EnergyLevel.medium,
+        );
+        await storage.saveHapticsEnabled(hapticsEnabled);
+        await storage.setOnboardingDone(onboardingDone);
+        await storage.saveDefaultMood(defaultMood.name);
+        await storage.saveDefaultTime(defaultTime.name);
+        await storage.saveDefaultLocation(defaultLocation.name);
+        await storage.saveDefaultEnergy(defaultEnergy.name);
       }
       _missionCounter = history.length;
       _clearUndo();
