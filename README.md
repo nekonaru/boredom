@@ -64,6 +64,9 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Difficulty filter** | Narrow rolls to one to five stars, with a safe fallback |
 | **Inbox and decks** | Save missions, group them into decks, and roll a whole deck |
 | **Reroll tokens** | Streak milestones grant bonus rerolls on top of the daily budget |
+| **First mission bonus** | The first active mission of each day pays a small XP bonus |
+| **Weekly challenge** | One rotating challenge per ISO week with a larger reward |
+| **Bingo** | A weekly category card marked by your completions |
 | **Custom missions** | Create your own missions with your own XP rewards |
 | **Favorites** | Pin catalog missions to find them again fast |
 | **Dislikes** | Downvote missions so the generator stops rolling them |
@@ -78,7 +81,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Streaks** | Daily streak plus longest streak, with a 1-day grace period, freeze tokens, and an at-risk warning |
 | **Milestone bonus** | Extra XP every time you cross a 10-level boundary |
 | **Quest chains** | 4 multi-step arcs ("Touch Grass Arc", "Creator Arc", "Reset Arc", "Deep Work Arc") with a big final reward |
-| **Achievements** | 35 achievements, progress-based and event-based (like "Night Owl") |
+| **Achievements** | 35 achievements, progress-based and event-based (like "Night Owl"), filterable by state |
 | **Daily challenge** | One special challenge per day, same for everyone on the same date, big XP reward |
 
 ### Statistics and History
@@ -93,6 +96,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Journal reflections** | Add a private note and mood to a completed mission, carried in backups |
 | **Do it again** | Reopen a catalog mission from History without paying XP until you accept it again |
 | **Quick find** | Search missions and history from one sheet on Home |
+| **Journal viewer** | Read all reflections in one place, newest first |
+| **Monthly calendar** | See which days you were active in the current month |
 | **Data transparency** | History states how many entries are stored and how many you are viewing, dates show the year when it differs, and orphaned favorites can be cleaned up |
 
 ### Data and Safety
@@ -101,7 +106,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 |---------|-------------|
 | **Undo** | 5-minute window to restore the last completion |
 | **Full undo** | 5-minute undo for missions, daily challenges, chain steps, and custom missions |
-| **Backup and restore** | Export all local data as text, import it back (phone-switch friendly, no account needed) |
+| **Backup and restore** | Export all local data as text, preview before import, import back (phone-switch friendly, no account needed) |
+| **CSV export** | Share completion history as a CSV file |
 
 ### Reminders and Sharing
 

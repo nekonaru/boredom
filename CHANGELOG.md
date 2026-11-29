@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.3.0
+
+Boredom turns routine into rituals, with a weekly challenge, bingo, and a fuller reflection view.
+
+## New features
+
+- **First mission bonus.** The first active mission of each calendar day pays a small XP bonus.
+- **Weekly challenge.** One of three rotating challenges per ISO week, each tied to a category with a larger reward.
+- **Boredom Bingo.** A 3x3 category card for the week, marked by your completions, with eight possible lines.
+- **Journal viewer.** Read all reflections in one place, newest first, with mood labels.
+- **Category mastery.** See mastery levels for your most played categories on Stats.
+- **Monthly activity calendar.** A seven-column day grid for the current month on Stats.
+- **Achievement filters.** Show all, unlocked, or locked achievements.
+- **CSV export.** Share your completion history as a CSV file through the existing share sheet.
+- **Import preview.** Confirm the contents of a backup before replacing current data.
+
 ## v5.2.0
 
 Boredom gets mission packs, decks, a deeper reroll economy, and better backups.
