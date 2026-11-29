@@ -54,13 +54,16 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 
 | Feature | Description |
 |---------|-------------|
-| **Mission generator** | Random mission from a 64-mission catalog (54 core + 10 Daily Wellness), matched to mood, time, location, and energy, weighted toward least-played categories, with seasonal missions and smart fallback so you always get one |
+| **Mission generator** | Random mission from an 85-mission catalog, matched to mood, time, location, energy, and difficulty, weighted toward least-played categories, with seasonal missions and smart fallback so you always get one |
 | **Chaos Mode** | Ignores all filters, unlocks chaos-only missions |
-| **Accept / reroll** | Accept missions for XP, reroll up to 3x per day |
+| **Accept / reroll** | Accept missions for XP, reroll up to 3x per day plus earned tokens |
 | **Quick wins** | Narrow rolls to missions of 15 minutes or less |
 | **Only favorites** | Restrict rolls to pinned missions, with a safe fallback when none exist |
 | **Time of day** | Let morning, afternoon, evening, or night nudge the mission length |
-| **Inbox** | Save missions for later and roll them when you are ready |
+| **Mission packs** | Four themed packs that steer rolls toward a mood or goal |
+| **Difficulty filter** | Narrow rolls to one to five stars, with a safe fallback |
+| **Inbox and decks** | Save missions, group them into decks, and roll a whole deck |
+| **Reroll tokens** | Streak milestones grant bonus rerolls on top of the daily budget |
 | **Custom missions** | Create your own missions with your own XP rewards |
 | **Favorites** | Pin catalog missions to find them again fast |
 | **Dislikes** | Downvote missions so the generator stops rolling them |

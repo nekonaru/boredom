@@ -55,13 +55,16 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Generator misi** | Misi acak dari katalog 64 misi (54 misi inti + 10 Daily Wellness), disesuaikan dengan mood, waktu, lokasi, dan energi, diberi bobot ke kategori yang paling jarang dimainkan, dengan misi musiman dan fallback cerdas sehingga kamu selalu dapat satu |
+| **Generator misi** | Misi acak dari katalog 85 misi, disesuaikan dengan mood, waktu, lokasi, energi, dan kesulitan, diberi bobot ke kategori yang paling jarang dimainkan, dengan misi musiman dan fallback cerdas sehingga kamu selalu dapat satu |
 | **Chaos Mode** | Mengabaikan semua filter, membuka misi khusus chaos |
-| **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari |
+| **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari plus token yang diperoleh |
 | **Quick wins** | Persempit hasil ke misi berdurasi 15 menit atau kurang |
 | **Hanya favorit** | Batasi roll pada misi yang disematkan, dengan fallback aman bila belum ada |
 | **Waktu hari** | Pagi, siang, sore, atau malam membantu menyesuaikan panjang misi |
-| **Inbox** | Simpan misi untuk nanti dan putar saat kamu siap |
+| **Mission pack** | Empat pack tematik yang mengarahkan roll pada mood atau tujuan |
+| **Filter kesulitan** | Persempit roll ke satu sampai lima bintang, dengan fallback aman |
+| **Inbox dan deck** | Simpan misi, kelompokkan ke dalam deck, lalu roll satu deck penuh |
+| **Token reroll** | Milestone streak memberi reroll tambahan di atas kuota harian |
 | **Misi kustom** | Buat misimu sendiri dengan hadiah XP sesukamu |
 | **Favorit** | Sematkan misi katalog agar mudah ditemukan lagi |
 | **Dislike** | Beri downvote pada misi agar generator berhenti memunculkannya |
