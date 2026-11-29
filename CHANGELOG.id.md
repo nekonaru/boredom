@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.4.0
+
+Cadangan mendapat validasi ketat, undo mendapat pengaturan, dan aplikasi mendapat petunjuk sekali pakai serta aksesibilitas yang lebih baik.
+
+## Fitur baru
+
+- **Cadangan versi 3 dengan validasi.** Pemulihan diperiksa untuk ukuran, kedalaman, bentuk, dan nilai mustahil sebelum diterapkan. Cadangan versi 1 dan 2 tetap bisa dipulihkan.
+- **Pengaturan jendela undo.** Pilih jendela undo 5, 15, atau 30 menit di Profile; tetap tersimpan setelah restart dan ikut dalam cadangan.
+- **Coachmark sekali pakai.** Petunjuk singkat menjelaskan mission pack saat filter pertama kali terlihat. Petunjuk yang ditutup tidak muncul lagi.
+- **Tombol ikon aksesibel.** Aksi di header kini punya label pembaca layar yang jelas dan area sentuh minimal 44x44.
+
 ## v5.3.0
 
 Boredom mengubah rutinitas menjadi ritual, dengan tantangan mingguan, bingo, dan tampilan renungan yang lebih lengkap.

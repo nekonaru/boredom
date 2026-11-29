@@ -286,6 +286,22 @@ class AppStrings {
   String get achievementFilterAll => _pick('All', 'Semua');
   String get achievementFilterUnlocked => _pick('Unlocked', 'Terbuka');
   String get achievementFilterLocked => _pick('Locked', 'Terkunci');
+  String get undoWindowTitle => _pick('Undo window', 'Jendela undo');
+  String get undoWindowDesc => _pick(
+        'How long a completion can be restored.',
+        'Berapa lama penyelesaian bisa dikembalikan.',
+      );
+  String undoMinutes(int minutes) =>
+      _pick('$minutes minutes', '$minutes menit');
+  String get coachmarkPacks => _pick(
+        'Mission packs steer your next roll toward a theme.',
+        'Mission pack mengarahkan roll berikutnya ke sebuah tema.',
+      );
+  String get coachmarkDecks => _pick(
+        'Group saved missions into decks, then roll a whole deck.',
+        'Kelompokkan misi tersimpan ke deck, lalu roll satu deck penuh.',
+      );
+  String get gotIt => _pick('Got it', 'Mengerti');
   String get dayPartTitle => _pick('Time of day', 'Waktu hari ini');
   String get dayPartAny => _pick('Anytime', 'Kapan saja');
   String get dayPartMorning => _pick('Morning', 'Pagi');

@@ -15,6 +15,8 @@ import '../widgets/selector_row.dart';
 import '../widgets/xp_bar.dart';
 import '../widgets/mission_sheet.dart';
 import '../widgets/quick_find.dart';
+import '../widgets/coachmark.dart';
+import '../widgets/accessible.dart';
 import '../widgets/daily_challenge_card.dart';
 import '../widgets/weekly_summary.dart';
 import '../widgets/weekly_insights.dart';
@@ -187,6 +189,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final rerollTokens = context.select<BoredomProvider, int>(
       (p) => p.progress.rerollTokens,
     );
+    final seenCoachmarks = context.select<BoredomProvider, Set<String>>(
+      (p) => p.seenCoachmarks,
+    );
     final freezeTokens = context.select<BoredomProvider, int>(
       (p) => p.progress.freezeTokens,
     );
@@ -212,12 +217,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 ),
                 const Spacer(),
-                IconButton(
-                  onPressed: () => showQuickFind(context),
-                  icon: Icon(Icons.search, color: pal.textSecondary),
+                AccessibleIconButton(
+                  icon: Icons.search,
+                  color: pal.textSecondary,
                   tooltip: s.quickFindTitle,
-                  constraints: const BoxConstraints(),
-                  padding: const EdgeInsets.symmetric(horizontal: AppKit.sm),
+                  onPressed: () => showQuickFind(context),
                 ),
                 if (progress.streakDays > 0)
                   AppKit.card(
@@ -342,7 +346,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
             // Filters - collapsed into one expandable card so the screen
             // does not scroll for miles before reaching the primary action.
-            AppKit.card(
+            CoachmarkHost(
+              id: 'packs',
+              message: s.coachmarkPacks,
+              enabled: true,
+              seen: seenCoachmarks,
+              onSeen: (id) => actions.markCoachmarkSeen(id),
+              child: AppKit.card(
               color: pal.surface,
               child: Column(
                 children: [
@@ -532,6 +542,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ],
                 ],
               ),
+            ),
             ),
             const SizedBox(height: AppKit.xl),
 

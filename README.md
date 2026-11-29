@@ -108,6 +108,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Full undo** | 5-minute undo for missions, daily challenges, chain steps, and custom missions |
 | **Backup and restore** | Export all local data as text, preview before import, import back (phone-switch friendly, no account needed) |
 | **CSV export** | Share completion history as a CSV file |
+| **Backup validation** | Restores are checked for size, depth, and invalid values before applying |
+| **Undo window** | Choose a 5, 15, or 30 minute undo window |
 
 ### Reminders and Sharing
 
@@ -125,6 +127,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **English and Indonesian UI** | English by default, switch to Bahasa Indonesia in Profile |
 | **Light and dark themes** | Dark by default, light mode plus 5 accent colors in Profile |
 | **Haptic feedback** | Tiny vibration on taps and completions, toggleable |
+| **Accessible controls** | Screen reader labels, 44x44 touch targets, and one-time hints |
 
 ---
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.4.0
+
+Backups get strict validation, undo gets a setting, and the app gains one-time hints and better accessibility.
+
+## New features
+
+- **Backup version 3 with validation.** Restores are checked for size, depth, shape, and impossible values before anything is applied. Version 1 and 2 backups still import.
+- **Undo window setting.** Choose a 5, 15, or 30 minute undo window in Profile; it survives restarts and travels in backups.
+- **One-time coachmarks.** A short hint explains mission packs the first time the filters are seen. Dismissed hints stay dismissed.
+- **Accessible icon buttons.** Header actions now have explicit screen reader labels and a minimum 44x44 touch target.
+
 ## v5.3.0
 
 Boredom turns routine into rituals, with a weekly challenge, bingo, and a fuller reflection view.

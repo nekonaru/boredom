@@ -15,6 +15,7 @@ import '../services/mission_catalog.dart';
 import '../services/mission_pack_catalog.dart';
 import '../services/daily_ritual.dart';
 import '../services/bingo.dart';
+import '../services/backup_validator.dart';
 import '../services/storage_service.dart';
 import '../services/achievement_catalog.dart';
 import '../services/daily_challenge_catalog.dart';
@@ -30,6 +31,8 @@ final math.Random _random = math.Random();
 const int kMaxPinnedAchievements = 3;
 
 /// Undo window for restoring the last completed mission.
+/// Default undo window. Kept for callers that need a stable reference; the
+/// actual window is [BoredomProvider.undoWindow] and can be changed in Profile.
 const Duration kUndoWindow = Duration(minutes: 5);
 
 class BoredomProvider extends ChangeNotifier {
@@ -135,6 +138,13 @@ class BoredomProvider extends ChangeNotifier {
   List<SavedMission> savedMissions = [];
   bool quickWinsOnly = false;
   bool favoritesOnly = false;
+
+  /// How long a completion can be undone. Persisted so a changed preference
+  /// survives a restart. Default matches the historical five minutes.
+  Duration undoWindow = kUndoWindow;
+
+  /// Ids of coachmarks the user has already dismissed.
+  Set<String> seenCoachmarks = {};
   DayPart selectedDayPart = DayPart.any;
   bool reminderEnabled = false;
   int reminderHour = 19;
@@ -220,6 +230,8 @@ class BoredomProvider extends ChangeNotifier {
       storage.loadDefaultEnergy(),
       storage.loadPinnedAchievements(),
       storage.loadJournal(),
+      storage.loadUndoMinutes(),
+      storage.loadCoachmarks(),
     ]);
     progress = results[0] as UserProgress;
     history = results[1] as List<CompletedMission>;
@@ -244,6 +256,11 @@ class BoredomProvider extends ChangeNotifier {
     final loadedEnergy = results[19] as String?;
     pinnedAchievements = (results[20] as Set<String>?) ?? {};
     journal = results[21] as List<JournalEntry>;
+    final undoMinutes = results[22] as int?;
+    if (undoMinutes != null) {
+      undoWindow = Duration(minutes: undoMinutes.clamp(1, 30));
+    }
+    seenCoachmarks = results[23] as Set<String>;
     if (loadedMood != null) {
       defaultMood = Mood.values.firstWhere(
         (m) => m.name == loadedMood,
@@ -532,7 +549,7 @@ class BoredomProvider extends ChangeNotifier {
 
   bool get canUndo {
     if (_undoAt == null) return false;
-    return DateTime.now().difference(_undoAt!) <= kUndoWindow;
+    return DateTime.now().difference(_undoAt!) <= undoWindow;
   }
 
   // ---------------- Selectors ----------------
@@ -691,6 +708,20 @@ class BoredomProvider extends ChangeNotifier {
 
   void setDifficulty(int difficulty) {
     selectedDifficulty = difficulty.clamp(0, 5);
+    notifyListeners();
+  }
+
+  Future<void> markCoachmarkSeen(String id) async {
+    if (seenCoachmarks.contains(id)) return;
+    seenCoachmarks = {...seenCoachmarks, id};
+    await StorageService.instance.saveCoachmarks(seenCoachmarks);
+    notifyListeners();
+  }
+
+  Future<void> setUndoMinutes(int minutes) async {
+    final safe = minutes.clamp(1, 30);
+    undoWindow = Duration(minutes: safe);
+    await StorageService.instance.saveUndoMinutes(safe);
     notifyListeners();
   }
 
@@ -1553,7 +1584,7 @@ class BoredomProvider extends ChangeNotifier {
   Future<String> exportBackup() async {
     final data = {
       'app': 'boredom',
-      'version': 2,
+      'version': BackupValidator.currentVersion,
       'exportedAt': DateTime.now().toIso8601String(),
       'progress': progress.toJson(),
       'history': history.map((e) => e.toJson()).toList(),
@@ -1597,6 +1628,7 @@ class BoredomProvider extends ChangeNotifier {
         'defaultTime': defaultTime.name,
         'defaultLocation': defaultLocation.name,
         'defaultEnergy': defaultEnergy.name,
+        'undoMinutes': undoWindow.inMinutes,
       },
     };
     return _encodeJson(data);
@@ -1611,6 +1643,10 @@ class BoredomProvider extends ChangeNotifier {
   /// half-applied.
   Future<bool> importBackup(String text) async {
     try {
+      // Structural gate before any assignment. Accepts legacy v1 and v2
+      // payloads; unknown keys are preserved and missing ones default safely.
+      final validated = BackupValidator.validate(text.trim());
+      if (validated == null) return false;
       final data = _decodeJson(text.trim());
       if (data['app'] != 'boredom' || data['progress'] == null) return false;
       final storage = StorageService.instance;
@@ -1785,6 +1821,11 @@ class BoredomProvider extends ChangeNotifier {
         await storage.saveDefaultTime(defaultTime.name);
         await storage.saveDefaultLocation(defaultLocation.name);
         await storage.saveDefaultEnergy(defaultEnergy.name);
+        final restoredUndo = (settings['undoMinutes'] as num?)?.toInt();
+        if (restoredUndo != null) {
+          undoWindow = Duration(minutes: restoredUndo.clamp(1, 30));
+          await storage.saveUndoMinutes(restoredUndo.clamp(1, 30));
+        }
       }
       _missionCounter = history.length;
       _clearUndo();
