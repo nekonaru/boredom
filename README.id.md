@@ -65,6 +65,9 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Filter kesulitan** | Persempit roll ke satu sampai lima bintang, dengan fallback aman |
 | **Inbox dan deck** | Simpan misi, kelompokkan ke dalam deck, lalu roll satu deck penuh |
 | **Token reroll** | Milestone streak memberi reroll tambahan di atas kuota harian |
+| **Bonus misi pertama** | Misi aktif pertama tiap hari memberi bonus XP kecil |
+| **Tantangan mingguan** | Satu tantangan bergilir per minggu ISO dengan hadiah lebih besar |
+| **Bingo** | Kartu kategori mingguan yang ditandai oleh penyelesaianmu |
 | **Misi kustom** | Buat misimu sendiri dengan hadiah XP sesukamu |
 | **Favorit** | Sematkan misi katalog agar mudah ditemukan lagi |
 | **Dislike** | Beri downvote pada misi agar generator berhenti memunculkannya |
@@ -79,7 +82,7 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Streak** | Streak harian plus streak terpanjang, dengan masa tenggang 1 hari, token freeze, dan peringatan saat terancam putus |
 | **Bonus milestone** | XP tambahan setiap kali melewati batas 10 level |
 | **Quest chain** | 4 alur multi-langkah ("Touch Grass Arc", "Creator Arc", "Reset Arc", "Deep Work Arc") dengan hadiah akhir besar |
-| **Achievement** | 35 achievement, berbasis progres dan berbasis kejadian (seperti "Night Owl") |
+| **Achievement** | 35 achievement, berbasis progres dan berbasis kejadian (seperti "Night Owl"), bisa difilter berdasarkan status |
 | **Tantangan harian** | Satu tantangan khusus per hari, sama untuk semua orang pada tanggal yang sama, hadiah XP besar |
 
 ### Statistik dan Riwayat
@@ -94,6 +97,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Renungan misi** | Tambahkan catatan dan mood pribadi ke misi selesai, ikut tersimpan dalam cadangan |
 | **Lakukan lagi** | Buka kembali misi katalog dari Riwayat tanpa langsung memberi XP sebelum diterima lagi |
 | **Pencarian cepat** | Cari misi dan riwayat dari satu sheet di Beranda |
+| **Penampil jurnal** | Baca semua renungan di satu tempat, terbaru lebih dulu |
+| **Kalender bulanan** | Lihat hari-hari aktifmu di bulan berjalan |
 | **Transparansi data** | Riwayat menyebutkan berapa entri yang tersimpan dan berapa yang sedang kamu lihat, tanggal menampilkan tahun bila berbeda, dan favorit yatim bisa dibersihkan |
 
 ### Data dan Keamanan
@@ -102,7 +107,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 |-------|-----------|
 | **Undo** | Jendela 5 menit untuk memulihkan penyelesaian terakhir |
 | **Undo penuh** | Undo 5 menit untuk misi, tantangan harian, langkah chain, dan misi kustom |
-| **Cadangkan dan pulihkan** | Ekspor semua data lokal sebagai teks, impor kembali (ramah ganti ponsel, tanpa akun) |
+| **Cadangkan dan pulihkan** | Ekspor semua data lokal sebagai teks, pratinjau sebelum impor, pulihkan kembali (ramah ganti ponsel, tanpa akun) |
+| **Ekspor CSV** | Bagikan riwayat penyelesaian sebagai file CSV |
 
 ### Pengingat dan Berbagi
 

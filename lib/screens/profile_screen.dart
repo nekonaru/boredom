@@ -276,6 +276,39 @@ class ProfileScreen extends StatelessWidget {
     });
   }
 
+  Future<bool> showConfirmImport(
+    BuildContext context,
+    AppStrings s,
+    String message,
+  ) async {
+    final pal = context.palette;
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: pal.surfaceElevated,
+            title: Text(
+              s.importPreviewTitle,
+              style: TextStyle(color: pal.textPrimary, fontSize: 17),
+            ),
+            content: Text(
+              message,
+              style: TextStyle(color: pal.textSecondary, fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(s.dialogCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(s.backupImport),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _showImportDialog(
     BuildContext context,
     AppStrings s,
@@ -306,6 +339,13 @@ class ProfileScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
+              final preview = provider.backupPreview(ctrl.text);
+              final confirmed = preview.isEmpty || await showConfirmImport(
+                dialogContext,
+                s,
+                '$s.importPreviewBody\n$preview',
+              );
+              if (!confirmed) return;
               final ok = await provider.importBackup(ctrl.text);
               if (!dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();

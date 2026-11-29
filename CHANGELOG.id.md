@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.3.0
+
+Boredom mengubah rutinitas menjadi ritual, dengan tantangan mingguan, bingo, dan tampilan renungan yang lebih lengkap.
+
+## Fitur baru
+
+- **Bonus misi pertama.** Misi aktif pertama tiap hari kalender memberi bonus XP kecil.
+- **Tantangan mingguan.** Salah satu dari tiga tantangan bergilir per minggu ISO, masing-masing terkait kategori dengan hadiah lebih besar.
+- **Bingo Boredom.** Kartu kategori 3x3 untuk minggu ini, ditandai oleh penyelesaianmu, dengan delapan baris yang mungkin.
+- **Penampil jurnal.** Baca semua renungan di satu tempat, terbaru lebih dulu, lengkap dengan label mood.
+- **Penguasaan kategori.** Lihat level penguasaan untuk kategori yang paling sering kamu mainkan di Stats.
+- **Kalender aktivitas bulanan.** Grid tujuh kolom per hari untuk bulan berjalan di Stats.
+- **Filter achievement.** Tampilkan semua, yang terbuka, atau yang terkunci.
+- **Ekspor CSV.** Bagikan riwayat penyelesaian sebagai file CSV lewat sheet berbagi yang sudah ada.
+- **Pratinjau impor.** Konfirmasi isi cadangan sebelum mengganti data saat ini.
+
 ## v5.2.0
 
 Boredom mendapat mission pack, deck, ekonomi reroll yang lebih dalam, dan cadangan yang lebih lengkap.

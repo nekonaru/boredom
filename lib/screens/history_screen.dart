@@ -9,10 +9,13 @@ import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/history_filter.dart';
 import '../services/mission_catalog.dart';
+import '../services/csv_export.dart';
+import '../services/share_card.dart';
 import '../services/storage_service.dart';
 import '../utils/date_format.dart';
 import '../utils/feedback.dart';
 import '../widgets/inbox_section.dart';
+import '../widgets/journal_sheet.dart';
 import '../widgets/kit.dart';
 import '../widgets/mission_sheet.dart';
 import '../widgets/quest_chain_section.dart';
@@ -78,13 +81,37 @@ class _HistoryScreenState extends State<HistoryScreen> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             sliver: SliverList.list(
               children: [
-                Text(
-                  s.missionsTitle,
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.missionsTitle,
+                        style: TextStyle(
+                          color: pal.textPrimary,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => showJournalSheet(context),
+                      icon: Icon(Icons.menu_book_outlined,
+                          size: 20, color: pal.textSecondary),
+                      tooltip: s.journalViewAll,
+                    ),
+                    IconButton(
+                      onPressed: () async {
+                        final csv = CsvExport.buildCsv(
+                          history,
+                          code: s.code,
+                        );
+                        await ShareCard.shareText(csv);
+                      },
+                      icon: Icon(Icons.file_download_outlined,
+                          size: 20, color: pal.textSecondary),
+                      tooltip: s.backupExport,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 const QuestChainSection(),
