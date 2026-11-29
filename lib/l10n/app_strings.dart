@@ -26,7 +26,7 @@ class AppStrings {
   String get navProfile => _pick('Profile', 'Profil');
 
   // Home
-  String get brand => 'B O R E D O M';
+  String get brand => _pick('B O R E D O M', 'B O R E D O M');
   String get headline => _pick('YOU ARE BORED.', 'KAMU LAGI BOSAN.');
   String get subhead => _pick('So... what now?', 'Jadi... mau ngapain?');
   String streak(int days) => isId ? 'STREAK $days HARI' : '$days DAY STREAK';
@@ -161,7 +161,7 @@ class AppStrings {
 
   // Insights
   String get insightsTitle =>
-      _pick('What your data says', 'Apa yang يقول datamu');
+      _pick('What your data says', 'Apa kata datamu');
   String get replayOnboarding => _pick('Replay the intro', 'Ulangi intro');
 
   /// Names for the five accent swatches, for screen readers.
@@ -204,8 +204,11 @@ class AppStrings {
       );
 
   // Mission sheet
-  String missionNo(int n) => 'MISSION #${n.toString().padLeft(3, '0')}';
-  String rerollBtn(int n) => 'REROLL ($n)';
+  String missionNo(int n) {
+    final padded = n.toString().padLeft(3, '0');
+    return _pick('MISSION #$padded', 'Misi #$padded');
+  }
+  String rerollBtn(int n) => _pick('REROLL ($n)', 'ROLL ULANG ($n)');
   String get rerollEmpty => _pick(
         'Daily rerolls are used up. Try again tomorrow.',
         'Reroll harian sudah habis. Coba lagi besok.',
@@ -281,7 +284,7 @@ class AppStrings {
       );
 
   // Quest chains
-  String get chainsTitle => 'Quest Chains';
+  String get chainsTitle => _pick('Quest Chains', 'Rantai Misi');
   String get chainsDesc => _pick(
         'Step-by-step chains with a big XP reward at the end.',
         'Rantai misi bertahap dengan hadiah XP besar di akhir.',
@@ -335,7 +338,7 @@ class AppStrings {
   // Profile
   String get profileTitle => _pick('Profile', 'Profil');
   String get mActiveStreak => _pick('Active Streak', 'Streak Aktif');
-  String get mTotalXp => 'Total XP';
+  String get mTotalXp => _pick('Total XP', 'Total Pengalaman');
   String get mRerollsToday => _pick('Rerolls Today', 'Reroll Hari Ini');
   String get aboutTitle => _pick('About Boredom', 'Tentang Boredom');
   String get aboutBody => _pick(
@@ -388,7 +391,7 @@ class AppStrings {
   String get dialogCancel => _pick('Cancel', 'Batal');
   String get dialogSave => _pick('Save', 'Simpan');
   String get resetConfirm => _pick('Reset', 'Hapus');
-  String versionFooter(String v) => 'Boredom v$v';
+  String versionFooter(String v) => _pick('Boredom v$v', 'Boredom versi $v');
 
   // Onboarding (v2.1)
   String get onbSkip => _pick('Skip', 'Lewati');
@@ -618,6 +621,54 @@ class AppStrings {
     final list = isId ? id : en;
     return list[(weekday - 1).clamp(0, 6)];
   }
+  // v5.2: decks, reroll tokens, difficulty, mood check-in, packs.
+  String get deckTitle => _pick('Decks', 'Dek');
+  String get deckGeneral => _pick('General', 'Umum');
+  String get deckCreate => _pick('Create deck', 'Buat dek');
+  String get deckRename => _pick('Rename deck', 'Ganti nama dek');
+  String get deckDelete => _pick('Delete deck', 'Hapus dek');
+  String get deckAssign => _pick('Assign to deck', 'Tetapkan ke dek');
+  String get deckRoll => _pick('Roll from deck', 'Roll dari dek');
+  String get deckEmpty =>
+      _pick('No missions in this deck yet.', 'Belum ada misi di dek ini.');
+  String deckSavedCount(int n) => _pick(
+        '$n saved mission${n == 1 ? '' : 's'}',
+        '$n misi tersimpan',
+      );
+
+  String get rerollTokenTitle => _pick('Reroll Tokens', 'Token Reroll');
+  String get rerollTokenDesc => _pick(
+        'Extra tokens let you reroll past your daily limit.',
+        'Token ekstra memberi reroll melebihi batas harian.',
+      );
+  String rerollTokenBalance(int n) => _pick(
+        'You have $n reroll token${n == 1 ? '' : 's'}.',
+        'Kamu punya $n token reroll.',
+      );
+
+  String get difficultyTitle => _pick('Difficulty', 'Tingkat Kesulitan');
+  String get difficultyDesc => _pick(
+        'Pick how hard your missions should feel.',
+        'Pilih seberapa sulit misi yang kamu inginkan.',
+      );
+  String difficultyLabel(int stars) => _pick(
+        '$stars star${stars == 1 ? '' : 's'}',
+        '$stars bintang',
+      );
+
+  String get moodCheckinTitle =>
+      _pick('How are you feeling?', 'Bagaimana perasaanmu?');
+  String get moodCheckinDesc => _pick(
+        'A quick check-in before your next mission.',
+        'Cek singkat sebelum misi berikutnya.',
+      );
+
+  String get packTitle => _pick('Mission Packs', 'Paket Misi');
+  String get packEmpty =>
+      _pick('No packs available yet.', 'Belum ada paket tersedia.');
+  String get packFilterLabel =>
+      _pick('Filter by pack', 'Filter berdasarkan paket');
+
   String shareText(String title, int xp, int level) => isId
       ? 'Aku baru saja menyelesaikan "$title" (+$xp XP) dan mencapai level $level di Boredom!'
       : 'I just completed "$title" (+$xp XP) and reached level $level on Boredom!';

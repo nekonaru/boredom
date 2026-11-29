@@ -7,6 +7,7 @@ import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/mission_pack_catalog.dart';
 import '../utils/feedback.dart';
 import '../widgets/celebration.dart';
 import '../widgets/kit.dart';
@@ -175,6 +176,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     final selectedDayPart = context.select<BoredomProvider, DayPart>(
       (p) => p.selectedDayPart,
+    );
+    final selectedPackId = context.select<BoredomProvider, String>(
+      (p) => p.selectedPackId,
+    );
+    final selectedDifficulty = context.select<BoredomProvider, int>(
+      (p) => p.selectedDifficulty,
+    );
+    final rerollTokens = context.select<BoredomProvider, int>(
+      (p) => p.progress.rerollTokens,
     );
     final freezeTokens = context.select<BoredomProvider, int>(
       (p) => p.progress.freezeTokens,
@@ -430,6 +440,62 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           .toList(),
                     ),
                     const SizedBox(height: AppKit.lg),
+                    Text(
+                      s.packTitle,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppKit.sm),
+                    Wrap(
+                      spacing: AppKit.sm,
+                      children: [
+                        AppKit.chip(
+                          context,
+                          label: s.packEmpty,
+                          selected: selectedPackId.isEmpty,
+                          onTap: () => actions.setPack(''),
+                        ),
+                        for (final pack in MissionPackCatalog.all)
+                          AppKit.chip(
+                            context,
+                            label: localizedTitle(
+                              en: pack.title,
+                              id: pack.titleId,
+                              code: s.code,
+                            ),
+                            selected: selectedPackId == pack.id,
+                            onTap: () => actions.setPack(pack.id),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppKit.lg),
+                    Text(
+                      s.difficultyTitle,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppKit.sm),
+                    Wrap(
+                      spacing: AppKit.sm,
+                      children: [
+                        for (var d = 0; d <= 5; d++)
+                          AppKit.chip(
+                            context,
+                            label: d == 0
+                                ? s.difficultyTitle
+                                : s.difficultyLabel(d),
+                            selected: selectedDifficulty == d,
+                            onTap: () => actions.setDifficulty(d),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppKit.lg),
                     AppKit.toggleRow(
                       context,
                       emoji: '⚡',
@@ -484,9 +550,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: AppKit.sm),
             Center(
-              child: Text(
-                s.rerollsLeft(rerollsLeft),
-                style: TextStyle(color: pal.textSecondary, fontSize: 12),
+              child: Column(
+                children: [
+                  Text(
+                    s.rerollsLeft(rerollsLeft),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                  ),
+                  if (rerollTokens > 0) ...[
+                    const SizedBox(height: AppKit.xs),
+                    Text(
+                      s.rerollTokenBalance(rerollTokens),
+                      style: TextStyle(color: pal.accent, fontSize: 11),
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: AppKit.lg),

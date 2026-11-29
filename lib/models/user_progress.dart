@@ -57,6 +57,9 @@ class UserProgress {
   final int freezeTokensEarned;
   final int missionsSaved;
 
+  /// Tokens that grant one extra reroll beyond the daily allowance.
+  final int rerollTokens;
+
   const UserProgress({
     this.totalXp = 0,
     this.streakDays = 0,
@@ -74,6 +77,7 @@ class UserProgress {
     this.freezeTokens = 0,
     this.freezeTokensEarned = 0,
     this.missionsSaved = 0,
+    this.rerollTokens = 0,
   });
 
   // Level curve: higher levels need progressively more XP.
@@ -127,6 +131,7 @@ class UserProgress {
     int? freezeTokens,
     int? freezeTokensEarned,
     int? missionsSaved,
+    int? rerollTokens,
   }) {
     return UserProgress(
       totalXp: totalXp ?? this.totalXp,
@@ -148,6 +153,7 @@ class UserProgress {
       freezeTokens: freezeTokens ?? this.freezeTokens,
       freezeTokensEarned: freezeTokensEarned ?? this.freezeTokensEarned,
       missionsSaved: missionsSaved ?? this.missionsSaved,
+      rerollTokens: rerollTokens ?? this.rerollTokens,
     );
   }
 
@@ -168,6 +174,7 @@ class UserProgress {
         'freezeTokens': freezeTokens,
         'freezeTokensEarned': freezeTokensEarned,
         'missionsSaved': missionsSaved,
+        'rerollTokens': rerollTokens,
       };
 
   factory UserProgress.fromJson(Map<String, dynamic> json) => UserProgress(
@@ -195,6 +202,7 @@ class UserProgress {
         freezeTokens: json['freezeTokens'] ?? 0,
         freezeTokensEarned: json['freezeTokensEarned'] ?? 0,
         missionsSaved: json['missionsSaved'] ?? 0,
+        rerollTokens: json['rerollTokens'] ?? 0,
       );
 }
 
@@ -244,6 +252,10 @@ class CompletedMission {
   /// Null for rows saved before outcome tracking existed.
   final MissionOutcome? outcome;
 
+  /// Mood picked at check-in time. Null for rows saved before mood
+  /// check-in existed.
+  final String? mood;
+
   const CompletedMission({
     required this.missionId,
     required this.title,
@@ -252,6 +264,7 @@ class CompletedMission {
     required this.xpEarned,
     required this.completedAt,
     this.outcome,
+    this.mood,
   });
 
   Map<String, dynamic> toJson() => {
@@ -262,6 +275,7 @@ class CompletedMission {
         'xpEarned': xpEarned,
         'completedAt': completedAt.toIso8601String(),
         'outcome': outcome?.name,
+        'mood': mood,
       };
 
   factory CompletedMission.fromJson(Map<String, dynamic> json) =>
@@ -273,5 +287,6 @@ class CompletedMission {
         xpEarned: json['xpEarned'],
         completedAt: DateTime.parse(json['completedAt']),
         outcome: MissionOutcome.parse(json['outcome']),
+        mood: json['mood'] as String?,
       );
 }

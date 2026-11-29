@@ -358,6 +358,115 @@ class MissionGuide {
       s('💧', 'Give it water', 'Siram dengan air'),
       s('🧹', 'Wipe the leaf dust if any', 'Lap debu daun jika ada'),
     ],
+
+    // MISSION PACKS (v5.2)
+    'focus_01': [
+      s('👀', 'Look at the desk top', 'Lihat bagian atas meja'),
+      s('🧹', 'Put away five loose items', 'Simpan lima barang yang berserakan'),
+      s('🪑', 'Sit down and begin', 'Duduk dan mulai mengerjakan'),
+    ],
+    'focus_02': [
+      s('🗂️', 'Close all but one tab', 'Tutup semua tab kecuali satu'),
+      s('⏱️', 'Set a 15 minute timer', 'Setel timer 15 menit'),
+      s('⌨️', 'Work only in that tab', 'Kerjakan hanya di tab itu'),
+    ],
+    'focus_03': [
+      s('📝', 'Place a note beside you', 'Letakkan catatan di sampingmu'),
+      s('💭', 'Write each urge to switch', 'Tulis setiap keinginan berpindah'),
+      s('✅', 'Return to the task', 'Kembali ke tugasmu'),
+    ],
+    'calm_01': [
+      s('🪑', 'Sit with a tall spine', 'Duduk dengan punggung tegak'),
+      s('🫁', 'In for four, out for seven', 'Tarik empat, buang tujuh'),
+      s('🌿', 'Repeat four times', 'Ulang empat kali'),
+    ],
+    'calm_02': [
+      s('🪟', 'Stand by a window', 'Berdiri di dekat jendela'),
+      s('👀', 'Find the farthest thing', 'Cari benda paling jauh'),
+      s('😌', 'Stay for two minutes', 'Tahan selama dua menit'),
+    ],
+    'calm_03': [
+      s('👀', 'Name five things you see', 'Sebut lima hal yang kamu lihat'),
+      s('✋', 'Name five things you feel', 'Sebut lima hal yang kamu rasakan'),
+      s('🫁', 'Let your breath slow down', 'Biarkan napasmu melambat'),
+    ],
+    'curiosity_01': [
+      s('🔍', 'Pick one nearby object', 'Pilih satu benda di dekatmu'),
+      s('❓', 'Ask why it looks that way', 'Tanyakan kenapa bentuknya begitu'),
+      s('📖', 'Find one answer', 'Cari satu jawaban'),
+    ],
+    'curiosity_02': [
+      s('🏷️', 'Find three labels or signs', 'Cari tiga label atau tanda'),
+      s('🔤', 'Read the small print', 'Baca tulisan kecilnya'),
+      s('💡', 'Keep one surprising detail', 'Simpan satu detail yang mengejutkan'),
+    ],
+    'curiosity_03': [
+      s('⚙️', 'Pick one daily tool', 'Pilih satu alat harianmu'),
+      s('🔎', 'Look up how it works', 'Cari tahu cara kerjanya'),
+      s('🗣️', 'Explain it in one line', 'Jelaskan dalam satu kalimat'),
+    ],
+    'connection_01': [
+      s('👤', 'Pick someone you like', 'Pilih seseorang yang kamu suka'),
+      s('👋', 'Send a two-word hello', 'Kirim sapaan dua kata'),
+      s('😊', 'Mean it', 'Sampaikan dengan tulus'),
+    ],
+    'connection_02': [
+      s('👤', 'Pick one friend', 'Pilih satu teman'),
+      s('🎙️', 'Record a short voice note', 'Rekam pesan suara singkat'),
+      s('📤', 'Send it instead of typing', 'Kirim, bukan mengetik'),
+    ],
+    'connection_03': [
+      s('💭', 'Pick a question you care about', 'Pilih pertanyaan yang kamu pedulikan'),
+      s('❓', 'Ask it clearly', 'Tanyakan dengan jelas'),
+      s('👂', 'Listen to the answer', 'Dengarkan jawabannya'),
+    ],
+
+    // NEW CATEGORIES (v5.2)
+    'micro_01': [
+      s('👀', 'Spot five things out of place', 'Lihat lima barang yang tidak pada tempatnya'),
+      s('🧺', 'Put them back', 'Kembalikan ke tempatnya'),
+      s('✅', 'Mark it done', 'Tandai selesai'),
+    ],
+    'micro_02': [
+      s('📱', 'Leave your phone down', 'Letakkan ponselmu'),
+      s('🌬️', 'Take one slow breath', 'Tarik satu napas perlahan'),
+      s('😌', 'Let it out and go on', 'Buang dan lanjutkan'),
+    ],
+    'micro_03': [
+      s('🥤', 'Fill one glass of water', 'Isi satu gelas air'),
+      s('💧', 'Drink it', 'Minum sampai habis'),
+      s('🧹', 'Put the glass back', 'Letakkan gelasnya kembali'),
+    ],
+    'commute_01': [
+      s('🚶', 'Start your walk', 'Mulai jalanmu'),
+      s('🛑', 'Stop once on the way', 'Berhenti sekali di jalan'),
+      s('👀', 'Name three missed things', 'Sebutkan tiga hal yang terlewat'),
+    ],
+    'commute_02': [
+      s('🎧', 'Pick a short audio lesson', 'Pilih audio edukatif singkat'),
+      s('🚆', 'Play it during the ride', 'Putar selama perjalanan'),
+      s('✅', 'Listen to the end', 'Dengarkan sampai habis'),
+    ],
+    'commute_03': [
+      s('🗺️', 'Recall last week route', 'Ingat rute minggu lalu'),
+      s('👀', 'Scan today route', 'Amati rute hari ini'),
+      s('📝', 'Name three changes', 'Sebutkan tiga perubahan'),
+    ],
+    'bedtime_01': [
+      s('📵', 'Put screens away', 'Simpan semua layar'),
+      s('⏱️', 'Wait ten minutes', 'Tunggu sepuluh menit'),
+      s('😴', 'Get ready to sleep', 'Bersiap untuk tidur'),
+    ],
+    'bedtime_02': [
+      s('📝', 'Write one thing for tomorrow', 'Tulis satu hal untuk besok'),
+      s('🗓️', 'Make it specific', 'Buat supaya spesifik'),
+      s('🪑', 'Leave it on your desk', 'Taruh di mejamu'),
+    ],
+    'bedtime_03': [
+      s('🛏️', 'Get into bed', 'Berbaring di tempat tidur'),
+      s('🧘', 'Do three slow stretches', 'Lakukan tiga peregangan perlahan'),
+      s('🌙', 'Let your shoulders drop', 'Biarkan pundakmu turun'),
+    ],
   };
 
   /// Steps for a mission; falls back to a category-aware sequence.
@@ -429,6 +538,24 @@ class MissionGuide {
           s('🎲', 'Read the mission once', 'Baca misi sekali'),
           s('✅', 'Do it', 'Lakukan'),
           s('🎉', 'Enjoy the result', 'Nikmati hasilnya'),
+        ];
+      case MissionCategory.micro:
+        return [
+          s('⏱️', 'Pick one tiny action', 'Pilih satu tindakan kecil'),
+          s('⚡', 'Do it right now', 'Lakukan sekarang juga'),
+          s('✅', 'Mark it done', 'Tandai selesai'),
+        ];
+      case MissionCategory.commute:
+        return [
+          s('🚶', 'Start your move', 'Mulai perjalananmu'),
+          s('👀', 'Notice one thing on the way', 'Perhatikan satu hal di jalan'),
+          s('🎯', 'Arrive a little more awake', 'Tiba dengan sedikit lebih segar'),
+        ];
+      case MissionCategory.bedtime:
+        return [
+          s('🌙', 'Dim the lights', 'Redupkan lampu'),
+          s('🛏️', 'Do the wind-down step', 'Lakukan langkah menenangkan'),
+          s('😴', 'Turn in when you are ready', 'Tidur saat kamu siap'),
         ];
     }
   }
