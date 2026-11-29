@@ -8,12 +8,14 @@ class MissionFilter {
   final TimeBudget timeBudget;
   final LocationType location;
   final EnergyLevel energy;
+  final int difficulty; // 0 means any difficulty
 
   const MissionFilter({
     required this.mood,
     required this.timeBudget,
     required this.location,
     required this.energy,
+    this.difficulty = 0,
   });
 }
 
@@ -23,35 +25,46 @@ class MissionService {
   /// Rolls one random mission for the filter.
   /// When a filter combo is too strict and nothing matches, filters are
   /// relaxed step by step (energy, then mood, then location) so the user
-  /// always gets a mission instead of an empty screen. Recently completed
+  /// always gets a mission instead of an empty screen. A positive
+  /// [MissionFilter.difficulty] is kept for the first two levels and dropped
+  /// from level 2 on. Recently completed
   /// ids in [excludeIds] are skipped when possible so rolls feel fresh.
   /// Out-of-season missions are hidden, and picks are weighted toward
-  /// least-played categories via [categoryCounts].
+  /// least-played categories via [categoryCounts]. A non-empty [packIds]
+  /// narrows the source to those packs before any other gate runs, so the
+  /// chaos, mute and season rules still apply inside the chosen packs.
   static Mission generate(
     MissionFilter filter, {
     bool chaosMode = false,
     Set<String> excludeIds = const {},
     Map<String, int> categoryCounts = const {},
     Set<String> excludeCategories = const {},
+    Set<String> packIds = const {},
     DateTime? now,
   }) {
     final month = (now ?? DateTime.now()).month;
+    final restricted = packIds.isEmpty
+        ? MissionCatalog.all
+        : MissionCatalog.all.where((m) => packIds.contains(m.packId)).toList();
+    // A stale pack id must not leave an empty pool, the same way an all
+    // muted category list falls back to the full catalog below.
+    final source = restricted.isEmpty ? MissionCatalog.all : restricted;
     if (chaosMode) {
       // Honour muted categories here too, otherwise the mute reads as
       // broken whenever Chaos Mode is on.
-      final pool = MissionCatalog.all
+      final pool = source
           .where((m) => m.months.isEmpty || m.months.contains(month))
           .where((m) => !excludeCategories.contains(m.category.name))
           .toList();
-      final source = pool.isEmpty
-          ? MissionCatalog.all
+      final chaosPool = pool.isEmpty
+          ? source
               .where((m) => m.months.isEmpty || m.months.contains(month))
               .toList()
           : pool;
-      return _pickWeighted(source, categoryCounts);
+      return _pickWeighted(chaosPool, categoryCounts);
     }
 
-    final nonChaosPool = MissionCatalog.all
+    final nonChaosPool = source
         .where((m) =>
             !m.chaosOnly &&
             (m.months.isEmpty || m.months.contains(month)))
@@ -60,7 +73,7 @@ class MissionService {
     // Every category muted would leave nothing to offer, so fall back to
     // the unmuted non-chaos pool rather than an empty screen.
     final pool = nonChaosPool.isEmpty
-        ? MissionCatalog.all
+        ? source
             .where((m) => !m.chaosOnly)
             .where((m) => m.months.isEmpty || m.months.contains(month))
             .toList()
@@ -73,6 +86,7 @@ class MissionService {
       timeBudget: filter.timeBudget,
       location: filter.location,
       energy: filter.energy,
+      difficulty: filter.difficulty,
     );
     final fresh = _withoutExcluded(candidates, excludeIds);
     if (fresh.isNotEmpty) return _pickWeighted(fresh, categoryCounts);
@@ -84,6 +98,7 @@ class MissionService {
       mood: filter.mood,
       timeBudget: filter.timeBudget,
       location: filter.location,
+      difficulty: filter.difficulty,
     );
     final fresh1 = _withoutExcluded(candidates, excludeIds);
     if (fresh1.isNotEmpty) return _pickWeighted(fresh1, categoryCounts);
@@ -151,11 +166,13 @@ class MissionService {
     TimeBudget? timeBudget,
     LocationType? location,
     EnergyLevel? energy,
+    int difficulty = 0,
   }) {
     return pool.where((m) {
       if (mood != null && !m.moods.contains(mood)) return false;
       if (location != null && !m.locations.contains(location)) return false;
       if (energy != null && !m.energyLevels.contains(energy)) return false;
+      if (difficulty > 0 && m.difficulty != difficulty) return false;
       if (timeBudget != null && m.maxTime.minutes > timeBudget.minutes) {
         return false;
       }

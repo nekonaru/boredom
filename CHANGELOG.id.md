@@ -1,5 +1,25 @@
 # Changelog
 
+## v5.2.0
+
+Boredom mendapat mission pack, deck, ekonomi reroll yang lebih dalam, dan cadangan yang lebih lengkap.
+
+## Fitur baru
+
+- **Mission pack.** Empat pack tematik dengan 12 misi baru mengarahkan roll pada mood atau tujuan tertentu.
+- **Tiga kategori baru.** Misi micro, commute, dan bedtime dengan sembilan entri baru serta teks Bahasa Indonesia lengkap.
+- **Filter kesulitan.** Persempit roll ke bintang satu sampai lima, dengan fallback aman bila tidak ada yang cocok.
+- **Mission deck.** Kelompokkan misi tersimpan ke dalam deck, ubah nama atau pindahkan, lalu roll satu deck penuh.
+- **Token reroll.** Milestone streak memberi reroll tambahan di atas tiga harian, maksimal lima token.
+- **Catatan mood.** Mood yang dipilih sebelum roll kini ikut tersimpan bersama penyelesaian dan tampil di sheet misi.
+- **Haptic berbeda.** Menerima misi kini terasa berbeda dari ketukan biasa.
+
+## Peningkatan
+
+- **Cadangan lebih lengkap.** Pengaturan haptic, status onboarding, dan preferensi default kini ikut tercadangkan.
+- **Celah lokalisasi diperbaiki.** String yang sebelumnya jatuh ke Bahasa Inggris kini diterjemahkan, dan string insight yang rusak diperbaiki.
+- **Roll kategori mengikuti aturan yang sama.** Roll dari insight kini mematuhi musim, chaos, riwayat terbaru, dan dislike.
+
 ## v5.1.0
 
 Lebih banyak cara mengatur misi, mengingat rasanya, dan membagikan progresmu.

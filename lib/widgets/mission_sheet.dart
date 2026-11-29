@@ -46,7 +46,7 @@ class _MissionSheetState extends State<MissionSheet> {
   ) async {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
-    buzzIfEnabled(context);
+    haptic(context, HapticKind.accept);
     await provider.completeMission(outcome);
     // The sheet closes itself: once currentMission becomes null, build()
     // renders nothing and the post-frame callback pops this route.
@@ -237,6 +237,15 @@ class _MissionSheetState extends State<MissionSheet> {
                 runSpacing: AppKit.md,
                 children: [
                   _InfoPill(label: mission.category.labelFor(code)),
+                  if (provider.moodBeforeRoll != null)
+                    _InfoPill(
+                      label: s.moodLabel(
+                        Mood.values.firstWhere(
+                          (m) => m.name == provider.moodBeforeRoll,
+                          orElse: () => Mood.normal,
+                        ),
+                      ),
+                    ),
                   _InfoPill(label: mission.difficultyStars),
                   _InfoPill(label: s.minutesShort(mission.maxTime.minutes)),
                   _InfoPill(label: '+${mission.baseXp} XP', highlight: true),

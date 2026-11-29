@@ -12,6 +12,7 @@ import '../models/saved_mission.dart';
 import '../models/journal_entry.dart';
 import '../services/mission_service.dart';
 import '../services/mission_catalog.dart';
+import '../services/mission_pack_catalog.dart';
 import '../services/storage_service.dart';
 import '../services/achievement_catalog.dart';
 import '../services/daily_challenge_catalog.dart';
@@ -35,6 +36,16 @@ class BoredomProvider extends ChangeNotifier {
   LocationType selectedLocation = LocationType.anywhere;
   EnergyLevel selectedEnergy = EnergyLevel.medium;
   bool chaosMode = false;
+
+  /// Optional mission-pack filter. Empty means the whole catalog.
+  String selectedPackId = '';
+
+  /// Optional difficulty filter. 0 means any difficulty.
+  int selectedDifficulty = 0;
+
+  /// Mood picked on the roll that produced the current mission. Stored with
+  /// the completion so reflections can later correlate mood and follow-through.
+  String? moodBeforeRoll;
 
   /// User's preferred defaults, applied on the first roll of a fresh
   /// session so the generator starts close to their taste.
@@ -478,8 +489,25 @@ class BoredomProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Daily rerolls plus any unspent bonus tokens. Tokens are earned from
+  /// streak milestones and only extend the daily budget, never grant XP.
+  int get rerollsPerDay => kMaxRerollsPerDay + progress.rerollTokens;
   int get rerollsLeft =>
-      (kMaxRerollsPerDay - progress.rerollsUsedToday).clamp(0, kMaxRerollsPerDay);
+      (rerollsPerDay - progress.rerollsUsedToday).clamp(0, rerollsPerDay);
+
+  static const int kMaxRerollTokens = 5;
+
+  /// Grants one token when a streak milestone is crossed. Capped so a long
+  /// streak cannot bank an unlimited reroll advantage.
+  void _grantStreakToken(int before, int after) {
+    const milestones = {7, 30, 100};
+    if (progress.rerollTokens >= kMaxRerollTokens) return;
+    if (milestones.contains(after) && after > before) {
+      progress = progress.copyWith(
+        rerollTokens: progress.rerollTokens + 1,
+      );
+    }
+  }
 
   bool get canUndo {
     if (_undoAt == null) return false;
@@ -594,6 +622,10 @@ class BoredomProvider extends ChangeNotifier {
     final favoritePool = favoritesOnly
         ? favoriteIds.map(missionById).whereType<Mission>().toList()
         : const <Mission>[];
+    final packIds = selectedPackId.isEmpty
+        ? const <String>{}
+        : MissionPackCatalog.byId(selectedPackId)?.missionIds.toSet() ??
+            const <String>{};
     final mission = favoritePool.isNotEmpty
         ? favoritePool[_random.nextInt(favoritePool.length)]
         : MissionService.generate(
@@ -604,6 +636,7 @@ class BoredomProvider extends ChangeNotifier {
                   : _budgetForDayPart(filter.timeBudget),
               location: filter.location,
               energy: filter.energy,
+              difficulty: selectedDifficulty,
             ),
             chaosMode: chaosMode,
             // Disliked missions are excluded alongside recent ones, so the
@@ -612,8 +645,10 @@ class BoredomProvider extends ChangeNotifier {
                 chaosMode ? const {} : {...recentMissionIds, ...dislikedIds},
             categoryCounts: progress.categoryCounts,
             excludeCategories: mutedCategories,
+            packIds: packIds,
           );
     _missionCounter++;
+    moodBeforeRoll = selectedMood.name;
     currentMission = MissionInstance(
       mission: mission,
       missionNumber: _missionCounter,
@@ -625,6 +660,16 @@ class BoredomProvider extends ChangeNotifier {
 
   void setQuickWins(bool value) {
     quickWinsOnly = value;
+    notifyListeners();
+  }
+
+  void setPack(String packId) {
+    selectedPackId = packId;
+    notifyListeners();
+  }
+
+  void setDifficulty(int difficulty) {
+    selectedDifficulty = difficulty.clamp(0, 5);
     notifyListeners();
   }
 
@@ -649,17 +694,34 @@ class BoredomProvider extends ChangeNotifier {
         DayPart.night => TimeBudget.fifteenMin,
       };
 
-  /// Rolls one mission from a specific category, ignoring the current filter
-  /// but still honoring the recent-play and dislike guards.
+  /// Rolls one mission from a specific category, ignoring the user's other
+  /// filters but still honoring month, chaos, recent-play, dislike and mute
+  /// guards through the normal generator.
   Future<bool> rollFromCategory(String categoryName) async {
     if (currentMission != null) return false;
-    final pool = MissionCatalog.all
+    // Strict guard: a category whose catalog entries are all disliked or
+    // recently played must not silently fall back to a disliked mission.
+    final available = MissionCatalog.all
         .where((m) => m.category.name == categoryName)
         .where((m) => !recentMissionIds.contains(m.id))
         .where((m) => !dislikedIds.contains(m.id))
         .toList();
-    if (pool.isEmpty) return false;
-    final mission = pool[_random.nextInt(pool.length)];
+    if (available.isEmpty) return false;
+    final excluded = MissionCategory.values
+        .map((c) => c.name)
+        .where((name) => name != categoryName)
+        .toSet();
+    final mission = MissionService.generate(
+      const MissionFilter(
+        mood: Mood.normal,
+        timeBudget: TimeBudget.twoHourPlus,
+        location: LocationType.anywhere,
+        energy: EnergyLevel.medium,
+      ),
+      excludeIds: {...recentMissionIds, ...dislikedIds},
+      categoryCounts: progress.categoryCounts,
+      excludeCategories: excluded,
+    );
     _missionCounter++;
     currentMission = MissionInstance(
       mission: mission,
@@ -745,7 +807,73 @@ class BoredomProvider extends ChangeNotifier {
   bool isSavedForLater(String missionId) =>
       savedMissions.any((m) => m.missionId == missionId);
 
-  Future<void> saveForLater(String missionId) async {
+  /// Distinct non-empty deck names currently in use. The empty deck id is
+  /// the General deck and is always present.
+  Set<String> get deckIds => savedMissions
+      .map((m) => m.deckId)
+      .where((id) => id.isNotEmpty)
+      .toSet();
+
+  List<SavedMission> savedInDeck(String deckId) {
+    final items = savedMissions.where((m) => m.deckId == deckId).toList();
+    items.sort((a, b) => a.order.compareTo(b.order));
+    return items;
+  }
+
+  Future<void> assignToDeck(String missionId, String deckId) async {
+    var changed = false;
+    savedMissions = savedMissions
+        .map(
+          (m) => m.missionId == missionId
+              ? (changed = true, SavedMission(
+                  missionId: m.missionId,
+                  savedAt: m.savedAt,
+                  deckId: deckId,
+                  order: m.order,
+                )).$2
+              : m,
+        )
+        .toList();
+    if (!changed) return;
+    await StorageService.instance.saveSavedMissions(savedMissions);
+    notifyListeners();
+  }
+
+  Future<void> renameDeck(String oldId, String newId) async {
+    final trimmed = newId.trim();
+    if (trimmed.isEmpty || trimmed == oldId || deckIds.contains(trimmed)) return;
+    savedMissions = savedMissions
+        .map(
+          (m) => m.deckId == oldId
+              ? SavedMission(
+                  missionId: m.missionId,
+                  savedAt: m.savedAt,
+                  deckId: trimmed,
+                  order: m.order,
+                )
+              : m,
+        )
+        .toList();
+    await StorageService.instance.saveSavedMissions(savedMissions);
+    notifyListeners();
+  }
+
+  Future<void> deleteDeck(String deckId) async {
+    if (deckId.isEmpty) return;
+    final removed =
+        savedMissions.where((m) => m.deckId == deckId).length;
+    if (removed == 0) return;
+    savedMissions = savedMissions.where((m) => m.deckId != deckId).toList();
+    progress = progress.copyWith(
+      missionsSaved:
+          progress.missionsSaved > removed ? progress.missionsSaved - removed : 0,
+    );
+    await StorageService.instance.saveSavedMissions(savedMissions);
+    await StorageService.instance.saveProgress(progress);
+    notifyListeners();
+  }
+
+  Future<void> saveForLater(String missionId, {String deckId = ''}) async {
     if (isSavedForLater(missionId)) return;
     // Deliberately no _captureUndo(): saveForLater is not an XP-granting
     // action, so it must not overwrite the undo snapshot of the last
@@ -753,7 +881,12 @@ class BoredomProvider extends ChangeNotifier {
     // _undoSavedMissions value (captured at the last XP-granting action),
     // which keeps the counter and the list in step.
     savedMissions = [
-      SavedMission(missionId: missionId, savedAt: DateTime.now()),
+      SavedMission(
+        missionId: missionId,
+        savedAt: DateTime.now(),
+        deckId: deckId,
+        order: savedMissions.length,
+      ),
       ...savedMissions,
     ].take(50).toList();
     progress = progress.copyWith(
@@ -951,6 +1084,7 @@ class BoredomProvider extends ChangeNotifier {
 
     _captureUndo();
     final levelBefore = progress.level;
+    final streakBefore = progress.streakDays;
     progress = progress.copyWith(
       totalXp: progress.totalXp + gainedXp,
       streakDays: streakDays,
@@ -967,6 +1101,7 @@ class BoredomProvider extends ChangeNotifier {
     );
     lastXpGained = gainedXp;
     _noteLevelUp(levelBefore, progress.level);
+    _grantStreakToken(streakBefore, streakDays);
 
     final entry = CompletedMission(
       missionId: mission.id,
@@ -976,6 +1111,7 @@ class BoredomProvider extends ChangeNotifier {
       xpEarned: gainedXp,
       completedAt: now,
       outcome: outcome,
+      mood: moodBeforeRoll,
     );
     // New list instance: `context.select((p) => p.history)` in HistoryScreen
     // compares with DeepCollectionEquality, which treats an in-place
@@ -1325,6 +1461,7 @@ class BoredomProvider extends ChangeNotifier {
       xpEarned: gainedXp,
       completedAt: now,
       outcome: outcome,
+      mood: moodBeforeRoll,
     );
     // New list instance: `context.select((p) => p.history)` in HistoryScreen
     // compares with DeepCollectionEquality, which treats an in-place
@@ -1347,6 +1484,16 @@ class BoredomProvider extends ChangeNotifier {
   }
 
   // ---------------- Backup ----------------
+
+  /// Parses an enum name from a backup, falling back when the value is
+  /// missing or from a newer build. Keeps restores forward compatible.
+  static T _parseEnum<T>(Object? value, List<T> values, T fallback) {
+    if (value is! String) return fallback;
+    for (final item in values) {
+      if ((item as Enum).name == value) return item;
+    }
+    return fallback;
+  }
 
   /// Serializes everything needed to restore this device state.
   Future<String> exportBackup() async {
@@ -1387,6 +1534,15 @@ class BoredomProvider extends ChangeNotifier {
         'enabled': reminderEnabled,
         'hour': reminderHour,
         'minute': reminderMinute,
+      },
+      // These were previously only on device, so a phone switch lost them.
+      'settings': {
+        'haptics': hapticsEnabled,
+        'onboardingDone': onboardingDone,
+        'defaultMood': defaultMood.name,
+        'defaultTime': defaultTime.name,
+        'defaultLocation': defaultLocation.name,
+        'defaultEnergy': defaultEnergy.name,
       },
     };
     return _encodeJson(data);
@@ -1543,6 +1699,39 @@ class BoredomProvider extends ChangeNotifier {
         reminderHour = safeHour;
         reminderMinute = safeMinute;
       }
+      // Older backups have no settings block; keep current values in that
+      // case instead of silently resetting the user's preferences.
+      final settings = data['settings'] as Map?;
+      if (settings != null) {
+        hapticsEnabled = settings['haptics'] == true;
+        onboardingDone = settings['onboardingDone'] == true;
+        defaultMood = _parseEnum<Mood>(
+          settings['defaultMood'],
+          Mood.values,
+          Mood.normal,
+        );
+        defaultTime = _parseEnum<TimeBudget>(
+          settings['defaultTime'],
+          TimeBudget.values,
+          TimeBudget.thirtyMin,
+        );
+        defaultLocation = _parseEnum<LocationType>(
+          settings['defaultLocation'],
+          LocationType.values,
+          LocationType.anywhere,
+        );
+        defaultEnergy = _parseEnum<EnergyLevel>(
+          settings['defaultEnergy'],
+          EnergyLevel.values,
+          EnergyLevel.medium,
+        );
+        await storage.saveHapticsEnabled(hapticsEnabled);
+        await storage.setOnboardingDone(onboardingDone);
+        await storage.saveDefaultMood(defaultMood.name);
+        await storage.saveDefaultTime(defaultTime.name);
+        await storage.saveDefaultLocation(defaultLocation.name);
+        await storage.saveDefaultEnergy(defaultEnergy.name);
+      }
       _missionCounter = history.length;
       _clearUndo();
       notifyListeners();
@@ -1641,6 +1830,7 @@ class BoredomProvider extends ChangeNotifier {
       xpEarned: gainedXp,
       completedAt: now,
       outcome: outcome,
+      mood: moodBeforeRoll,
     );
     history = _appendHistory(entry);
 

@@ -11,6 +11,9 @@ enum MissionCategory {
   selfImprovement,
   custom,
   chaos,
+  micro,
+  commute,
+  bedtime,
 }
 
 extension MissionCategoryX on MissionCategory {
@@ -38,6 +41,12 @@ extension MissionCategoryX on MissionCategory {
         return 'Custom';
       case MissionCategory.chaos:
         return 'Chaos';
+      case MissionCategory.micro:
+        return 'Micro';
+      case MissionCategory.commute:
+        return 'Commute';
+      case MissionCategory.bedtime:
+        return 'Bedtime';
     }
   }
 
@@ -68,6 +77,12 @@ extension MissionCategoryX on MissionCategory {
         return 'Buatanmu';
       case MissionCategory.chaos:
         return 'Chaos';
+      case MissionCategory.micro:
+        return 'Mikro';
+      case MissionCategory.commute:
+        return 'Perjalanan';
+      case MissionCategory.bedtime:
+        return 'Waktu Tidur';
     }
   }
 }
@@ -219,6 +234,7 @@ class Mission {
   final Set<EnergyLevel> energyLevels;
   final bool chaosOnly; // only shows up in Chaos Mode
   final Set<int> months; // 1-12, empty means available all year
+  final String packId; // optional mission pack this entry belongs to
 
   const Mission({
     required this.id,
@@ -236,6 +252,7 @@ class Mission {
     required this.energyLevels,
     this.chaosOnly = false,
     this.months = const {},
+    this.packId = '',
   });
 
   String get difficultyStars => '⭐' * difficulty + '☆' * (5 - difficulty);

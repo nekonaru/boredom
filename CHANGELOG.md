@@ -1,5 +1,25 @@
 # Changelog
 
+## v5.2.0
+
+Boredom gets mission packs, decks, a deeper reroll economy, and better backups.
+
+## New features
+
+- **Mission packs.** Four themed packs with 12 new missions guide your rolls toward a mood or goal.
+- **Three new categories.** Micro, commute, and bedtime missions with nine new entries and full Indonesian text.
+- **Difficulty filter.** Narrow rolls to a difficulty from one to five stars, with safe relaxation when nothing matches.
+- **Mission decks.** Group saved missions into decks, rename or move them, and roll a whole deck.
+- **Reroll tokens.** Streak milestones grant bonus rerolls on top of the daily three, capped at five tokens.
+- **Mood check-in.** The mood you picked before a roll is recorded with the completion and shown on the mission sheet.
+- **Distinct haptics.** Accepting a mission now feels different from a light tap.
+
+## Improvements
+
+- **Backups are more complete.** Haptics, onboarding state, and preferred defaults now travel with a backup.
+- **Localization gaps fixed.** Strings that fell back to English in Indonesian mode are translated, and a corrupted insight string is repaired.
+- **Category rolls obey the same rules.** Rolling from an insight now honors season, chaos, recent-play, and dislike guards.
+
 ## v5.1.0
 
 More ways to shape your missions, remember what they felt like, and share your progress.
