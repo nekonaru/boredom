@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:boredom/providers/boredom_provider.dart';
+import 'package:boredom/services/backup_validator.dart';
 import 'package:boredom/services/storage_service.dart';
 
 void main() {
@@ -102,7 +103,7 @@ void main() {
       // Stand in for a backup written before pinning existed: same payload
       // shape, no pinned ids, and the old version marker.
       final data = jsonDecode(await p.exportBackup()) as Map<String, dynamic>;
-      expect(data['version'], 2);
+      expect(data['version'], BackupValidator.currentVersion);
       data.remove('pinnedAchievements');
       data['version'] = 1;
 

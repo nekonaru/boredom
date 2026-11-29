@@ -15,6 +15,7 @@ import '../services/storage_service.dart';
 import '../utils/date_format.dart';
 import '../utils/feedback.dart';
 import '../widgets/inbox_section.dart';
+import '../widgets/accessible.dart';
 import '../widgets/journal_sheet.dart';
 import '../widgets/kit.dart';
 import '../widgets/mission_sheet.dart';
@@ -93,13 +94,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => showJournalSheet(context),
-                      icon: Icon(Icons.menu_book_outlined,
-                          size: 20, color: pal.textSecondary),
+                    AccessibleIconButton(
+                      icon: Icons.menu_book_outlined,
+                      color: pal.textSecondary,
                       tooltip: s.journalViewAll,
+                      onPressed: () => showJournalSheet(context),
                     ),
-                    IconButton(
+                    AccessibleIconButton(
+                      icon: Icons.file_download_outlined,
+                      color: pal.textSecondary,
+                      tooltip: s.backupExport,
                       onPressed: () async {
                         final csv = CsvExport.buildCsv(
                           history,
@@ -107,9 +111,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         );
                         await ShareCard.shareText(csv);
                       },
-                      icon: Icon(Icons.file_download_outlined,
-                          size: 20, color: pal.textSecondary),
-                      tooltip: s.backupExport,
                     ),
                   ],
                 ),

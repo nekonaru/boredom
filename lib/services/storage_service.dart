@@ -23,6 +23,8 @@ class StorageService {
   static const _kFavorites = 'boredom_favorites';
   static const _kPinnedAchievements = 'boredom_pinned_achievements';
   static const _kJournal = 'boredom_journal';
+  static const _kUndoMinutes = 'boredom_undo_minutes';
+  static const _kCoachmarks = 'boredom_coachmarks';
   static const _kDisliked = 'boredom_disliked';
   static const _kHaptics = 'boredom_haptics';
   static const _kOnboarding = 'boredom_onboarding_done';
@@ -347,6 +349,26 @@ class StorageService {
   Future<void> saveMutedCategories(Set<String> names) async {
     final p = await prefs;
     await p.setStringList(_kMuted, names.toList());
+  }
+
+  Future<Set<String>> loadCoachmarks() async {
+    final p = await prefs;
+    return (p.getStringList(_kCoachmarks) ?? []).toSet();
+  }
+
+  Future<void> saveCoachmarks(Set<String> ids) async {
+    final p = await prefs;
+    await p.setStringList(_kCoachmarks, ids.toList());
+  }
+
+  Future<int?> loadUndoMinutes() async {
+    final p = await prefs;
+    return p.getInt(_kUndoMinutes);
+  }
+
+  Future<void> saveUndoMinutes(int minutes) async {
+    final p = await prefs;
+    await p.setInt(_kUndoMinutes, minutes.clamp(1, 30));
   }
 
   Future<String?> loadDefaultMood() async {

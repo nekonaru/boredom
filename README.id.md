@@ -109,6 +109,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Undo penuh** | Undo 5 menit untuk misi, tantangan harian, langkah chain, dan misi kustom |
 | **Cadangkan dan pulihkan** | Ekspor semua data lokal sebagai teks, pratinjau sebelum impor, pulihkan kembali (ramah ganti ponsel, tanpa akun) |
 | **Ekspor CSV** | Bagikan riwayat penyelesaian sebagai file CSV |
+| **Validasi cadangan** | Pemulihan diperiksa ukuran, kedalaman, dan nilai invalid sebelum diterapkan |
+| **Jendela undo** | Pilih jendela undo 5, 15, atau 30 menit |
 
 ### Pengingat dan Berbagi
 
@@ -126,6 +128,7 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Antarmuka Inggris dan Indonesia** | Bahasa Inggris secara default, ganti ke Bahasa Indonesia di Profile |
 | **Tema terang dan gelap** | Gelap secara default, mode terang plus 5 warna aksen di Profile |
 | **Umpan balik haptic** | Getaran kecil saat mengetuk dan menyelesaikan misi, bisa dimatikan |
+| **Kontrol aksesibel** | Label pembaca layar, area sentuh 44x44, dan petunjuk sekali pakai |
 
 ---
 

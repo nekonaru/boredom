@@ -778,6 +778,20 @@ class _DefaultsSection extends StatelessWidget {
                   }).toList(),
                 ),
               ),
+              const SizedBox(height: AppKit.md),
+              _DefaultRow(
+                label: s.undoWindowTitle,
+                child: Wrap(
+                  spacing: AppKit.xs,
+                  children: [5, 15, 30].map((minutes) {
+                    return ChoiceChip(
+                      label: Text(s.undoMinutes(minutes)),
+                      selected: provider.undoWindow.inMinutes == minutes,
+                      onSelected: (_) => provider.setUndoMinutes(minutes),
+                    );
+                  }).toList(),
+                ),
+              ),
             ],
           ),
         ),
