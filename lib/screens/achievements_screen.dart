@@ -7,10 +7,18 @@ import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/achievement_catalog.dart';
 import '../widgets/achievement_badge.dart';
+import '../widgets/achievement_filters.dart';
 import '../widgets/kit.dart';
 
-class AchievementsScreen extends StatelessWidget {
+class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
+
+  @override
+  State<AchievementsScreen> createState() => _AchievementsScreenState();
+}
+
+class _AchievementsScreenState extends State<AchievementsScreen> {
+  String _filter = 'all';
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +39,15 @@ class AchievementsScreen extends StatelessWidget {
     // Pinned and unlocked achievements lead the grid; the rest keep catalog
     // order. Recomputed per build from a stable catalog and stable id sets.
     const all = AchievementCatalog.all;
+    final visible = all.where((a) {
+      final unlocked = unlockedIds.contains(a.id);
+      return _filter == 'all' ||
+          (_filter == 'unlocked' && unlocked) ||
+          (_filter == 'locked' && !unlocked);
+    }).toList();
     final ordered = <Achievement>[
-      ...all.where((a) => pinnedIds.contains(a.id)),
-      ...all.where((a) => !pinnedIds.contains(a.id)),
+      ...visible.where((a) => pinnedIds.contains(a.id)),
+      ...visible.where((a) => !pinnedIds.contains(a.id)),
     ];
     final unlockedCount = all.where((a) => unlockedIds.contains(a.id)).length;
 
@@ -75,7 +89,18 @@ class AchievementsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppKit.xl),
+                const SizedBox(height: AppKit.md),
+                AchievementFilters(
+                  unlockedIds: unlockedIds,
+                  achievements: AchievementCatalog.all,
+                  labelAll: s.achievementFilterAll,
+                  labelUnlocked: s.achievementFilterUnlocked,
+                  labelLocked: s.achievementFilterLocked,
+                  selectedFilter: _filter,
+                  onFilterChanged: (value) =>
+                      setState(() => _filter = value),
+                ),
+                const SizedBox(height: AppKit.lg),
               ],
             ),
           ),

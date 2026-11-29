@@ -6,10 +6,13 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/share_card.dart';
+import '../services/history_calendar.dart';
+import '../widgets/streak_calendar_month.dart';
 import '../utils/app_theme.dart';
 import '../widgets/kit.dart';
 import '../widgets/activity_heatmap.dart';
 import '../widgets/follow_through_ring.dart';
+import '../widgets/v53_sections.dart';
 import '../widgets/weekly_chart.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -220,6 +223,25 @@ class StatsScreen extends StatelessWidget {
             RepaintBoundary(
               child: ActivityHeatmap(counts: heatCounts),
             ),
+            const SizedBox(height: AppKit.xxl),
+            AppKit.sectionHeader(
+              context,
+              s,
+              title: s.historyCalendarTitle,
+            ),
+            const SizedBox(height: AppKit.md),
+            StreakCalendarMonth(
+              counts: HistoryCalendar.countsFor(
+                history,
+                DateTime.now(),
+                code: s.code,
+              ),
+              month: DateTime.now(),
+            ),
+            const SizedBox(height: AppKit.xl),
+            const BingoCardWidget(),
+            const SizedBox(height: AppKit.xl),
+            const CategoryMasteryCard(),
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.xpPerCategoryTitle),
             const SizedBox(height: AppKit.md),

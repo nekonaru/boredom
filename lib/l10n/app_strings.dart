@@ -259,6 +259,33 @@ class AppStrings {
   String get shareMonthly => _pick('Share monthly recap', 'Bagikan laporan bulanan');
   String bossHp(int left, int total) => _pick('HP $left/$total', 'HP $left/$total');
   String get insightRollAction => _pick('Roll one now', 'Roll satu sekarang');
+  String get journalViewAll => _pick('View all reflections', 'Lihat semua renungan');
+  String get journalEmptyAll => _pick(
+        'No reflections yet. Add one from a completed mission in History.',
+        'Belum ada renungan. Tambahkan dari misi selesai di Riwayat.',
+      );
+  String get importPreviewTitle => _pick('Restore backup?', 'Pulihkan cadangan?');
+  String get importPreviewBody => _pick(
+        'This replaces the current data on this phone.',
+        'Ini menggantikan data saat ini di ponselmu.',
+      );
+  String get historyCalendarTitle => _pick('Activity by day', 'Aktivitas per hari');
+  String get bingoTitle => _pick('Boredom Bingo', 'Bingo Boredom');
+  String get bingoDesc => _pick(
+        'Complete missions from the highlighted categories to fill a line.',
+        'Selesaikan misi dari kategori yang disorot untuk mengisi satu baris.',
+      );
+  String get weeklyChallengeTitle => _pick('Weekly challenge', 'Tantangan mingguan');
+  String get ritualTitle => _pick('First mission bonus', 'Bonus misi pertama');
+  String get ritualDesc => _pick(
+        'Your first completed mission today pays a small bonus.',
+        'Misi pertama yang selesai hari ini memberi bonus kecil.',
+      );
+  String get ritualBonusValue => _pick('10 XP', '10 XP');
+  String get categoryMasteryTitle => _pick('Category mastery', 'Penguasaan kategori');
+  String get achievementFilterAll => _pick('All', 'Semua');
+  String get achievementFilterUnlocked => _pick('Unlocked', 'Terbuka');
+  String get achievementFilterLocked => _pick('Locked', 'Terkunci');
   String get dayPartTitle => _pick('Time of day', 'Waktu hari ini');
   String get dayPartAny => _pick('Anytime', 'Kapan saja');
   String get dayPartMorning => _pick('Morning', 'Pagi');

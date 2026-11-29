@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:boredom/models/mission.dart';
 import 'package:boredom/models/user_progress.dart';
 import 'package:boredom/providers/boredom_provider.dart';
+import 'package:boredom/services/daily_ritual.dart';
 import 'package:boredom/services/mission_catalog.dart';
 import 'package:boredom/services/storage_service.dart';
 
@@ -228,7 +229,11 @@ void main() {
       );
       expect(p.progress.totalXp, greaterThan(0));
       expect(p.progress.totalXp, lessThan(fullAward));
-      expect(p.progress.totalXp, closeTo(fullAward * 0.6, 1.5));
+      // The first active mission of the day includes the ritual bonus.
+      expect(
+        p.progress.totalXp,
+        closeTo(fullAward * 0.6 + DailyRitual.bonusXp, 1.5),
+      );
       expect(p.progress.streakDays, 1);
     });
   });

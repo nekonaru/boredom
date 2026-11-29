@@ -18,6 +18,7 @@ import '../widgets/quick_find.dart';
 import '../widgets/daily_challenge_card.dart';
 import '../widgets/weekly_summary.dart';
 import '../widgets/weekly_insights.dart';
+import '../widgets/v53_sections.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -333,6 +334,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             RepaintBoundary(
               child: const WeeklySummaryStrip(),
             ),
+            const SizedBox(height: AppKit.md),
+            const RitualCard(),
+            const SizedBox(height: AppKit.md),
+            const WeeklyChallengeCard(),
             const SizedBox(height: AppKit.xl),
 
             // Filters - collapsed into one expandable card so the screen

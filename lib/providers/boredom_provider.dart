@@ -13,6 +13,8 @@ import '../models/journal_entry.dart';
 import '../services/mission_service.dart';
 import '../services/mission_catalog.dart';
 import '../services/mission_pack_catalog.dart';
+import '../services/daily_ritual.dart';
+import '../services/bingo.dart';
 import '../services/storage_service.dart';
 import '../services/achievement_catalog.dart';
 import '../services/daily_challenge_catalog.dart';
@@ -96,6 +98,25 @@ class BoredomProvider extends ChangeNotifier {
   // would rebuild the grid on every provider notification.
   Set<String> _unlockedAchievementIds = const <String>{};
   Set<String> get unlockedAchievementIds => _unlockedAchievementIds;
+
+  /// Bingo card for the current week, marked from this week's completions.
+  /// Derived from history so it needs no extra persisted state.
+  BingoCard get bingoCard {
+    final now = DateTime.now();
+    var card = BingoCard.initial(now);
+    final start = weekStart(now);
+    for (final entry in history) {
+      if (entry.completedAt.isBefore(start)) continue;
+      if (entry.outcome == MissionOutcome.skipped) continue;
+      final category = MissionCatalog.all
+          .where((m) => m.id == entry.missionId)
+          .map((m) => m.category.label)
+          .toSet();
+      final label = category.isEmpty ? entry.categoryLabel : category.first;
+      card = card.mark(label);
+    }
+    return card;
+  }
 
   void _syncAchievementIds() => _unlockedAchievementIds =
       achievements.map((a) => a.achievementId).toSet();
@@ -1047,9 +1068,16 @@ class BoredomProvider extends ChangeNotifier {
 
     final fullXp = xpForDate(mission.baseXp, now);
     final baseXp = (fullXp * outcome.xpShare).round();
+    // The first active mission of a calendar day pays a small ritual bonus.
+    final ritualBonus = outcome.countsAsActivity &&
+            !DailyRitual.firstMissionDoneToday(progress, now)
+        ? DailyRitual.bonusXp
+        : 0;
     // Judged against what is actually paid out, not the full value.
     final gainedXp = outcome.countsAsActivity
-        ? baseXp + milestoneXpForAwarded(progress.totalXp, baseXp)
+        ? baseXp +
+            milestoneXpForAwarded(progress.totalXp, baseXp) +
+            ritualBonus
         : 0;
 
     // A skipped mission is not an active day, so neither the streak nor
@@ -1409,9 +1437,16 @@ class BoredomProvider extends ChangeNotifier {
     final now = DateTime.now();
     final fullXp = xpForDate(mission.baseXp, now);
     final baseXp = (fullXp * outcome.xpShare).round();
+    // The first active mission of a calendar day pays a small ritual bonus.
+    final ritualBonus = outcome.countsAsActivity &&
+            !DailyRitual.firstMissionDoneToday(progress, now)
+        ? DailyRitual.bonusXp
+        : 0;
     // Judged against what is actually paid out, not the full value.
     final gainedXp = outcome.countsAsActivity
-        ? baseXp + milestoneXpForAwarded(progress.totalXp, baseXp)
+        ? baseXp +
+            milestoneXpForAwarded(progress.totalXp, baseXp) +
+            ritualBonus
         : 0;
     final resolved = outcome.countsAsActivity
         ? _resolveStreak(
@@ -1484,6 +1519,25 @@ class BoredomProvider extends ChangeNotifier {
   }
 
   // ---------------- Backup ----------------
+
+  /// Human readable counts from a backup string without applying it. Used by
+  /// the confirm dialog so a restore is never a blind action.
+  String backupPreview(String text) {
+    try {
+      final data = _decodeJson(text);
+      if (data['app'] != 'boredom') return '';
+      int count(String key) {
+        final value = data[key];
+        return value is List ? value.length : 0;
+      }
+
+      final exportedAt = data['exportedAt'];
+      final when = exportedAt is String ? exportedAt : '';
+      return '${count('history')} | ${count('achievements')} | ${count('journal')} | ${count('saved')} | $when';
+    } catch (_) {
+      return '';
+    }
+  }
 
   /// Parses an enum name from a backup, falling back when the value is
   /// missing or from a newer build. Keeps restores forward compatible.
