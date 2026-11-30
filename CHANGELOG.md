@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.6.0
+
+Every existing screen now speaks the selected language and every icon button is reachable.
+
+## Improvements
+
+- **Complete localization.** The startup error screen, coachmark, Profile defaults, achievement pins, and custom category hint follow the active language.
+- **Accessible icon buttons.** All remaining icon buttons now have screen reader labels and a minimum 44x44 touch area.
+- **Localization audit.** A test fails when multi-word English text reappears in a UI slot outside the string table.
+- **Distinct achievement titles.** The 50 and 100 reroll achievements no longer share the same title.
+
 ## v5.5.0
 
 The wave closes with an optional collection tab and internal links between sections.

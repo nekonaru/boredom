@@ -9,6 +9,7 @@ import '../services/share_card.dart';
 import '../utils/feedback.dart';
 import '../widgets/kit.dart';
 import '../widgets/mission_steps.dart';
+import 'accessible.dart';
 
 /// Shows the mission card as a bottom sheet that cannot be casually
 /// dismissed (so the user thinks ACCEPT vs REROLL instead of swiping away).
@@ -138,18 +139,21 @@ class _MissionSheetState extends State<MissionSheet> {
                   _ActionIcon(
                     icon: isFav ? Icons.favorite : Icons.favorite_border,
                     color: isFav ? pal.danger : pal.textSecondary,
+                    tooltip: s.favoritesTitle,
                     onPressed: () => provider.toggleFavorite(mission.id),
                   ),
                   const SizedBox(width: AppKit.sm),
                   _ActionIcon(
                     icon: isDisliked ? Icons.thumb_down : Icons.thumb_down_outlined,
                     color: isDisliked ? pal.warning : pal.textSecondary,
+                    tooltip: s.notInterested,
                     onPressed: () => provider.toggleDislike(mission.id),
                   ),
                   const SizedBox(width: AppKit.sm),
                   _ActionIcon(
                     icon: isSaved ? Icons.bookmark : Icons.bookmark_border,
                     color: isSaved ? pal.success : pal.textSecondary,
+                    tooltip: s.savedForLater,
                     onPressed: () async {
                       await provider.saveForLater(mission.id);
                       if (context.mounted) {
@@ -163,6 +167,7 @@ class _MissionSheetState extends State<MissionSheet> {
                   _ActionIcon(
                     icon: Icons.ios_share,
                     color: pal.textSecondary,
+                    tooltip: s.shareCard,
                     onPressed: () async {
                       final box = context.findRenderObject() as RenderBox?;
                       final origin = box == null
@@ -381,22 +386,22 @@ class _MissionSheetState extends State<MissionSheet> {
 class _ActionIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
+  final String tooltip;
   final VoidCallback onPressed;
   const _ActionIcon({
     required this.icon,
     required this.color,
+    required this.tooltip,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return AccessibleIconButton(
       onPressed: onPressed,
-      icon: Icon(icon, color: color),
-      constraints: const BoxConstraints(),
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      tooltip: '',
+      icon: icon,
+      color: color,
+      tooltip: tooltip,
     );
   }
 }

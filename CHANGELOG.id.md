@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.6.0
+
+Setiap layar yang sudah ada kini mengikuti bahasa pilihan dan semua tombol ikon bisa dijangkau.
+
+## Peningkatan
+
+- **Lokalisasi lengkap.** Layar gagal baca data, coachmark, defaults Profile, pin pencapaian, dan petunjuk kategori kini mengikuti bahasa aktif.
+- **Tombol ikon aksesibel.** Semua tombol ikon tersisa kini punya label pembaca layar dan area sentuh minimal 44x44.
+- **Audit lokalisasi.** Test gagal bila teks Inggris multi kata muncul lagi di slot UI di luar tabel string.
+- **Judul pencapaian berbeda.** Pencapaian reroll 50 dan 100 tidak lagi memakai judul yang sama.
+
 ## v5.5.0
 
 Gelombang ditutup dengan tab koleksi opsional dan tautan internal antarbagian.

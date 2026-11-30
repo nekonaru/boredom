@@ -130,7 +130,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Antarmuka Inggris dan Indonesia** | Bahasa Inggris secara default, ganti ke Bahasa Indonesia di Profile |
 | **Tema terang dan gelap** | Gelap secara default, mode terang plus 5 warna aksen di Profile |
 | **Umpan balik haptic** | Getaran kecil saat mengetuk dan menyelesaikan misi, bisa dimatikan |
-| **Kontrol aksesibel** | Label pembaca layar, area sentuh 44x44, dan petunjuk sekali pakai |
+| **Kontrol aksesibel** | Setiap tombol ikon punya label pembaca layar dan area sentuh 44x44, serta petunjuk sekali pakai |
+| **Lokalisasi lengkap** | Semua teks mengikuti bahasa yang dipilih, dijaga audit otomatis |
 
 ---
 

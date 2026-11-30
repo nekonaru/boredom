@@ -888,23 +888,17 @@ class _HistoryTile extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
+                    AccessibleIconButton(
                       onPressed: onReplay,
-                      icon: Icon(Icons.replay, size: 18, color: pal.accent),
+                      icon: Icons.replay,
+                      color: pal.accent,
                       tooltip: _s.doItAgain,
-                      constraints: const BoxConstraints(),
-                      padding: const EdgeInsets.all(4),
                     ),
-                    IconButton(
+                    AccessibleIconButton(
                       onPressed: onJournal,
-                      icon: Icon(
-                        Icons.note_alt_outlined,
-                        size: 18,
-                        color: pal.textSecondary,
-                      ),
+                      icon: Icons.note_alt_outlined,
+                      color: pal.textSecondary,
                       tooltip: _s.journalTitle,
-                      constraints: const BoxConstraints(),
-                      padding: const EdgeInsets.all(4),
                     ),
                   ],
                 ),
@@ -930,6 +924,7 @@ class _FavoriteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.palette;
+    final s = context.str;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -964,9 +959,11 @@ class _FavoriteTile extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: onUnfavorite,
-              icon: Icon(Icons.favorite, color: pal.danger, size: 20),
+              icon: Icons.favorite,
+              color: pal.danger,
+              tooltip: s.favoritesTitle,
             ),
           ],
         ),
@@ -1120,15 +1117,13 @@ class _CustomMissionTile extends StatelessWidget {
               },
               child: Text('+${mission.baseXp} XP'),
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: onEdit,
-              icon: Icon(
-                Icons.edit_outlined,
-                color: pal.textSecondary,
-                size: 20,
-              ),
+              icon: Icons.edit_outlined,
+              color: pal.textSecondary,
+              tooltip: s.customEdit,
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: () async {
                 if (mission.archived) {
                   await actions.unarchiveCustomMission(mission.id);
@@ -1136,19 +1131,17 @@ class _CustomMissionTile extends StatelessWidget {
                   await actions.archiveCustomMission(mission.id);
                 }
               },
-              icon: Icon(
-                mission.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
-                color: pal.textSecondary,
-                size: 20,
-              ),
+              icon: mission.archived
+                  ? Icons.unarchive_outlined
+                  : Icons.archive_outlined,
+              color: pal.textSecondary,
+              tooltip: s.archivedTitle,
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: () => _confirmDelete(context, s, actions),
-              icon: Icon(
-                Icons.delete_outline,
-                color: pal.textSecondary,
-                size: 20,
-              ),
+              icon: Icons.delete_outline,
+              color: pal.textSecondary,
+              tooltip: s.deleteTitle,
             ),
           ],
         ),

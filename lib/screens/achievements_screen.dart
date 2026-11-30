@@ -6,6 +6,7 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/achievement_catalog.dart';
+import '../widgets/accessible.dart';
 import '../widgets/achievement_badge.dart';
 import '../widgets/achievement_filters.dart';
 import '../widgets/kit.dart';
@@ -127,28 +128,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         Positioned(
                           top: AppKit.xs,
                           right: AppKit.xs / 2,
-                          child: Semantics(
-                            button: true,
-                            label: pinned
-                                ? 'Unpin ${a.title}'
-                                : 'Pin ${a.title}',
-                            child: IconButton(
-                              icon: Icon(
-                                pinned ? Icons.push_pin : Icons.push_pin_outlined,
-                                size: 18,
-                                color: pinned ? pal.accent : pal.textSecondary,
-                              ),
-                              tooltip: pinned
-                                  ? 'Unpin achievement'
-                                  : 'Pin achievement',
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 34,
-                                height: 34,
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => actions.togglePinned(a.id),
-                            ),
+                          child: AccessibleIconButton(
+                            icon: pinned
+                                ? Icons.push_pin
+                                : Icons.push_pin_outlined,
+                            color: pinned ? pal.accent : pal.textSecondary,
+                            tooltip: pinned
+                                ? s.unpinAchievementNamed(a.title)
+                                : s.pinAchievementNamed(a.title),
+                            onPressed: () => actions.togglePinned(a.id),
                           ),
                         ),
                     ],
