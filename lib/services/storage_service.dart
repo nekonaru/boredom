@@ -25,6 +25,7 @@ class StorageService {
   static const _kJournal = 'boredom_journal';
   static const _kUndoMinutes = 'boredom_undo_minutes';
   static const _kCoachmarks = 'boredom_coachmarks';
+  static const _kShowCollectionTab = 'boredom_show_collection_tab';
   static const _kDisliked = 'boredom_disliked';
   static const _kHaptics = 'boredom_haptics';
   static const _kOnboarding = 'boredom_onboarding_done';
@@ -349,6 +350,16 @@ class StorageService {
   Future<void> saveMutedCategories(Set<String> names) async {
     final p = await prefs;
     await p.setStringList(_kMuted, names.toList());
+  }
+
+  Future<bool?> loadShowCollectionTab() async {
+    final p = await prefs;
+    return p.getBool(_kShowCollectionTab);
+  }
+
+  Future<void> saveShowCollectionTab(bool value) async {
+    final p = await prefs;
+    await p.setBool(_kShowCollectionTab, value);
   }
 
   Future<Set<String>> loadCoachmarks() async {

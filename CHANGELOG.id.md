@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.5.0
+
+Gelombang ditutup dengan tab koleksi opsional dan tautan internal antarbagian.
+
+## Fitur baru
+
+- **Tab koleksi opsional.** Aktifkan tab keenam yang mengumpulkan deck, kalender aktivitas, bingo, penguasaan kategori, dan renungan.
+- **Deep link internal.** Tautan cepat di Profile berpindah antarbagian lewat router dalam aplikasi yang tervalidasi, tanpa skema URL OS.
+
 ## v5.4.0
 
 Cadangan mendapat validasi ketat, undo mendapat pengaturan, dan aplikasi mendapat petunjuk sekali pakai serta aksesibilitas yang lebih baik.

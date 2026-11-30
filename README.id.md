@@ -99,6 +99,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Pencarian cepat** | Cari misi dan riwayat dari satu sheet di Beranda |
 | **Penampil jurnal** | Baca semua renungan di satu tempat, terbaru lebih dulu |
 | **Kalender bulanan** | Lihat hari-hari aktifmu di bulan berjalan |
+| **Tab koleksi** | Tab keenam opsional yang mengumpulkan deck, bingo, penguasaan, kalender, dan renungan |
+| **Tautan cepat** | Tautan internal tervalidasi berpindah antarbagian tanpa skema URL OS |
 | **Transparansi data** | Riwayat menyebutkan berapa entri yang tersimpan dan berapa yang sedang kamu lihat, tanggal menampilkan tahun bila berbeda, dan favorit yatim bisa dibersihkan |
 
 ### Data dan Keamanan

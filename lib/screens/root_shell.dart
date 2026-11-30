@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
+import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_navigator.dart';
+import '../services/internal_router.dart';
 import 'home_screen.dart';
 import 'history_screen.dart';
 import 'stats_screen.dart';
 import 'achievements_screen.dart';
+import 'collection_screen.dart';
 import 'profile_screen.dart';
 import '../widgets/kit.dart';
 
 /// Bottom-nav shell. Tab switches cross-fade so the change feels smooth
-/// instead of an instant swap.
+/// instead of an instant swap. A sixth Collection tab is optional and can be
+/// turned on in Profile. Internal links switch tabs without any OS URL scheme.
 class RootShell extends StatefulWidget {
   const RootShell({super.key});
 
@@ -21,27 +27,71 @@ class _RootShellState extends State<RootShell> {
   int _index = 0;
   bool _forward = true;
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    HistoryScreen(),
-    StatsScreen(),
-    AchievementsScreen(),
-    ProfileScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    AppNavigator.link.addListener(_onLink);
+  }
+
+  @override
+  void dispose() {
+    AppNavigator.link.removeListener(_onLink);
+    super.dispose();
+  }
+
+  void _onLink() {
+    final link = AppNavigator.link.value;
+    if (link == null || !mounted) return;
+    final collection = context.read<BoredomProvider>().showCollectionTab;
+    final profileIndex = collection ? 5 : 4;
+    int? target;
+    switch (link.route) {
+      case AppRoute.home:
+        target = 0;
+      case AppRoute.missions:
+        target = 1;
+      case AppRoute.stats:
+        target = 2;
+      case AppRoute.achievements:
+        target = 3;
+      case AppRoute.collection:
+        if (collection) target = 4;
+      case AppRoute.profile:
+        target = profileIndex;
+    }
+    if (target == null) return;
+    final destination = target;
+    setState(() {
+      _forward = destination > _index;
+      _index = destination;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
+    final collection = context.select<BoredomProvider, bool>(
+      (p) => p.showCollectionTab,
+    );
+    final screens = <Widget>[
+      const HomeScreen(),
+      const HistoryScreen(),
+      const StatsScreen(),
+      const AchievementsScreen(),
+      if (collection) const CollectionScreen(),
+      const ProfileScreen(),
+    ];
+    final index = _index.clamp(0, screens.length - 1);
     return Scaffold(
       body: AppKit.pageDirectionalTransition(
-        key: ValueKey<int>(_index),
+        key: ValueKey<int>(index),
         forward: _forward,
-        child: IndexedStack(index: _index, children: _screens),
+        child: IndexedStack(index: index, children: screens),
         duration: AppKit.motion(context, const Duration(milliseconds: 240)),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
+        selectedIndex: index,
         onDestinationSelected: (i) => setState(() {
           _forward = i > _index;
           _index = i;
@@ -70,6 +120,12 @@ class _RootShellState extends State<RootShell> {
             selectedIcon: const Icon(Icons.emoji_events),
             label: s.navAchievements,
           ),
+          if (collection)
+            NavigationDestination(
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              selectedIcon: const Icon(Icons.collections_bookmark),
+              label: s.navCollection,
+            ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline),
             selectedIcon: const Icon(Icons.person),
