@@ -9,6 +9,8 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_navigator.dart';
+import '../services/internal_router.dart';
 import 'onboarding_screen.dart';
 import '../utils/app_theme.dart';
 import '../widgets/kit.dart';
@@ -206,6 +208,12 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppKit.xxl),
             _DefaultsSection(
+              s: s,
+              pal: pal,
+              provider: provider,
+            ),
+            const SizedBox(height: AppKit.xxl),
+            _NavigationSection(
               s: s,
               pal: pal,
               provider: provider,
@@ -794,6 +802,95 @@ class _DefaultsSection extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NavigationSection extends StatelessWidget {
+  final AppStrings s;
+  final AppPalette pal;
+  final BoredomProvider provider;
+
+  const _NavigationSection({
+    required this.s,
+    required this.pal,
+    required this.provider,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final collection = context.select<BoredomProvider, bool>(
+      (p) => p.showCollectionTab,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppKit.sectionHeader(context, s, title: s.quickLinksTitle),
+        const SizedBox(height: AppKit.xs),
+        Text(
+          s.quickLinksDesc,
+          style: TextStyle(color: pal.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: AppKit.md),
+        Wrap(
+          spacing: AppKit.sm,
+          runSpacing: AppKit.sm,
+          children: [
+            AppKit.outlineButton(
+              context: context,
+              label: s.navHome,
+              onPressed: () async {
+                AppNavigator.goRoute(AppRoute.home);
+              },
+            ),
+            AppKit.outlineButton(
+              context: context,
+              label: s.navMissions,
+              onPressed: () async {
+                AppNavigator.goRoute(AppRoute.missions);
+              },
+            ),
+            AppKit.outlineButton(
+              context: context,
+              label: s.navStats,
+              onPressed: () async {
+                AppNavigator.goRoute(AppRoute.stats);
+              },
+            ),
+            AppKit.outlineButton(
+              context: context,
+              label: s.navAchievements,
+              onPressed: () async {
+                AppNavigator.goRoute(AppRoute.achievements);
+              },
+            ),
+            if (collection)
+              AppKit.outlineButton(
+                context: context,
+                label: s.navCollection,
+                onPressed: () async {
+                  AppNavigator.goRoute(AppRoute.collection);
+                },
+              ),
+            AppKit.outlineButton(
+              context: context,
+              label: s.navProfile,
+              onPressed: () async {
+                AppNavigator.goRoute(AppRoute.profile);
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: AppKit.lg),
+        AppKit.toggleRow(
+          context,
+          emoji: '🗂️',
+          title: s.showCollectionTabTitle,
+          subtitle: s.showCollectionTabDesc,
+          value: collection,
+          onChanged: () => provider.setShowCollectionTab(!collection),
         ),
       ],
     );

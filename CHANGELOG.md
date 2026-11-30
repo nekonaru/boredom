@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.5.0
+
+The wave closes with an optional collection tab and internal links between sections.
+
+## New features
+
+- **Optional collection tab.** Turn on a sixth tab that groups decks, the activity calendar, bingo, category mastery and reflections.
+- **Internal deep links.** Quick links in Profile jump between sections through a validated in-app router, with no OS URL scheme.
+
 ## v5.4.0
 
 Backups get strict validation, undo gets a setting, and the app gains one-time hints and better accessibility.

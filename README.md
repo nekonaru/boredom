@@ -98,6 +98,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Quick find** | Search missions and history from one sheet on Home |
 | **Journal viewer** | Read all reflections in one place, newest first |
 | **Monthly calendar** | See which days you were active in the current month |
+| **Collection tab** | Optional sixth tab grouping decks, bingo, mastery, calendar and reflections |
+| **Quick links** | Validated internal links jump between sections without an OS URL scheme |
 | **Data transparency** | History states how many entries are stored and how many you are viewing, dates show the year when it differs, and orphaned favorites can be cleaned up |
 
 ### Data and Safety

@@ -143,6 +143,9 @@ class BoredomProvider extends ChangeNotifier {
   /// survives a restart. Default matches the historical five minutes.
   Duration undoWindow = kUndoWindow;
 
+  /// Off by default. Adds a sixth tab for packs, decks, bingo and journals.
+  bool showCollectionTab = false;
+
   /// Ids of coachmarks the user has already dismissed.
   Set<String> seenCoachmarks = {};
   DayPart selectedDayPart = DayPart.any;
@@ -232,6 +235,7 @@ class BoredomProvider extends ChangeNotifier {
       storage.loadJournal(),
       storage.loadUndoMinutes(),
       storage.loadCoachmarks(),
+      storage.loadShowCollectionTab(),
     ]);
     progress = results[0] as UserProgress;
     history = results[1] as List<CompletedMission>;
@@ -261,6 +265,7 @@ class BoredomProvider extends ChangeNotifier {
       undoWindow = Duration(minutes: undoMinutes.clamp(1, 30));
     }
     seenCoachmarks = results[23] as Set<String>;
+    showCollectionTab = (results[24] as bool?) ?? false;
     if (loadedMood != null) {
       defaultMood = Mood.values.firstWhere(
         (m) => m.name == loadedMood,
@@ -708,6 +713,12 @@ class BoredomProvider extends ChangeNotifier {
 
   void setDifficulty(int difficulty) {
     selectedDifficulty = difficulty.clamp(0, 5);
+    notifyListeners();
+  }
+
+  Future<void> setShowCollectionTab(bool value) async {
+    showCollectionTab = value;
+    await StorageService.instance.saveShowCollectionTab(value);
     notifyListeners();
   }
 
@@ -1629,6 +1640,7 @@ class BoredomProvider extends ChangeNotifier {
         'defaultLocation': defaultLocation.name,
         'defaultEnergy': defaultEnergy.name,
         'undoMinutes': undoWindow.inMinutes,
+        'showCollectionTab': showCollectionTab,
       },
     };
     return _encodeJson(data);
@@ -1825,6 +1837,11 @@ class BoredomProvider extends ChangeNotifier {
         if (restoredUndo != null) {
           undoWindow = Duration(minutes: restoredUndo.clamp(1, 30));
           await storage.saveUndoMinutes(restoredUndo.clamp(1, 30));
+        }
+        final restoredCollection = settings['showCollectionTab'] as bool?;
+        if (restoredCollection != null) {
+          showCollectionTab = restoredCollection;
+          await storage.saveShowCollectionTab(restoredCollection);
         }
       }
       _missionCounter = history.length;

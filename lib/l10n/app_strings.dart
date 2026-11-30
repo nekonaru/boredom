@@ -24,6 +24,23 @@ class AppStrings {
   String get navStats => _pick('Stats', 'Statistik');
   String get navAchievements => _pick('Achievements', 'Pencapaian');
   String get navProfile => _pick('Profile', 'Profil');
+  String get navCollection => _pick('Collection', 'Koleksi');
+  String get collectionTitle => _pick('Your collection', 'Koleksi kamu');
+  String get collectionDesc => _pick(
+        'Every pack, deck, bingo line and reflection in one place.',
+        'Semua pack, deck, baris bingo, dan renungan dalam satu tempat.',
+      );
+  String get showCollectionTabTitle => _pick('Show collection tab', 'Tampilkan tab koleksi');
+  String get showCollectionTabDesc => _pick(
+        'Add a sixth tab for packs, decks, bingo and reflections.',
+        'Tambahkan tab keenam untuk pack, deck, bingo, dan renungan.',
+      );
+  String get quickLinksTitle => _pick('Quick links', 'Tautan cepat');
+  String get quickLinksDesc => _pick(
+        'Jump straight to a section with an internal link.',
+        'Langsung menuju bagian lewat tautan internal.',
+      );
+  String get noDecksYet => _pick('No decks yet', 'Belum ada deck');
 
   // Home
   String get brand => _pick('B O R E D O M', 'B O R E D O M');
