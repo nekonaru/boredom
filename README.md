@@ -115,6 +115,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Backup and restore** | Export all local data as text, preview before import, import back (phone-switch friendly, no account needed) |
 | **CSV export** | Share completion history as a CSV file |
 | **Backup validation** | Restores are checked for size, depth, and invalid values before applying |
+| **One-pass restore** | Preview and import share a single validated parse of the backup |
 | **Undo window** | Choose a 5, 15, or 30 minute undo window |
 
 ### Reminders and Sharing
@@ -209,6 +210,8 @@ flutter test
 
 > [!IMPORTANT]
 > `flutter analyze` must report **No issues found** and all tests must pass.
+
+For all three steps in one command, run `bash scripts/verify.sh`. It analyzes, tests, and builds the release APKs.
 
 #### 3. Build the APK
 

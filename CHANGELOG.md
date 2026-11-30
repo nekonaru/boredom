@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.8.0
+
+Startup does less work, backups take one parsing pass, and CI actions are pinned.
+
+## Improvements
+
+- **Lazy screen construction.** Tabs are built on first visit and cached, so launch no longer creates all six screens at once.
+- **Single-pass backup parsing.** Preview and import share one validated parse, with legacy backups still accepted.
+- **Pinned CI actions.** Every GitHub Action is pinned to a commit SHA.
+- **One-command verify.** `bash scripts/verify.sh` analyzes, tests and builds the release APKs.
+
 ## v5.7.0
 
 Reflection, history and collection get deeper without adding a new screen.

@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.8.0
+
+Startup lebih ringan, cadangan diparse sekali, dan action CI di-pin.
+
+## Peningkatan
+
+- **Layar dibuat saat dibuka.** Tab dibuat saat pertama dikunjungi lalu disimpan, sehingga startup tidak membangun keenam layar sekaligus.
+- **Parsing cadangan sekali jalan.** Preview dan pemulihan memakai satu parse tervalidasi, cadangan lama tetap diterima.
+- **Action CI di-pin.** Setiap GitHub Action di-pin ke commit SHA.
+- **Verifikasi satu perintah.** `bash scripts/verify.sh` menjalankan analisis, tes, dan build APK rilis.
+
 ## v5.7.0
 
 Renungan, riwayat, dan koleksi diperdalam tanpa menambah layar baru.
