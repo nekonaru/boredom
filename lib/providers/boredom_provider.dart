@@ -1668,20 +1668,18 @@ class BoredomProvider extends ChangeNotifier {
   /// Human readable counts from a backup string without applying it. Used by
   /// the confirm dialog so a restore is never a blind action.
   String backupPreview(String text) {
-    try {
-      final data = _decodeJson(text);
-      if (data['app'] != 'boredom') return '';
-      int count(String key) {
-        final value = data[key];
-        return value is List ? value.length : 0;
-      }
-
-      final exportedAt = data['exportedAt'];
-      final when = exportedAt is String ? exportedAt : '';
-      return '${count('history')} | ${count('achievements')} | ${count('journal')} | ${count('saved')} | $when';
-    } catch (_) {
-      return '';
+    // One guarded parse feeds the summary. The validator rejects a bad app
+    // key, an oversized payload and hostile nesting before any counts run.
+    final data = BackupValidator.validate(text.trim());
+    if (data == null || data['app'] != 'boredom') return '';
+    int count(String key) {
+      final value = data[key];
+      return value is List ? value.length : 0;
     }
+
+    final exportedAt = data['exportedAt'];
+    final when = exportedAt is String ? exportedAt : '';
+    return '${count('history')} | ${count('achievements')} | ${count('journal')} | ${count('saved')} | $when';
   }
 
   /// Parses an enum name from a backup, falling back when the value is
@@ -1758,11 +1756,12 @@ class BoredomProvider extends ChangeNotifier {
   /// half-applied.
   Future<bool> importBackup(String text) async {
     try {
-      // Structural gate before any assignment. Accepts legacy v1 and v2
-      // payloads; unknown keys are preserved and missing ones default safely.
-      final validated = BackupValidator.validate(text.trim());
-      if (validated == null) return false;
-      final data = _decodeJson(text.trim());
+      // Structural gate before any assignment. The validator parses once
+      // under its size and depth guards, so every read below uses that map.
+      // It accepts legacy v1 and v2 payloads; unknown keys are preserved and
+      // missing ones default safely.
+      final data = BackupValidator.validate(text.trim());
+      if (data == null) return false;
       if (data['app'] != 'boredom' || data['progress'] == null) return false;
       final storage = StorageService.instance;
 
@@ -2438,179 +2437,4 @@ String _valueToJson(Object? value) {
   }
   if (value is Iterable) return '[${value.map(_valueToJson).join(',')}]';
   return '"$value"';
-}
-
-/// Guards against pathological pasted input: a huge string, or deeply
-/// nested arrays that would recurse until the stack blows.
-const int _kMaxBackupChars = 2 * 1024 * 1024;
-const int _kMaxJsonDepth = 64;
-
-Map<String, dynamic> _decodeJson(String text) {
-  if (text.length > _kMaxBackupChars) {
-    throw const FormatException('Backup too large');
-  }
-  final result = _JsonReader(text).readValue();
-  if (result is Map<String, dynamic>) return result;
-  throw const FormatException('Not a JSON object');
-}
-
-/// Minimal JSON reader for backup import. Only handles the shape our own
-/// exporter writes (objects, arrays, strings, numbers, booleans, null).
-class _JsonReader {
-  final String text;
-  int pos = 0;
-  int _depth = 0;
-  _JsonReader(this.text);
-
-  Object? readValue() {
-    _skipWs();
-    if (pos >= text.length) throw const FormatException('Unexpected end');
-    final c = text[pos];
-    if (c == '{') return _readObject();
-    if (c == '[') return _readArray();
-    if (c == '"') return _readString();
-    if (c == 't') return _readLiteral('true', true);
-    if (c == 'f') return _readLiteral('false', false);
-    if (c == 'n') return _readLiteral('null', null);
-    return _readNumber();
-  }
-
-  /// Guards the recursive descent against stack exhaustion.
-  void _enter() {
-    if (++_depth > _kMaxJsonDepth) {
-      throw const FormatException('Backup nested too deeply');
-    }
-  }
-
-  void _exit() => _depth--;
-
-  Map<String, dynamic> _readObject() {
-    _enter();
-    pos++; // {
-    final map = <String, dynamic>{};
-    _skipWs();
-    if (_peek() == '}') {
-      pos++;
-      _exit();
-      return map;
-    }
-    while (true) {
-      _skipWs();
-      final key = _readString();
-      _skipWs();
-      _expect(':');
-      map[key] = readValue();
-      _skipWs();
-      final c = _peek();
-      if (c == ',') {
-        pos++;
-        continue;
-      }
-      if (c == '}') {
-        pos++;
-        _exit();
-        return map;
-      }
-      throw const FormatException('Bad object');
-    }
-  }
-
-  List<dynamic> _readArray() {
-    _enter();
-    pos++; // [
-    final list = <dynamic>[];
-    _skipWs();
-    if (_peek() == ']') {
-      pos++;
-      _exit();
-      return list;
-    }
-    while (true) {
-      list.add(readValue());
-      _skipWs();
-      final c = _peek();
-      if (c == ',') {
-        pos++;
-        continue;
-      }
-      if (c == ']') {
-        pos++;
-        _exit();
-        return list;
-      }
-      throw const FormatException('Bad array');
-    }
-  }
-
-  String _readString() {
-    _expect('"');
-    final out = StringBuffer();
-    while (pos < text.length) {
-      final c = text[pos++];
-      if (c == '"') return out.toString();
-      if (c == '\\') {
-        if (pos >= text.length) break;
-        final e = text[pos++];
-        switch (e) {
-          case 'n':
-            out.write('\n');
-          case 't':
-            out.write('\t');
-          case 'r':
-            out.write('\r');
-          case '"':
-            out.write('"');
-          case '\\':
-            out.write('\\');
-          case '/':
-            out.write('/');
-          case 'u':
-            if (pos + 4 > text.length) {
-              throw const FormatException('Bad unicode escape');
-            }
-            final hex = text.substring(pos, pos + 4);
-            final code = int.tryParse(hex, radix: 16);
-            if (code == null) throw const FormatException('Bad unicode escape');
-            out.write(String.fromCharCode(code));
-            pos += 4;
-          default:
-            out.write(e);
-        }
-      } else {
-        out.write(c);
-      }
-    }
-    throw const FormatException('Bad string');
-  }
-
-  Object? _readLiteral(String word, Object? value) {
-    if (text.startsWith(word, pos)) {
-      pos += word.length;
-      return value;
-    }
-    throw const FormatException('Bad literal');
-  }
-
-  num _readNumber() {
-    final start = pos;
-    while (pos < text.length && '-+0123456789.eE'.contains(text[pos])) {
-      pos++;
-    }
-    final parsed = num.tryParse(text.substring(start, pos));
-    if (parsed == null) throw const FormatException('Bad number');
-    return parsed;
-  }
-
-  void _skipWs() {
-    while (pos < text.length && ' \t\n\r'.contains(text[pos])) {
-      pos++;
-    }
-  }
-
-  String _peek() => pos < text.length ? text[pos] : '';
-
-  void _expect(String c) {
-    if (_peek() != c) throw FormatException('Expected $c');
-    pos++;
-  }
 }

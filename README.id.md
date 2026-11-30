@@ -116,6 +116,7 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Cadangkan dan pulihkan** | Ekspor semua data lokal sebagai teks, pratinjau sebelum impor, pulihkan kembali (ramah ganti ponsel, tanpa akun) |
 | **Ekspor CSV** | Bagikan riwayat penyelesaian sebagai file CSV |
 | **Validasi cadangan** | Pemulihan diperiksa ukuran, kedalaman, dan nilai invalid sebelum diterapkan |
+| **Pemulihan sekali parse** | Preview dan pemulihan memakai satu parse cadangan yang tervalidasi |
 | **Jendela undo** | Pilih jendela undo 5, 15, atau 30 menit |
 
 ### Pengingat dan Berbagi
@@ -210,6 +211,8 @@ flutter test
 
 > [!IMPORTANT]
 > `flutter analyze` harus melaporkan **No issues found** dan semua tes harus lulus.
+
+Untuk ketiga langkah dalam satu perintah, jalankan `bash scripts/verify.sh`. Skrip ini menjalankan analisis, tes, dan build APK rilis.
 
 #### 3. Build APK
 

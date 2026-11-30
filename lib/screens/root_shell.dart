@@ -12,6 +12,7 @@ import 'achievements_screen.dart';
 import 'collection_screen.dart';
 import 'profile_screen.dart';
 import '../widgets/kit.dart';
+import '../widgets/lazy_indexed_stack.dart';
 
 /// Bottom-nav shell. Tab switches cross-fade so the change feels smooth
 /// instead of an instant swap. A sixth Collection tab is optional and can be
@@ -78,20 +79,20 @@ class _RootShellState extends State<RootShell> {
     final collection = context.select<BoredomProvider, bool>(
       (p) => p.showCollectionTab,
     );
-    final screens = <Widget>[
-      const HomeScreen(),
-      const HistoryScreen(),
-      const StatsScreen(),
-      const AchievementsScreen(),
-      if (collection) const CollectionScreen(),
-      const ProfileScreen(),
+    final screens = <WidgetBuilder>[
+      (_) => const HomeScreen(),
+      (_) => const HistoryScreen(),
+      (_) => const StatsScreen(),
+      (_) => const AchievementsScreen(),
+      if (collection) (_) => const CollectionScreen(),
+      (_) => const ProfileScreen(),
     ];
     final index = _index.clamp(0, screens.length - 1);
     return Scaffold(
       body: AppKit.pageDirectionalTransition(
         key: ValueKey<int>(index),
         forward: _forward,
-        child: IndexedStack(index: index, children: screens),
+        child: LazyIndexedStack(index: index, builders: screens),
         duration: AppKit.motion(context, const Duration(milliseconds: 240)),
       ),
       bottomNavigationBar: NavigationBar(
