@@ -29,10 +29,14 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  String _query = '';
-  HistoryRange _range = HistoryRange.all;
-  HistoryFilter _outcomeFilter = HistoryFilter.all;
-  HistorySort _sort = HistorySort.newestFirst;
+  final _searchController = TextEditingController();
+  int _lastFilterRevision = -1;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
       (p) => p.customMissions,
     );
     final actions = context.read<BoredomProvider>();
+    final query = context.select<BoredomProvider, String>((p) => p.historyQuery);
+    final range = context.select<BoredomProvider, HistoryRange>(
+      (p) => p.historyRange,
+    );
+    final outcome = context.select<BoredomProvider, HistoryFilter>(
+      (p) => p.historyOutcome,
+    );
+    final sort = context.select<BoredomProvider, HistorySort>(
+      (p) => p.historySort,
+    );
+    final revision = context.select<BoredomProvider, int>(
+      (p) => p.historyFilterRevision,
+    );
+    if (revision != _lastFilterRevision) {
+      _lastFilterRevision = revision;
+      if (_searchController.text != query) {
+        _searchController.text = query;
+      }
+    }
     // O(1) catalog lookup so resolving titles/categories for every history
     // row is O(n) instead of O(n*m) per build (n = rows, m = catalog size).
     final catalogMap = {for (final m in MissionCatalog.all) m.id: m};
@@ -56,14 +79,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final filtered = HistoryFilters.sort(
       HistoryFilters.apply(
         history,
-        query: _query,
-        range: _range,
-        outcome: _outcomeFilter,
+        query: query,
+        range: range,
+        outcome: outcome,
         now: DateTime.now(),
         titleOf: (e) => _titleFor(e, catalogMap, code),
         categoryOf: (e) => _categoryFor(e, catalogMap, code),
       ),
-      _sort,
+      sort,
     );
     final favoriteMissions = MissionCatalog.all
         .where((m) => favorites.contains(m.id))
@@ -232,7 +255,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
-                  onChanged: (v) => setState(() => _query = v),
+                  controller: _searchController,
+                  onChanged: (v) => actions.setHistoryQuery(v),
                   decoration: InputDecoration(
                     hintText: s.searchHint,
                     hintStyle: TextStyle(
@@ -270,8 +294,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
                             label: Text(s.historyRangeLabel(r)),
-                            selected: _range == r,
-                            onSelected: (_) => setState(() => _range = r),
+                            selected: range == r,
+                            onSelected: (_) => actions.setHistoryRange(r),
                           ),
                         ),
                     ],
@@ -287,9 +311,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
                             label: Text(s.outcomeFilterLabel(o)),
-                            selected: _outcomeFilter == o,
-                            onSelected: (_) =>
-                                setState(() => _outcomeFilter = o),
+                            selected: outcome == o,
+                            onSelected: (_) => actions.setHistoryOutcome(o),
                           ),
                         ),
                     ],
@@ -305,11 +328,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
                             label: Text(s.historySortLabel(order)),
-                            selected: _sort == order,
-                            onSelected: (_) => setState(() => _sort = order),
+                            selected: sort == order,
+                            onSelected: (_) => actions.setHistorySort(order),
                           ),
                         ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => actions.clearHistoryFilters(),
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                    label: Text(s.clearFilters),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -343,21 +375,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: AppKit.emptyState(
                   context,
                   emoji: HistoryFilters.isUnfiltered(
-                          query: _query,
-                          range: _range,
-                          outcome: _outcomeFilter)
+                          query: query,
+                          range: range,
+                          outcome: outcome)
                       ? '🎲'
                       : '🔍',
                   title: HistoryFilters.isUnfiltered(
-                          query: _query,
-                          range: _range,
-                          outcome: _outcomeFilter)
+                          query: query,
+                          range: range,
+                          outcome: outcome)
                       ? s.historyEmptyTitle
                       : s.searchEmpty,
                   subtitle: HistoryFilters.isUnfiltered(
-                          query: _query,
-                          range: _range,
-                          outcome: _outcomeFilter)
+                          query: query,
+                          range: range,
+                          outcome: outcome)
                       ? s.historyEmpty
                       : '',
                   actionLabel: s.rollMissionShort,

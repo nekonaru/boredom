@@ -97,7 +97,11 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Renungan misi** | Tambahkan catatan dan mood pribadi ke misi selesai, ikut tersimpan dalam cadangan |
 | **Lakukan lagi** | Buka kembali misi katalog dari Riwayat tanpa langsung memberi XP sebelum diterima lagi |
 | **Pencarian cepat** | Cari misi dan riwayat dari satu sheet di Beranda |
-| **Penampil jurnal** | Baca semua renungan di satu tempat, terbaru lebih dulu |
+| **Penampil jurnal** | Cari dan filter renungan berdasarkan mood, baca terbaru lebih dulu, ubah atau hapus dengan konfirmasi, dan lihat misi terkait |
+| **Filter riwayat persisten** | Pencarian, rentang tanggal, hasil, dan urutan bertahan saat pindah tab dan bisa dikosongkan sekali ketuk |
+| **Deep link berfilter** | Tautan internal membuka Riwayat dengan filter tanggal, hasil, atau kategori sudah terpasang |
+| **Progres penguasaan** | Baris penguasaan kategori menunjukkan progres ke level berikutnya dan membuka riwayat terfilter saat diketuk |
+| **Hitung mundur bingo** | Kartu bingo menampilkan sisa hari dalam minggu dan progres menuju garis berikutnya |
 | **Kalender bulanan** | Lihat hari-hari aktifmu di bulan berjalan |
 | **Tab koleksi** | Tab keenam opsional yang mengumpulkan deck, bingo, penguasaan, kalender, dan renungan |
 | **Tautan cepat** | Tautan internal tervalidasi berpindah antarbagian tanpa skema URL OS |

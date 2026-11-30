@@ -42,7 +42,8 @@ class _RootShellState extends State<RootShell> {
   void _onLink() {
     final link = AppNavigator.link.value;
     if (link == null || !mounted) return;
-    final collection = context.read<BoredomProvider>().showCollectionTab;
+    final provider = context.read<BoredomProvider>();
+    final collection = provider.showCollectionTab;
     final profileIndex = collection ? 5 : 4;
     int? target;
     switch (link.route) {
@@ -61,6 +62,9 @@ class _RootShellState extends State<RootShell> {
     }
     if (target == null) return;
     final destination = target;
+    if (destination == 1) {
+      provider.applyHistoryArgument(link.argument);
+    }
     setState(() {
       _forward = destination > _index;
       _index = destination;

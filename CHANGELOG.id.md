@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.7.0
+
+Renungan, riwayat, dan koleksi diperdalam tanpa menambah layar baru.
+
+## Fitur baru
+
+- **Renungan bisa diubah.** Cari dan filter renungan berdasarkan mood, ubah catatan, hapus dengan konfirmasi, dan lihat judul misi terkait.
+- **Filter riwayat persisten.** Pencarian, rentang tanggal, hasil, dan urutan kini bertahan saat pindah tab dan bisa dikosongkan sekali ketuk.
+- **Deep link berfilter.** Tautan internal bisa membuka Riwayat dengan filter tanggal, hasil, atau kategori sudah terpasang.
+- **Progres penguasaan.** Baris penguasaan kategori menampilkan progres ke level berikutnya dan membuka riwayat terfilter saat diketuk.
+- **Hitung mundur bingo.** Kartu bingo menampilkan sisa hari dalam minggu dan progres menuju garis berikutnya.
+
 ## v5.6.0
 
 Setiap layar yang sudah ada kini mengikuti bahasa pilihan dan semua tombol ikon bisa dijangkau.

@@ -6,6 +6,7 @@ import '../models/journal_entry.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/date_format.dart';
+import '../widgets/accessible.dart';
 import '../widgets/kit.dart';
 
 /// Opens the journal as a modal sheet. Entries are read straight from the
@@ -19,17 +20,35 @@ Future<void> showJournalSheet(BuildContext context) {
   );
 }
 
-class _JournalSheet extends StatelessWidget {
+class _JournalSheet extends StatefulWidget {
   const _JournalSheet();
+
+  @override
+  State<_JournalSheet> createState() => _JournalSheetState();
+}
+
+class _JournalSheetState extends State<_JournalSheet> {
+  final TextEditingController _search = TextEditingController();
+  JournalMood? _mood;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
-    final journal = context.select<BoredomProvider, List<JournalEntry>>(
-      (p) => p.journal,
-    );
-    final entries = [...journal]
+    final provider = context.watch<BoredomProvider>();
+    final journal = provider.journal;
+    final query = _search.text.trim().toLowerCase();
+    final entries = journal
+        .where((e) =>
+            (query.isEmpty || e.note.toLowerCase().contains(query)) &&
+            (_mood == null || e.mood == _mood))
+        .toList()
       ..sort((a, b) => b.writtenAt.compareTo(a.writtenAt));
 
     return AppKit.sheetShell(
@@ -54,12 +73,41 @@ class _JournalSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppKit.md),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: s.journalSearchHint,
+                prefixIcon: const Icon(Icons.search),
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: AppKit.sm),
+            Wrap(
+              spacing: AppKit.sm,
+              runSpacing: AppKit.xs,
+              children: [
+                ChoiceChip(
+                  label: Text(s.journalFilterAll),
+                  selected: _mood == null,
+                  onSelected: (_) => setState(() => _mood = null),
+                ),
+                for (final mood in JournalMood.values)
+                  ChoiceChip(
+                    label: Text(_moodLabel(s, mood)),
+                    selected: _mood == mood,
+                    onSelected: (_) => setState(() => _mood = mood),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppKit.md),
             if (entries.isEmpty)
               AppKit.emptyState(
                 context,
-                emoji: '📓',
+                emoji: journal.isEmpty ? '📓' : '🔍',
                 title: s.journalTitle,
-                subtitle: s.journalHint,
+                subtitle: journal.isEmpty ? s.journalHint : s.journalEmptySearch,
               )
             else
               Flexible(
@@ -70,48 +118,11 @@ class _JournalSheet extends StatelessWidget {
                       const SizedBox(height: AppKit.sm),
                   itemBuilder: (context, index) {
                     final entry = entries[index];
-                    return AppKit.card(
-                      color: pal.surface,
-                      padding: const EdgeInsets.all(AppKit.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                _moodLabel(s, entry.mood),
-                                style: TextStyle(
-                                  color: pal.accent,
-                                  fontSize: AppKit.fsCaption,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(width: AppKit.sm),
-                              Expanded(
-                                child: Text(
-                                  formatHistoryDate(
-                                    entry.writtenAt,
-                                    code: s.code,
-                                  ),
-                                  textAlign: TextAlign.right,
-                                  style: TextStyle(
-                                    color: pal.textSecondary,
-                                    fontSize: AppKit.fsCaption,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppKit.xs),
-                          Text(
-                            entry.note,
-                            style: TextStyle(
-                              color: pal.textPrimary,
-                              fontSize: AppKit.fsBody,
-                            ),
-                          ),
-                        ],
-                      ),
+                    return _JournalCard(
+                      entry: entry,
+                      provider: provider,
+                      missionTitle: provider.missionById(entry.missionId)?.title ??
+                          entry.missionId,
                     );
                   },
                 ),
@@ -121,6 +132,236 @@ class _JournalSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+class _JournalCard extends StatelessWidget {
+  const _JournalCard({
+    required this.entry,
+    required this.provider,
+    required this.missionTitle,
+  });
+
+  final JournalEntry entry;
+  final BoredomProvider provider;
+  final String missionTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.str;
+    final pal = context.palette;
+    return AppKit.card(
+      color: pal.surface,
+      padding: const EdgeInsets.all(AppKit.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              RichText(
+                text: TextSpan(
+                  text: _moodLabel(s, entry.mood),
+                  style: TextStyle(
+                    color: pal.accent,
+                    fontSize: AppKit.fsCaption,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppKit.sm),
+              Expanded(
+                child: Text(
+                  formatHistoryDate(entry.writtenAt, code: s.code),
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsCaption,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppKit.xs),
+          Text(
+            entry.note,
+            style: TextStyle(color: pal.textPrimary, fontSize: AppKit.fsBody),
+          ),
+          const SizedBox(height: AppKit.xs),
+          Text(
+            missionTitle,
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: AppKit.fsCaption,
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              AccessibleIconButton(
+                icon: Icons.edit_outlined,
+                tooltip: s.journalEdit,
+                color: pal.accent,
+                onPressed: () => _showEditSheet(context, provider, entry),
+              ),
+              AccessibleIconButton(
+                icon: Icons.delete_outline,
+                tooltip: s.journalDelete,
+                color: pal.textSecondary,
+                onPressed: () => _confirmDelete(context, provider, entry, s),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _showEditSheet(
+  BuildContext context,
+  BoredomProvider provider,
+  JournalEntry entry,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _JournalEditSheet(provider: provider, entry: entry),
+  );
+}
+
+class _JournalEditSheet extends StatefulWidget {
+  const _JournalEditSheet({required this.provider, required this.entry});
+
+  final BoredomProvider provider;
+  final JournalEntry entry;
+
+  @override
+  State<_JournalEditSheet> createState() => _JournalEditSheetState();
+}
+
+class _JournalEditSheetState extends State<_JournalEditSheet> {
+  late final TextEditingController _controller;
+  late JournalMood _mood;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.entry.note);
+    _mood = widget.entry.mood;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.str;
+    final pal = context.palette;
+    return AppKit.sheetShell(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppKit.lg,
+          AppKit.md,
+          AppKit.lg,
+          AppKit.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.journalTitle,
+              style: TextStyle(
+                color: pal.textPrimary,
+                fontSize: AppKit.fsSubtitle,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: AppKit.md),
+            TextField(
+              controller: _controller,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: s.journalHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: AppKit.sm),
+            Wrap(
+              spacing: AppKit.sm,
+              runSpacing: AppKit.xs,
+              children: [
+                for (final mood in JournalMood.values)
+                  ChoiceChip(
+                    label: Text(_moodLabel(s, mood)),
+                    selected: _mood == mood,
+                    onSelected: (_) => setState(() => _mood = mood),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppKit.md),
+            Row(
+              children: [
+                Expanded(
+                  child: AppKit.outlineButton(
+                    context: context,
+                    label: s.dialogCancel,
+                    onPressed: () async => Navigator.of(context).pop(),
+                  ),
+                ),
+                const SizedBox(width: AppKit.sm),
+                Expanded(
+                  child: AppKit.primaryButton(
+                    context: context,
+                    label: s.dialogSave,
+                    onPressed: () async {
+                      await widget.provider.writeJournal(
+                        widget.entry.missionId,
+                        _controller.text,
+                        _mood,
+                      );
+                      if (context.mounted) Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _confirmDelete(
+  BuildContext context,
+  BoredomProvider provider,
+  JournalEntry entry,
+  AppStrings s,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(s.journalDeleteTitle),
+      content: Text(s.journalDeleteDesc),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(s.dialogCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(s.dialogSave),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  await provider.deleteJournal(entry.missionId);
 }
 
 String _moodLabel(AppStrings s, JournalMood mood) => switch (mood) {

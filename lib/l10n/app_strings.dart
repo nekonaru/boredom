@@ -338,6 +338,32 @@ class AppStrings {
   String unpinAchievementNamed(String title) =>
       _pick('Unpin $title', 'Lepaskan $title');
   String get categoryNameHint => _pick('Category name', 'Nama kategori');
+
+  // v5.7: deeper reflection, history and collection.
+  String get journalSearchHint => _pick('Search reflections...', 'Cari renungan...');
+  String get journalDeleteTitle =>
+      _pick('Delete this reflection?', 'Hapus renungan ini?');
+  String get journalDeleteDesc =>
+      _pick('This cannot be undone.', 'Ini tidak bisa dibatalkan.');
+  String get journalEdit => _pick('Edit reflection', 'Ubah renungan');
+  String get journalDelete => _pick('Delete reflection', 'Hapus renungan');
+  String get journalFilterAll => _pick('All moods', 'Semua mood');
+  String get journalEmptySearch =>
+      _pick('No reflection matches that search.', 'Tidak ada renungan yang cocok.');
+  String get journalOpenMission => _pick('Open mission', 'Buka misi');
+  String journalDaysAgo(int days) => _pick(
+        days == 0 ? 'Today' : '$days days ago',
+        days == 0 ? 'Hari ini' : '$days hari lalu',
+      );
+  String bingoDaysLeft(int days) =>
+      _pick('$days days left', '$days hari tersisa');
+  String bingoNextLine(int done, int total) =>
+      _pick('Next line: $done/$total', 'Garis berikutnya: $done/$total');
+  String masteryNextLevel(int count) =>
+      _pick('Next level at $count', 'Level berikutnya di $count');
+  String get masteryViewHistory =>
+      _pick('View history', 'Lihat riwayat');
+  String get clearFilters => _pick('Clear filters', 'Hapus filter');
   String get dayPartTitle => _pick('Time of day', 'Waktu hari ini');
   String get dayPartAny => _pick('Anytime', 'Kapan saja');
   String get dayPartMorning => _pick('Morning', 'Pagi');
