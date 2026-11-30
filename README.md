@@ -129,7 +129,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **English and Indonesian UI** | English by default, switch to Bahasa Indonesia in Profile |
 | **Light and dark themes** | Dark by default, light mode plus 5 accent colors in Profile |
 | **Haptic feedback** | Tiny vibration on taps and completions, toggleable |
-| **Accessible controls** | Screen reader labels, 44x44 touch targets, and one-time hints |
+| **Accessible controls** | Every icon button has a screen reader label and a 44x44 touch target, plus one-time hints |
+| **Complete localization** | All user-facing text follows the selected language, guarded by an automated audit |
 
 ---
 

@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
+import 'package:boredom/providers/language_provider.dart';
 import 'package:boredom/widgets/accessible.dart';
 import 'package:boredom/widgets/coachmark.dart';
+
+Widget withStrings(Widget child) => ChangeNotifierProvider.value(
+      value: LanguageProvider.instance,
+      child: child,
+    );
 
 void main() {
   group('v5.4.2 accessible widgets', () {
@@ -61,7 +68,7 @@ void main() {
       final seenIds = <String>[];
 
       await tester.pumpWidget(
-        MaterialApp(
+        withStrings(MaterialApp(
           home: Scaffold(
             body: SizedBox.expand(
               child: CoachmarkHost(
@@ -77,7 +84,7 @@ void main() {
               ),
             ),
           ),
-        ),
+        )),
       );
 
       expect(find.text('Tap here to start'), findsOneWidget);
@@ -95,7 +102,7 @@ void main() {
 
     testWidgets('stays hidden when disabled or already seen', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        withStrings(MaterialApp(
           home: Scaffold(
             body: SizedBox.expand(
               child: CoachmarkHost(
@@ -109,12 +116,12 @@ void main() {
               ),
             ),
           ),
-        ),
+        )),
       );
       expect(find.text('Seen hint'), findsNothing);
 
       await tester.pumpWidget(
-        MaterialApp(
+        withStrings(MaterialApp(
           home: Scaffold(
             body: SizedBox.expand(
               child: CoachmarkHost(
@@ -128,7 +135,7 @@ void main() {
               ),
             ),
           ),
-        ),
+        )),
       );
       expect(find.text('Disabled hint'), findsNothing);
     });

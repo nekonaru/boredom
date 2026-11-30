@@ -10,6 +10,7 @@ import '../services/history_calendar.dart';
 import '../widgets/streak_calendar_month.dart';
 import '../utils/app_theme.dart';
 import '../widgets/kit.dart';
+import '../widgets/accessible.dart';
 import '../widgets/activity_heatmap.dart';
 import '../widgets/follow_through_ring.dart';
 import '../widgets/v53_sections.dart';
@@ -99,7 +100,7 @@ class StatsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
+                AccessibleIconButton(
                   onPressed: () async {
                     final box = context.findRenderObject() as RenderBox?;
                     final origin = box == null
@@ -117,9 +118,9 @@ class StatsScreen extends StatelessWidget {
                       origin: origin,
                     );
                   },
-                  icon: Icon(Icons.ios_share, color: pal.textSecondary),
+                  icon: Icons.ios_share,
+                  color: pal.textSecondary,
                   tooltip: s.shareMonthly,
-                  constraints: const BoxConstraints(),
                 ),
               ],
             ),

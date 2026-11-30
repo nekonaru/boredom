@@ -107,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
                         child: _ProfileStat(
                           emoji: '⚡',
                           value: '${progress.totalXp}',
-                          label: 'XP',
+                          label: s.mTotalXp,
                           color: pal.success,
                         ),
                       ),
@@ -115,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
                         child: _ProfileStat(
                           emoji: '🎲',
                           value: '$rerollsLeft/$kMaxRerollsPerDay',
-                          label: 'Reroll',
+                          label: s.mRerollsToday,
                           color: pal.accent,
                         ),
                       ),
@@ -732,12 +732,12 @@ class _DefaultsSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _DefaultRow(
-                label: 'Mood',
+                label: s.secMood,
                 child: Wrap(
                   spacing: AppKit.xs,
                   children: Mood.values.map((m) {
                     return ChoiceChip(
-                      label: Text('${m.emoji} ${m.label}'),
+                      label: Text('${m.emoji} ${s.moodLabel(m)}'),
                       selected: defaultMood == m,
                       onSelected: (_) => provider.setDefaults(mood: m),
                     );
@@ -746,12 +746,12 @@ class _DefaultsSection extends StatelessWidget {
               ),
               const SizedBox(height: AppKit.md),
               _DefaultRow(
-                label: 'Time',
+                label: s.secTime,
                 child: Wrap(
                   spacing: AppKit.xs,
                   children: TimeBudget.values.map((t) {
                     return ChoiceChip(
-                      label: Text(t.label),
+                      label: Text(s.timeLabel(t)),
                       selected: defaultTime == t,
                       onSelected: (_) => provider.setDefaults(time: t),
                     );
@@ -760,12 +760,12 @@ class _DefaultsSection extends StatelessWidget {
               ),
               const SizedBox(height: AppKit.md),
               _DefaultRow(
-                label: 'Location',
+                label: s.secLocation,
                 child: Wrap(
                   spacing: AppKit.xs,
                   children: LocationType.values.map((l) {
                     return ChoiceChip(
-                      label: Text('${l.emoji} ${l.label}'),
+                      label: Text('${l.emoji} ${s.locationLabel(l)}'),
                       selected: defaultLocation == l,
                       onSelected: (_) => provider.setDefaults(location: l),
                     );
@@ -774,12 +774,12 @@ class _DefaultsSection extends StatelessWidget {
               ),
               const SizedBox(height: AppKit.md),
               _DefaultRow(
-                label: 'Energy',
+                label: s.secEnergy,
                 child: Wrap(
                   spacing: AppKit.xs,
                   children: EnergyLevel.values.map((e) {
                     return ChoiceChip(
-                      label: Text('${e.emoji} ${e.label}'),
+                      label: Text('${e.emoji} ${s.energyLabel(e)}'),
                       selected: defaultEnergy == e,
                       onSelected: (_) => provider.setDefaults(energy: e),
                     );
@@ -1043,7 +1043,7 @@ class _CustomCategoriesSection extends StatelessWidget {
                 content: TextField(
                   controller: ctrl,
                   decoration: InputDecoration(
-                    hintText: 'Category name',
+                    hintText: s.categoryNameHint,
                   ),
                 ),
                 actions: [

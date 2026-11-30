@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
+
 /// Lightweight host for a one-time hint placed over its child.
 ///
 /// Storage stays in the provider: [seen] is the set of ids that were already
@@ -90,7 +92,7 @@ class _CoachmarkHostState extends State<CoachmarkHost> {
                       foregroundColor: Colors.white,
                       minimumSize: const Size(44, 44),
                     ),
-                    child: const Text('Got it'),
+                    child: Text(context.str.gotIt),
                   ),
                 ],
               ),

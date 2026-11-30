@@ -351,8 +351,8 @@ class AchievementCatalog {
     ),
     Achievement(
       id: 'reroll_100',
-      title: 'Serial Reroller',
-      titleId: 'Reroll Hampir Setiap Kali',
+      title: 'Reroll Legend',
+      titleId: 'Legenda Reroll',
       emoji: '🔄',
       description: 'Reroll missions 100 times (all time).',
       descriptionId: 'Reroll misi sebanyak 100 kali (total).',

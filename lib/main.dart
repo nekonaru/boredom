@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'providers/boredom_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
+import 'l10n/app_strings.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/root_shell.dart';
 import 'utils/app_theme.dart';
@@ -113,6 +114,7 @@ class _LoadFailedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.palette;
+    final s = context.str;
     return Scaffold(
       backgroundColor: pal.background,
       body: SafeArea(
@@ -125,7 +127,7 @@ class _LoadFailedScreen extends StatelessWidget {
                 const Text('😵', style: TextStyle(fontSize: 48)),
                 const SizedBox(height: 16),
                 Text(
-                  'Could not read your saved data.',
+                  s.loadFailedTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: pal.textPrimary,
@@ -135,8 +137,7 @@ class _LoadFailedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Your progress is still on this phone. Try again, and if it keeps '
-                  'failing, restart the app.',
+                  s.loadFailedDesc,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: pal.textSecondary,
@@ -147,7 +148,7 @@ class _LoadFailedScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => context.read<BoredomProvider>().retryLoad(),
-                  child: const Text('Try again'),
+                  child: Text(s.tryAgain),
                 ),
               ],
             ),

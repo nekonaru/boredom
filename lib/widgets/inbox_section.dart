@@ -6,6 +6,7 @@ import '../models/saved_mission.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/kit.dart';
+import 'accessible.dart';
 import 'mission_sheet.dart';
 
 /// Missions parked for later, grouped into lightweight decks. The deck id
@@ -65,7 +66,7 @@ class _InboxSectionState extends State<InboxSection> {
               ),
             ),
             if (_deck.isNotEmpty)
-              IconButton(
+              AccessibleIconButton(
                 onPressed: () async {
                   final controller = TextEditingController(text: _deck);
                   final ok = await showModalBottomSheet<bool>(
@@ -120,7 +121,7 @@ class _InboxSectionState extends State<InboxSection> {
                   }
                   controller.dispose();
                 },
-                icon: const Icon(Icons.edit_outlined, size: 18),
+                icon: Icons.edit_outlined,
                 color: pal.textSecondary,
                 tooltip: s.deckRename,
               ),
@@ -212,7 +213,7 @@ class _InboxTile extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: () async {
                 final next = decks.isEmpty
                     ? entry.deckId
@@ -223,7 +224,8 @@ class _InboxTile extends StatelessWidget {
                 if (next == entry.deckId) return;
                 await actions.assignToDeck(mission.id, next);
               },
-              icon: Icon(Icons.move_to_inbox, size: 18, color: pal.accent),
+              icon: Icons.move_to_inbox,
+              color: pal.accent,
               tooltip: s.deckAssign,
             ),
             TextButton(
@@ -240,7 +242,7 @@ class _InboxTile extends StatelessWidget {
               },
               child: Text(s.playSaved),
             ),
-            IconButton(
+            AccessibleIconButton(
               onPressed: () async {
                 await actions.removeSavedMission(mission.id);
                 if (context.mounted) {
@@ -249,11 +251,9 @@ class _InboxTile extends StatelessWidget {
                   );
                 }
               },
-              icon: Icon(
-                Icons.delete_outline,
-                color: pal.textSecondary,
-                size: 20,
-              ),
+              icon: Icons.delete_outline,
+              color: pal.textSecondary,
+              tooltip: s.deleteTitle,
             ),
           ],
         ),

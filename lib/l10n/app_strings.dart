@@ -319,6 +319,25 @@ class AppStrings {
         'Kelompokkan misi tersimpan ke deck, lalu roll satu deck penuh.',
       );
   String get gotIt => _pick('Got it', 'Mengerti');
+  String get loadFailedTitle => _pick(
+        'Could not read your saved data.',
+        'Data tersimpan tidak bisa dibaca.',
+      );
+  String get loadFailedDesc => _pick(
+        'Your progress is still on this phone. Try again, and if it keeps '
+        'failing, restart the app.',
+        'Progresmu masih ada di ponsel ini. Coba lagi, dan jika tetap gagal, '
+        'mulai ulang aplikasi.',
+      );
+  String get tryAgain => _pick('Try again', 'Coba lagi');
+  String get pinAchievement => _pick('Pin achievement', 'Sematkan pencapaian');
+  String get unpinAchievement =>
+      _pick('Unpin achievement', 'Lepaskan pencapaian');
+  String pinAchievementNamed(String title) =>
+      _pick('Pin $title', 'Sematkan $title');
+  String unpinAchievementNamed(String title) =>
+      _pick('Unpin $title', 'Lepaskan $title');
+  String get categoryNameHint => _pick('Category name', 'Nama kategori');
   String get dayPartTitle => _pick('Time of day', 'Waktu hari ini');
   String get dayPartAny => _pick('Anytime', 'Kapan saja');
   String get dayPartMorning => _pick('Morning', 'Pagi');
