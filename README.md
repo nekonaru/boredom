@@ -96,7 +96,11 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Journal reflections** | Add a private note and mood to a completed mission, carried in backups |
 | **Do it again** | Reopen a catalog mission from History without paying XP until you accept it again |
 | **Quick find** | Search missions and history from one sheet on Home |
-| **Journal viewer** | Read all reflections in one place, newest first |
+| **Journal viewer** | Search and filter reflections by mood, read them newest first, edit or delete with confirmation, and see the linked mission |
+| **Persistent history filters** | Search, date range, outcome and sort survive tab switches and clear in one tap |
+| **Filtered deep links** | Internal links open History with a date, outcome or category filter already applied |
+| **Mastery progress** | Category mastery rows show progress to the next level and open filtered history on tap |
+| **Bingo countdown** | The bingo card shows days left in the week and progress to the next line |
 | **Monthly calendar** | See which days you were active in the current month |
 | **Collection tab** | Optional sixth tab grouping decks, bingo, mastery, calendar and reflections |
 | **Quick links** | Validated internal links jump between sections without an OS URL scheme |

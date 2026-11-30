@@ -16,6 +16,7 @@ import '../services/mission_pack_catalog.dart';
 import '../services/daily_ritual.dart';
 import '../services/bingo.dart';
 import '../services/backup_validator.dart';
+import '../services/history_filter.dart';
 import '../services/storage_service.dart';
 import '../services/achievement_catalog.dart';
 import '../services/daily_challenge_catalog.dart';
@@ -96,6 +97,18 @@ class BoredomProvider extends ChangeNotifier {
 
   UserProgress progress = const UserProgress();
   List<CompletedMission> history = [];
+
+  // History screen filters. UI-session state only: never persisted and never
+  // included in backups, so a restart always starts with a clean view.
+  String historyQuery = '';
+  HistoryRange historyRange = HistoryRange.all;
+  HistoryFilter historyOutcome = HistoryFilter.all;
+  HistorySort historySort = HistorySort.newestFirst;
+
+  /// Bumped once whenever a filter actually changes. The History screen
+  /// uses it to push external state, such as a TextEditingController, into
+  /// sync after a deep link or a clear action.
+  int historyFilterRevision = 0;
   // Cached id set so widgets can `select` a stable instance. Building a new
   // Set in a selector always compares unequal (Set uses identity ==) and
   // would rebuild the grid on every provider notification.
@@ -611,6 +624,86 @@ class BoredomProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---------------- History filters (session only) ----------------
+
+  void setHistoryQuery(String value) {
+    final next = value.trim();
+    if (next != historyQuery) historyFilterRevision++;
+    historyQuery = next;
+    notifyListeners();
+  }
+
+  void setHistoryRange(HistoryRange value) {
+    if (value != historyRange) historyFilterRevision++;
+    historyRange = value;
+    notifyListeners();
+  }
+
+  void setHistoryOutcome(HistoryFilter value) {
+    if (value != historyOutcome) historyFilterRevision++;
+    historyOutcome = value;
+    notifyListeners();
+  }
+
+  void setHistorySort(HistorySort value) {
+    if (value != historySort) historyFilterRevision++;
+    historySort = value;
+    notifyListeners();
+  }
+
+  void clearHistoryFilters() {
+    final changed = historyQuery != '' ||
+        historyRange != HistoryRange.all ||
+        historyOutcome != HistoryFilter.all ||
+        historySort != HistorySort.newestFirst;
+    if (changed) historyFilterRevision++;
+    historyQuery = '';
+    historyRange = HistoryRange.all;
+    historyOutcome = HistoryFilter.all;
+    historySort = HistorySort.newestFirst;
+    notifyListeners();
+  }
+
+  /// Applies a route argument to the matching history filter. Range words
+  /// win over outcome words, and anything else becomes a search query.
+  /// Nothing changes for a null argument or a value already in place.
+  void applyHistoryArgument(String? argument) {
+    if (argument == null) return;
+    final value = argument.toLowerCase();
+    final rangeWords = <String, HistoryRange>{
+      'today': HistoryRange.today,
+      'week': HistoryRange.week,
+      'month': HistoryRange.month,
+      'all': HistoryRange.all,
+    };
+    final outcomeWords = <String, HistoryFilter>{
+      'done': HistoryFilter.done,
+      'partial': HistoryFilter.partial,
+      'skipped': HistoryFilter.skipped,
+      'untracked': HistoryFilter.untracked,
+    };
+    final range = rangeWords[value];
+    if (range != null) {
+      if (historyRange == range) return;
+      historyRange = range;
+      historyFilterRevision++;
+      notifyListeners();
+      return;
+    }
+    final outcome = outcomeWords[value];
+    if (outcome != null) {
+      if (historyOutcome == outcome) return;
+      historyOutcome = outcome;
+      historyFilterRevision++;
+      notifyListeners();
+      return;
+    }
+    if (historyQuery == value) return;
+    historyQuery = value;
+    historyFilterRevision++;
+    notifyListeners();
+  }
+
   // ---------------- Mission flow ----------------
 
   /// Prepends a history row and keeps the in-memory list inside the same
@@ -809,6 +902,16 @@ class BoredomProvider extends ChangeNotifier {
         writtenAt: DateTime.now(),
       ),
     ];
+    await StorageService.instance.saveJournal(journal);
+    notifyListeners();
+  }
+
+  /// Removes the journal entry for one mission. No-op when there is none,
+  /// so a repeated delete never writes storage or notifies listeners.
+  Future<void> deleteJournal(String missionId) async {
+    final next = journal.where((e) => e.missionId != missionId).toList();
+    if (next.length == journal.length) return;
+    journal = next;
     await StorageService.instance.saveJournal(journal);
     notifyListeners();
   }

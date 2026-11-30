@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.7.0
+
+Reflection, history and collection get deeper without adding a new screen.
+
+## New features
+
+- **Editable journal.** Search and filter reflections by mood, edit a note, delete one with confirmation, and see the linked mission title.
+- **Persistent history filters.** Search, date range, outcome and sort now survive tab switches and clear in one tap.
+- **Filtered deep links.** Internal links can open History with a date, outcome or category filter already applied.
+- **Mastery progress.** Category mastery rows show progress toward the next level and open filtered history when tapped.
+- **Bingo countdown.** The bingo card shows days left in the week and progress toward the next line.
+
 ## v5.6.0
 
 Every existing screen now speaks the selected language and every icon button is reachable.

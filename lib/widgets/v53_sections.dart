@@ -4,7 +4,9 @@ import '../l10n/app_strings.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_navigator.dart';
 import '../services/bingo.dart';
+import '../services/internal_router.dart';
 import '../services/category_mastery.dart';
 import '../services/weekly_challenge.dart';
 import '../widgets/kit.dart';
@@ -202,6 +204,20 @@ class BingoCardWidget extends StatelessWidget {
             '${card.completedLines}/8',
             style: TextStyle(color: pal.textSecondary, fontSize: 11),
           ),
+          const SizedBox(height: AppKit.xs),
+          // Days remaining in the current week, Monday start, today included.
+          Text(
+            s.bingoDaysLeft(8 - DateTime.now().weekday),
+            style: TextStyle(color: pal.textSecondary, fontSize: 11),
+          ),
+          if (card.completedLines < 8)
+            Padding(
+              padding: const EdgeInsets.only(top: AppKit.xs),
+              child: Text(
+                s.bingoNextLine(card.completedLines, 8),
+                style: TextStyle(color: pal.textSecondary, fontSize: 11),
+              ),
+            ),
         ],
       ),
     );
@@ -237,10 +253,36 @@ class CategoryMasteryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppKit.md),
-          for (final entry in top)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppKit.sm),
-              child: Row(
+          for (final entry in top) _buildMasteryRow(context, entry),
+        ],
+      ),
+    );
+  }
+
+  /// One tappable mastery row with level progress toward the next target.
+  Widget _buildMasteryRow(BuildContext context, MapEntry<String, int> entry) {
+    final s = context.str;
+    final pal = context.palette;
+    final level = CategoryMastery.levelFor(entry.value);
+    final next = CategoryMastery.nextTarget(level);
+    final progress = next == null
+        ? 1.0
+        : (entry.value / next).clamp(0.0, 1.0).toDouble();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppKit.sm),
+      child: Semantics(
+        label: '${s.masteryViewHistory}: ${entry.key}',
+        button: true,
+        child: InkWell(
+          onTap: () => AppNavigator.goRoute(
+            AppRoute.missions,
+            argument: _slug(entry.key),
+          ),
+          borderRadius: BorderRadius.circular(AppKit.rSm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
                   Expanded(
                     child: Text(
@@ -249,7 +291,7 @@ class CategoryMasteryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Lv.${CategoryMastery.levelFor(entry.value)}',
+                    'Lv.$level',
                     style: TextStyle(
                       color: pal.accent,
                       fontSize: 12,
@@ -258,9 +300,45 @@ class CategoryMasteryCard extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-        ],
+              const SizedBox(height: AppKit.xs),
+              LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: pal.emptyBar,
+                color: pal.accent,
+              ),
+              if (next != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppKit.xs),
+                  child: Text(
+                    s.masteryNextLevel(next),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 10),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
+  }
+
+  /// Lowercase ASCII slug: spaces become hyphens, other symbols are dropped.
+  static String _slug(String label) {
+    final buffer = StringBuffer();
+    for (final unit in label.toLowerCase().codeUnits) {
+      final isLetter = unit >= 97 && unit <= 122;
+      final isDigit = unit >= 48 && unit <= 57;
+      if (isLetter || isDigit) {
+        buffer.writeCharCode(unit);
+      } else if ((unit == 32 || unit == 45) && buffer.isNotEmpty) {
+        // Space becomes a hyphen; an existing hyphen is kept. Skip repeats.
+        if (!buffer.toString().endsWith('-')) buffer.write('-');
+      }
+    }
+    var slug = buffer.toString();
+    while (slug.endsWith('-')) {
+      slug = slug.substring(0, slug.length - 1);
+    }
+    return slug;
   }
 }
