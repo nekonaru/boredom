@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../utils/app_theme.dart';
+
 /// Builds a shareable image card for a completed mission and hands it to
 /// the platform share sheet. Uses dart:ui directly (no screenshot plugin,
 /// no extra dependency) and shares the PNG bytes in memory.
@@ -21,10 +23,14 @@ class ShareCard {
     required int level,
     required String levelTitle,
     required Color accent,
+    AppPalette? palette,
     String code = 'en',
-    Color background = const Color(0xFF0E0E12),
+    Color? background,
     Rect? origin,
   }) async {
+    // Null means no palette was supplied. Fall back to the legacy dark set so
+    // existing callers keep the same card colors without passing a palette.
+    final pal = palette ?? AppPalette.dark(const Color(0xFF7C6CFF));
     try {
       final bytes = await _renderPng(
         emoji: emoji,
@@ -34,7 +40,8 @@ class ShareCard {
         level: level,
         levelTitle: levelTitle,
         accent: accent,
-        background: background,
+        palette: pal,
+        background: background ?? pal.background,
         code: code,
       );
       await SharePlus.instance.share(
@@ -63,14 +70,21 @@ class ShareCard {
     required String topCategory,
     required String code,
     required Color accent,
-    required Color background,
+    AppPalette? palette,
+    Color? background,
     Rect? origin,
   }) async {
+    // Same fallback as shareMission: callers without a palette get the
+    // legacy dark colors, while a supplied palette drives every text color.
+    final pal = palette ?? AppPalette.dark(const Color(0xFF7C6CFF));
     try {
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       final size = Size(_width, _height);
-      canvas.drawRect(Offset.zero & size, Paint()..color = background);
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = background ?? pal.background,
+      );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(80, 90, _width - 160, 260),
@@ -94,16 +108,16 @@ class ShareCard {
         code == 'id' ? 'misi selesai' : 'missions done',
         Offset(120, 610),
         fontSize: 36,
-        color: const Color(0xFF9B9BA8),
+        color: pal.textSecondary,
       );
       _text(canvas, '+$xp XP', Offset(120, 720),
-          fontSize: 56, color: const Color(0xFF57D19C), bold: true);
+          fontSize: 56, color: pal.success, bold: true);
       _text(
         canvas,
         'streak: $streak   |   $topCategory',
         Offset(120, 830),
         fontSize: 34,
-        color: const Color(0xFF9B9BA8),
+        color: pal.textSecondary,
       );
       final picture = recorder.endRecording();
       final image = await picture.toImage(_width.toInt(), _height.toInt());
@@ -152,9 +166,11 @@ class ShareCard {
     required int level,
     required String levelTitle,
     required Color accent,
+    required AppPalette palette,
     required Color background,
     required String code,
   }) async {
+    final pal = palette;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final size = Size(_width, _height);
@@ -174,7 +190,7 @@ class ShareCard {
       emoji,
       Offset(120, 150),
       fontSize: 160,
-      color: const Color(0xFFF4F4F7),
+      color: pal.textPrimary,
     );
     _text(
       canvas,
@@ -190,7 +206,7 @@ class ShareCard {
       title,
       Offset(120, 500),
       fontSize: 72,
-      color: const Color(0xFFF4F4F7),
+      color: pal.textPrimary,
       bold: true,
       maxWidth: _width - 240,
       maxLines: 2,
@@ -200,7 +216,7 @@ class ShareCard {
       description,
       Offset(120, 650),
       fontSize: 40,
-      color: const Color(0xFF9B9BA8),
+      color: pal.textSecondary,
       maxWidth: _width - 240,
       maxLines: 4,
     );
@@ -216,7 +232,7 @@ class ShareCard {
       '+$xp XP',
       Offset(120, footerY),
       fontSize: 56,
-      color: const Color(0xFF57D19C),
+      color: pal.success,
       bold: true,
     );
     _text(
@@ -224,7 +240,7 @@ class ShareCard {
       'LV.$level  $levelTitle',
       Offset(420, footerY + 8),
       fontSize: 40,
-      color: const Color(0xFF9B9BA8),
+      color: pal.textSecondary,
     );
 
     final picture = recorder.endRecording();

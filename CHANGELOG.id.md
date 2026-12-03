@@ -1,5 +1,16 @@
 # Changelog
 
+## v6.0.0
+
+Aplikasi mendapat bahasa desain yang seragam dan satu sistem animasi yang mengikuti pengaturan kurangi animasi di semua tempat.
+
+## Fitur baru
+
+- **Token desain bersama.** Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit dan diperiksa audit otomatis.
+- **Kurangi animasi menyeluruh.** Celebration, langkah, pulse, dan animasi masuk mengikuti pengaturan di Profile.
+- **Kartu bagikan bertema.** PNG yang dibagikan kini memakai palette aktif, bukan warna tetap.
+- **Tipografi konsisten.** Tema menerapkan skala token pada judul, teks isi, dan keterangan.
+
 ## v5.8.0
 
 Startup lebih ringan, cadangan diparse sekali, dan action CI di-pin.

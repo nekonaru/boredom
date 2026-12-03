@@ -37,7 +37,7 @@ class MissionSteps extends StatelessWidget {
     if (steps.isEmpty) return const SizedBox.shrink();
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
+      duration: AppKit.motion(context, const Duration(milliseconds: 350)),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppKit.rLg),
@@ -71,7 +71,7 @@ class MissionSteps extends StatelessWidget {
                 ),
                 const Spacer(),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: AppKit.motion(context, const Duration(milliseconds: 300)),
                   transitionBuilder: (child, anim) => ScaleTransition(
                     scale: anim,
                     child: child,
@@ -96,7 +96,7 @@ class MissionSteps extends StatelessWidget {
                   begin: 0,
                   end: steps.isEmpty ? 0 : done.length / steps.length,
                 ),
-                duration: const Duration(milliseconds: 450),
+                duration: AppKit.motion(context, const Duration(milliseconds: 450)),
                 curve: Curves.easeOutCubic,
                 builder: (context, value, _) => LinearProgressIndicator(
                   value: value,
@@ -112,7 +112,7 @@ class MissionSteps extends StatelessWidget {
               const SizedBox(height: AppKit.sm),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 450),
+                duration: AppKit.motion(context, const Duration(milliseconds: 450)),
                 curve: Curves.easeOutBack,
                 builder: (context, v, child) => Transform.scale(
                   scale: 0.85 + 0.15 * v,
@@ -199,7 +199,7 @@ class _StepRow extends StatelessWidget {
                 const SizedBox(width: AppKit.sm),
                 Expanded(
                   child: AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 300),
+                    duration: AppKit.motion(context, const Duration(milliseconds: 300)),
                     curve: Curves.easeOutCubic,
                     style: TextStyle(
                       color: done ? pal.textSecondary : pal.textPrimary,
@@ -235,7 +235,7 @@ class _CheckBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.palette;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 320),
+      duration: AppKit.motion(context, const Duration(milliseconds: 320)),
       curve: Curves.easeOutCubic,
       width: 28,
       height: 28,
@@ -248,7 +248,7 @@ class _CheckBox extends StatelessWidget {
         ),
       ),
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
+        duration: AppKit.motion(context, const Duration(milliseconds: 280)),
         transitionBuilder: (child, anim) => ScaleTransition(
           scale: anim,
           child: child,

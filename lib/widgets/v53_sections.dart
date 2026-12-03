@@ -37,7 +37,7 @@ class WeeklyChallengeCard extends StatelessWidget {
                   s.weeklyChallengeTitle,
                   style: TextStyle(
                     color: pal.textSecondary,
-                    fontSize: 11,
+                    fontSize: AppKit.fsCaption,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
                   ),
@@ -191,7 +191,7 @@ class BingoCardWidget extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: cell.marked ? pal.accent : pal.textSecondary,
-                    fontSize: 11,
+                    fontSize: AppKit.fsCaption,
                     fontWeight:
                         cell.marked ? FontWeight.bold : FontWeight.normal,
                   ),
@@ -202,20 +202,20 @@ class BingoCardWidget extends StatelessWidget {
           const SizedBox(height: AppKit.sm),
           Text(
             '${card.completedLines}/8',
-            style: TextStyle(color: pal.textSecondary, fontSize: 11),
+            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
           ),
           const SizedBox(height: AppKit.xs),
           // Days remaining in the current week, Monday start, today included.
           Text(
             s.bingoDaysLeft(8 - DateTime.now().weekday),
-            style: TextStyle(color: pal.textSecondary, fontSize: 11),
+            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
           ),
           if (card.completedLines < 8)
             Padding(
               padding: const EdgeInsets.only(top: AppKit.xs),
               child: Text(
                 s.bingoNextLine(card.completedLines, 8),
-                style: TextStyle(color: pal.textSecondary, fontSize: 11),
+                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
               ),
             ),
         ],

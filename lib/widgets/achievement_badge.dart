@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../models/achievement.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/kit.dart';
 
 class AchievementBadge extends StatelessWidget {
   final Achievement achievement;
@@ -18,7 +19,7 @@ class AchievementBadge extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: unlocked ? pal.accent.withValues(alpha: 0.12) : pal.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppKit.rXl),
         border: Border.all(
           color: unlocked
               ? pal.accent.withValues(alpha: 0.5)
@@ -30,7 +31,7 @@ class AchievementBadge extends StatelessWidget {
         children: [
           Opacity(
             opacity: unlocked ? 1 : 0.35,
-            child: Text(achievement.emoji, style: const TextStyle(fontSize: 28)),
+            child: Text(achievement.emoji, style: const TextStyle(fontSize: AppKit.fsHeadline)),
           ),
           const SizedBox(height: 8),
           Text(
@@ -40,7 +41,7 @@ class AchievementBadge extends StatelessWidget {
             style: TextStyle(
               color: unlocked ? pal.textPrimary : pal.textSecondary,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: AppKit.fsBody,
             ),
           ),
           const SizedBox(height: 4),
@@ -52,7 +53,7 @@ class AchievementBadge extends StatelessWidget {
                     code: code,
                   )
                 : s.lockedDesc,
-            style: TextStyle(color: pal.textSecondary, fontSize: 11, height: 1.3),
+            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption, height: 1.3),
           ),
         ],
       ),

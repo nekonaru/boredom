@@ -42,7 +42,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _scheduleMidnight();
     // Gentle pulse on the primary action so first-time users notice it.
     _pulseTimer = Timer(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _pulsePrimary = true);
+      if (!mounted || context.motionReduced) return;
+      setState(() => _pulsePrimary = true);
     });
   }
 
@@ -146,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: s.levelUpTitle(leveledUpTo),
         subtitle: provider.progress.levelTitleFor(code),
         accent: pal.accent,
-        duration: const Duration(milliseconds: 2000),
+        duration: AppKit.motion(context, const Duration(milliseconds: 2000)),
       );
     }
 
@@ -378,7 +379,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           AnimatedRotation(
                             turns: _filtersOpen ? 0.5 : 0,
-                            duration: const Duration(milliseconds: 300),
+                            duration: AppKit.motion(context, const Duration(milliseconds: 300)),
                             child: Icon(
                               Icons.expand_more,
                               color: pal.textSecondary,
@@ -549,6 +550,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             // Primary action - pulsed so it invites a tap.
             AppKit.pulseWrapper(
               pulse: _pulsePrimary,
+              duration: context.motionReduced
+                  ? Duration.zero
+                  : const Duration(seconds: 2),
               child: AppKit.primaryButton(
                 context: context,
                 label:

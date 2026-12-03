@@ -1,5 +1,16 @@
 # Changelog
 
+## v6.0.0
+
+The app gets a unified design language and one motion system that respects the reduce motion setting everywhere.
+
+## New features
+
+- **Shared design tokens.** Spacing, radius, typography and surface values come from one kit and are checked by an automated audit.
+- **Complete reduced motion.** Celebration, step, pulse and entrance animations all follow the setting in Profile.
+- **Themed share cards.** Shared PNG cards now use the active palette instead of fixed colors.
+- **Consistent typography.** The theme applies the token scale to headings, body and captions.
+
 ## v5.8.0
 
 Startup does less work, backups take one parsing pass, and CI actions are pinned.

@@ -31,10 +31,10 @@ class QuestChainSection extends StatelessWidget {
     final isLastStep = stepIndex == chain.steps.length - 1;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppKit.lg),
       decoration: BoxDecoration(
         color: pal.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppKit.rXl),
         border: Border.all(color: pal.accent.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -56,14 +56,14 @@ class QuestChainSection extends StatelessWidget {
               ),
               Text(
                 s.stepOf(stepIndex + 1, chain.steps.length),
-                style: TextStyle(color: pal.textSecondary, fontSize: 11),
+                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Text('👾', style: const TextStyle(fontSize: 20)),
+              Text('👾', style: const TextStyle(fontSize: AppKit.fsTitle)),
               const SizedBox(width: 8),
               Expanded(
                 child: ClipRRect(
@@ -90,7 +90,7 @@ class QuestChainSection extends StatelessWidget {
                 s.bossHp(chain.steps.length - stepIndex, chain.steps.length),
                 style: TextStyle(
                   color: pal.danger,
-                  fontSize: 11,
+                  fontSize: AppKit.fsCaption,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -104,7 +104,7 @@ class QuestChainSection extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             localizedTitle(en: step.description, id: step.descriptionId, code: code),
-            style: TextStyle(color: pal.textSecondary, fontSize: 13, height: 1.4),
+            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsBody, height: 1.4),
           ),
           const SizedBox(height: 14),
           Row(
@@ -115,7 +115,7 @@ class QuestChainSection extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: pal.danger,
                     side: BorderSide(color: pal.danger),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppKit.rMd)),
                   ),
                   child: Text(s.chainCancel),
                 ),
@@ -228,10 +228,10 @@ class _NoActiveChain extends StatelessWidget {
     final actions = context.read<BoredomProvider>();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppKit.lg),
       decoration: BoxDecoration(
         color: pal.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppKit.rXl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,15 +248,15 @@ class _NoActiveChain extends StatelessWidget {
           const SizedBox(height: 12),
           ...chains.map(
             (chain) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppKit.sm),
               child: InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppKit.rMd),
                 onTap: () => actions.startChain(chain.id),
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppKit.md),
                   decoration: BoxDecoration(
                     color: pal.surfaceElevated,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppKit.rMd),
                   ),
                   child: Row(
                     children: [
@@ -269,14 +269,14 @@ class _NoActiveChain extends StatelessWidget {
                             Text(
                               localizedTitle(en: chain.title, id: chain.titleId, code: code),
                               style: TextStyle(
-                                color: pal.textPrimary, fontWeight: FontWeight.w600, fontSize: 13),
+                                color: pal.textPrimary, fontWeight: FontWeight.w600, fontSize: AppKit.fsBody),
                             ),
                             Text(
                                 s.chainStepsReward(
                                   chain.steps.length,
                                   chain.rewardXp,
                                 ),
-                                style: TextStyle(color: pal.textSecondary, fontSize: 11)),
+                                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption)),
                           ],
                         ),
                       ),

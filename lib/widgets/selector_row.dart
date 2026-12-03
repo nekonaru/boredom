@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/kit.dart';
 
 class SelectorOption<T> {
   final T value;
@@ -30,12 +31,12 @@ class SelectorRow<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 2),
+          padding: const EdgeInsets.only(bottom: AppKit.sm, left: 2),
           child: Text(
             title,
             style: TextStyle(
               color: pal.textSecondary,
-              fontSize: 13,
+              fontSize: AppKit.fsBody,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.3,
             ),
@@ -60,7 +61,7 @@ class SelectorRow<T> extends StatelessWidget {
                 labelStyle: TextStyle(
                   color: isSelected ? Colors.white : pal.textSecondary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: AppKit.fsBody,
                 ),
                 side: BorderSide(
                   color: isSelected
@@ -68,7 +69,7 @@ class SelectorRow<T> extends StatelessWidget {
                       : pal.textSecondary.withValues(alpha: 0.3),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppKit.rMd),
                 ),
               );
             },
