@@ -6,6 +6,7 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/feedback.dart';
+import '../widgets/kit.dart';
 
 class DailyChallengeCard extends StatelessWidget {
   const DailyChallengeCard({super.key});
@@ -25,10 +26,10 @@ class DailyChallengeCard extends StatelessWidget {
     final code = s.code;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppKit.lg),
       decoration: BoxDecoration(
         color: completed ? pal.success.withValues(alpha: 0.1) : pal.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppKit.rXl),
         border: Border.all(
           color: completed
               ? pal.success.withValues(alpha: 0.4)
@@ -182,15 +183,15 @@ class _OutcomeOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.palette;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppKit.sm),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppKit.rMd),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppKit.lg, vertical: 14),
           decoration: BoxDecoration(
             color: pal.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppKit.rMd),
           ),
           child: Row(
             children: [

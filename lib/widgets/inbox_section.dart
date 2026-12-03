@@ -60,7 +60,7 @@ class _InboxSectionState extends State<InboxSection> {
                 s.deckTitle,
                 style: TextStyle(
                   color: pal.textSecondary,
-                  fontSize: 13,
+                  fontSize: AppKit.fsBody,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -148,7 +148,7 @@ class _InboxSectionState extends State<InboxSection> {
         const SizedBox(height: AppKit.sm),
         Text(
           s.deckSavedCount(visible.length),
-          style: TextStyle(color: pal.textSecondary, fontSize: 11),
+          style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
         ),
         const SizedBox(height: AppKit.sm),
         if (visible.isEmpty)
@@ -181,12 +181,12 @@ class _InboxTile extends StatelessWidget {
     final pal = context.palette;
     final actions = context.read<BoredomProvider>();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppKit.sm),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppKit.md),
         decoration: BoxDecoration(
           color: pal.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppKit.rMd),
           border: Border.all(color: pal.warning.withValues(alpha: 0.3)),
         ),
         child: Row(
@@ -203,12 +203,12 @@ class _InboxTile extends StatelessWidget {
                     style: TextStyle(
                       color: pal.textPrimary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: AppKit.fsBody,
                     ),
                   ),
                   Text(
                     '+${mission.baseXp} XP',
-                    style: TextStyle(color: pal.textSecondary, fontSize: 11),
+                    style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
                   ),
                 ],
               ),

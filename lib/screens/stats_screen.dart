@@ -114,6 +114,7 @@ class StatsScreen extends StatelessWidget {
                       topCategory: top.labelFor(s.code),
                       code: s.code,
                       accent: pal.accent,
+                      palette: pal,
                       background: pal.background,
                       origin: origin,
                     );

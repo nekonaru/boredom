@@ -31,6 +31,16 @@ class AppKit {
   static const double fsHeadline = 28.0;
   static const double fsDisplay = 34.0;
 
+  // ---------------- Surface tokens ----------------
+  /// Cards stay flat. Depth comes from surface color and border, never shadow.
+  static const double elevationFlat = 0.0;
+  static const double borderWidth = 1.0;
+
+  /// Border opacity on light and dark surfaces. Kept numeric so a palette
+  /// can tint any accent without hardcoding alpha in dozens of widgets.
+  static const double borderOpacityLight = 0.08;
+  static const double borderOpacityDark = 0.10;
+
   // ---------------- Motion tokens (v5) ----------------
   static const Duration motionFast = Duration(milliseconds: 150);
   static const Duration motionNormal = Duration(milliseconds: 250);
@@ -521,9 +531,10 @@ class AppKit {
   static Widget pulseWrapper({
     required Widget child,
     required bool pulse,
+    Duration duration = const Duration(seconds: 2),
   }) {
     return AnimatedContainer(
-      duration: const Duration(seconds: 2),
+      duration: duration,
       curve: Curves.easeInOut,
       transform: (() {
         final m = Matrix4.identity();

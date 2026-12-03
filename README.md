@@ -136,6 +136,9 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Haptic feedback** | Tiny vibration on taps and completions, toggleable |
 | **Accessible controls** | Every icon button has a screen reader label and a 44x44 touch target, plus one-time hints |
 | **Complete localization** | All user-facing text follows the selected language, guarded by an automated audit |
+| **Design tokens** | Spacing, radius, typography and surface values come from one shared kit |
+| **Reduced motion coverage** | Every animation follows the reduce motion setting in Profile |
+| **Themed share cards** | Shared PNG cards use the active theme palette |
 
 ---
 

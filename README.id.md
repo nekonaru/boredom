@@ -137,6 +137,9 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Umpan balik haptic** | Getaran kecil saat mengetuk dan menyelesaikan misi, bisa dimatikan |
 | **Kontrol aksesibel** | Setiap tombol ikon punya label pembaca layar dan area sentuh 44x44, serta petunjuk sekali pakai |
 | **Lokalisasi lengkap** | Semua teks mengikuti bahasa yang dipilih, dijaga audit otomatis |
+| **Token desain** | Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit bersama |
+| **Kurangi animasi menyeluruh** | Setiap animasi mengikuti pengaturan kurangi animasi di Profile |
+| **Kartu bagikan bertema** | PNG yang dibagikan memakai palette tema aktif |
 
 ---
 

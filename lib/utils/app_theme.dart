@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/kit.dart';
+
 /// App version shown in the Profile footer. Keep in sync with `version:`
 /// in pubspec.yaml on every release.
-const String kAppVersion = '5.8.0';
+const String kAppVersion = '6.0.0';
 
 /// Semantic color set. Widgets must read these through `context.palette`
 /// (never hardcode AppPalette.dark/light) so Dark/Light mode and the
@@ -100,6 +102,30 @@ ThemeData buildBoredomTheme({
     textTheme: base.textTheme.apply(
       bodyColor: pal.textPrimary,
       displayColor: pal.textPrimary,
+    ).copyWith(
+      displayLarge: TextStyle(
+        fontSize: AppKit.fsDisplay,
+        fontWeight: FontWeight.bold,
+        color: pal.textPrimary,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: AppKit.fsHeadline,
+        fontWeight: FontWeight.bold,
+        color: pal.textPrimary,
+      ),
+      titleMedium: TextStyle(
+        fontSize: AppKit.fsTitle,
+        fontWeight: FontWeight.bold,
+        color: pal.textPrimary,
+      ),
+      titleSmall: TextStyle(
+        fontSize: AppKit.fsSubtitle,
+        fontWeight: FontWeight.w600,
+        color: pal.textPrimary,
+      ),
+      bodyMedium: TextStyle(fontSize: AppKit.fsBody, color: pal.textPrimary),
+      bodySmall: TextStyle(fontSize: AppKit.fsCaption, color: pal.textSecondary),
+      labelSmall: TextStyle(fontSize: AppKit.fsCaption, color: pal.textSecondary),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: pal.background,

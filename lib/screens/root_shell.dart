@@ -103,7 +103,7 @@ class _RootShellState extends State<RootShell> {
         }),
         backgroundColor: pal.surface,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        animationDuration: const Duration(milliseconds: 200),
+        animationDuration: AppKit.motion(context, const Duration(milliseconds: 200)),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),

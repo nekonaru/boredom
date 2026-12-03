@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../providers/theme_provider.dart';
 import '../utils/app_theme.dart';
+import 'kit.dart';
 
 /// Shows a brief celebratory overlay: a confetti burst behind a card that
 /// pops in, lingers, and fades out. Used for mission completion and
@@ -154,7 +155,10 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
   void initState() {
     super.initState();
     _particles = _buildParticles(widget.accent ?? const Color(0xFFFFC94D));
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: AppKit.motion(context, widget.duration),
+    );
     _cardScale = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.0, 0.35, curve: Curves.easeOutBack),

@@ -185,6 +185,7 @@ class _MissionSheetState extends State<MissionSheet> {
                         levelTitle:
                             provider.progress.levelTitleFor(s.code),
                         accent: pal.accent,
+                        palette: pal,
                         background: pal.background,
                         code: s.code,
                         origin: origin,
