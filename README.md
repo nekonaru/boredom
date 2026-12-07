@@ -116,6 +116,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **CSV export** | Share completion history as a CSV file |
 | **Backup validation** | Restores are checked for size, depth, and invalid values before applying |
 | **One-pass restore** | Preview and import share a single validated parse of the backup |
+| **Off-thread restore** | Large backups are validated in a background isolate so the UI keeps its frame rate |
+| **Batched writes** | Undo and restore persist independent keys in one concurrent round trip |
 | **Undo window** | Choose a 5, 15, or 30 minute undo window |
 
 ### Reminders and Sharing

@@ -1,5 +1,17 @@
 # Changelog
 
+## v6.2.0
+
+Large restores no longer stutter the UI, storage writes are batched, and startup loads exactly once.
+
+## Improvements
+
+- **Backup parsing off the UI thread.** Import validates the payload in a background isolate, so a large backup no longer drops frames.
+- **Batched storage writes.** Undo and import write independent keys in one concurrent round trip instead of many sequential ones.
+- **Single startup load.** Concurrent `init()` calls join one load, and a restore during startup waits for it instead of being overwritten.
+- **Journal writes are safe during startup.** Writing or deleting a reflection while the app is still loading can no longer be lost.
+- **Configuration audit.** A test now checks that CI actions stay pinned, receivers stay non-exported, permissions stay minimal, and release builds stay obfuscated.
+
 ## v6.1.0
 
 The flows get tidier: filters fold away, undo stays visible, and the app starts in the right language and theme on the first frame.
