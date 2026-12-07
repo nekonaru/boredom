@@ -1169,6 +1169,8 @@ class BoredomProvider extends ChangeNotifier {
       }
     } else {
       await ReminderService.instance.cancelDaily();
+      // The one-shot nudge belongs to the same switch.
+      await ReminderService.instance.cancelStreakRisk();
     }
     reminderEnabled = enabled;
     reminderHour = h;
@@ -1193,6 +1195,8 @@ class BoredomProvider extends ChangeNotifier {
     if (!reminderEnabled) return;
     final code = LanguageProvider.instance.code;
     await ReminderService.instance.cancelDaily();
+    // The one-shot nudge would otherwise stay queued in the old language.
+    await ReminderService.instance.cancelStreakRisk();
     await ReminderService.instance.scheduleDaily(
       reminderHour,
       reminderMinute,

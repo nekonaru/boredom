@@ -13,6 +13,7 @@ Aplikasi kini berperilaku seperti warga Android yang baik: notifikasi membuka te
 ## Peningkatan
 
 - **Level Android dipatok.** CI menetapkan minimum Android 8.0 (API 26) dan target API 34 secara eksplisit, sesuai janji README.
+- **Pengingat streak ikut saklar.** Mematikan pengingat juga menghapus nudge streak sekali jalan, dan ganti bahasa menjadwalkannya ulang alih-alih meninggalkannya di bahasa lama.
 - **Cadangan dimatikan.** Manifest Android menonaktifkan backup cloud dan ADB untuk state permainan lokal.
 - **Bilah sistem bertema.** Ikon status bar dan navigation bar mengikuti tema terang, gelap, dan benar-benar hitam.
 

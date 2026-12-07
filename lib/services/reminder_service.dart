@@ -169,6 +169,16 @@ class ReminderService {
     }
   }
 
+  /// Cancels the one-shot streak nudge. Without this a reschedule could
+  /// leave yesterday's nudge queued in the old language.
+  Future<void> cancelStreakRisk() async {
+    try {
+      await _plugin.cancel(id: 1002);
+    } catch (e) {
+      debugPrint('ReminderService cancel streak nudge failed: $e');
+    }
+  }
+
   /// True when notifications are currently allowed for the app.
   Future<bool> permissionGranted() async {
     await init();
