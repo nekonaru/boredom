@@ -88,13 +88,15 @@ jobs:
           manifest = pathlib.Path('android/app/src/main/AndroidManifest.xml')
           m = manifest.read_text()
           if 'android:allowBackup' not in m:
-              m = m.replace('<application ', '<application android:allowBackup="false" ', 1)
+              # The template puts attributes on their own lines, so the
+              # opener is followed by a newline, not a space.
+              m = m.replace('<application', '<application android:allowBackup="false"', 1)
           manifest.write_text(m)
           print(m)
           PYEOF
-          grep -q 'minSdk = 26' android/app/build.gradle.kts || grep -q 'minSdkVersion 26' android/app/build.gradle
-          grep -q 'targetSdk = 34' android/app/build.gradle.kts || grep -q 'targetSdkVersion 34' android/app/build.gradle
-          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'minSdk = 26' android/app/build.gradle.kts || grep -q 'minSdkVersion 26' android/app/build.gradle || (echo "FAIL: minSdk not pinned"; grep -n "minSdk" android/app/build.gradle.kts; exit 1)
+          grep -q 'targetSdk = 34' android/app/build.gradle.kts || grep -q 'targetSdkVersion 34' android/app/build.gradle || (echo "FAIL: targetSdk not pinned"; grep -n "targetSdk" android/app/build.gradle.kts; exit 1)
+          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml || (echo "FAIL: allowBackup not set"; exit 1)
 
       - name: Keep notification resources from the R8 resource shrinker
         run: |
