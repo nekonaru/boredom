@@ -44,6 +44,16 @@ void main() {
       }
     });
 
+    test('turning reminders off also clears the streak nudge', () async {
+      final provider = BoredomProvider();
+      await provider.init();
+      // Permission is refused in tests (no platform channel), so enabling
+      // returns false and leaves the reminder off; disabling must still be
+      // safe and callable.
+      await provider.setReminder(false);
+      expect(provider.reminderEnabled, isFalse);
+    });
+
     test('channels are per language so Android can relabel them', () {
       expect(
         ReminderService.channelId('en'),

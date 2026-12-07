@@ -13,6 +13,7 @@ The app now behaves like a proper Android citizen: notifications open the right 
 ## Improvements
 
 - **Pinned Android levels.** CI sets Android 8.0 (API 26) minimum and API 34 target explicitly, matching what the README promises.
+- **Streak nudge follows the switch.** Turning reminders off also clears the one-shot streak nudge, and a language change reschedules it instead of leaving it in the old language.
 - **Backups off.** The Android manifest disables cloud and ADB backup of local game state.
 - **Themed system bars.** Status and navigation bar icons follow light, dark and true black themes.
 
