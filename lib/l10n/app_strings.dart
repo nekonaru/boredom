@@ -696,6 +696,13 @@ class AppStrings {
         'Notifications are blocked. Enable them in system settings.',
         'Notifikasi diblokir. Aktifkan di pengaturan sistem.',
       );
+  String get reminderBlockedSettings => _pick(
+        'Android is blocking notifications for Boredom. Open Settings, '
+        'Apps, Boredom, Notifications and allow them, then turn the '
+        'reminder on again.',
+        'Android memblokir notifikasi Boredom. Buka Pengaturan, Aplikasi, '
+        'Boredom, Notifikasi dan izinkan, lalu aktifkan pengingat lagi.',
+      );
   String get shareCard => _pick('Share card', 'Bagikan kartu');
   String get shareCardFailed => _pick(
         'Could not build the share card. Sharing as text instead.',

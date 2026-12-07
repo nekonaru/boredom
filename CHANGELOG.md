@@ -1,5 +1,21 @@
 # Changelog
 
+## v6.3.0
+
+The app now behaves like a proper Android citizen: notifications open the right place, and the system bars follow the theme.
+
+## New features
+
+- **Notification tap routing.** Tapping the daily reminder opens Home and the streak nudge opens Missions, through a strict internal whitelist with no OS URL scheme.
+- **Localized notification channels.** Channel labels follow the active language and the reminder moves to the right channel when you switch.
+- **Clear permission guidance.** When Android blocks notifications, the app explains exactly where to allow them instead of failing silently.
+
+## Improvements
+
+- **Pinned Android levels.** CI sets Android 8.0 (API 26) minimum and API 34 target explicitly, matching what the README promises.
+- **Backups off.** The Android manifest disables cloud and ADB backup of local game state.
+- **Themed system bars.** Status and navigation bar icons follow light, dark and true black themes.
+
 ## v6.2.0
 
 Large restores no longer stutter the UI, storage writes are batched, and startup loads exactly once.

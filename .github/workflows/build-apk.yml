@@ -60,6 +60,42 @@ jobs:
           grep -c "ScheduledNotificationReceiver" "$MANIFEST"
           grep -c "RECEIVE_BOOT_COMPLETED" "$MANIFEST"
 
+      - name: Explicit Android SDK levels and backup setting
+        run: |
+          # The template defaults move with the Flutter SDK. Pin what the app
+          # actually supports and promises in the README: Android 8.0 (26)
+          # minimum, API 34 target, and no cloud or ADB backup of game state.
+          python3 - << 'PYEOF'
+          import pathlib
+          import re
+
+          kts = pathlib.Path('android/app/build.gradle.kts')
+          if kts.exists():
+              text = kts.read_text()
+              text = re.sub(r'(?m)^(\s*)minSdk\s*=.*$', r'\g<1>minSdk = 26', text)
+              text = re.sub(r'(?m)^(\s*)targetSdk\s*=.*$', r'\g<1>targetSdk = 34', text)
+              kts.write_text(text)
+              print(kts, 'patched')
+
+          groovy = pathlib.Path('android/app/build.gradle')
+          if groovy.exists():
+              text = groovy.read_text()
+              text = re.sub(r'(?m)^(\s*)minSdkVersion\s+.*$', r'\g<1>minSdkVersion 26', text)
+              text = re.sub(r'(?m)^(\s*)targetSdkVersion\s+.*$', r'\g<1>targetSdkVersion 34', text)
+              groovy.write_text(text)
+              print(groovy, 'patched')
+
+          manifest = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          m = manifest.read_text()
+          if 'android:allowBackup' not in m:
+              m = m.replace('<application ', '<application android:allowBackup="false" ', 1)
+          manifest.write_text(m)
+          print(m)
+          PYEOF
+          grep -q 'minSdk = 26' android/app/build.gradle.kts || grep -q 'minSdkVersion 26' android/app/build.gradle
+          grep -q 'targetSdk = 34' android/app/build.gradle.kts || grep -q 'targetSdkVersion 34' android/app/build.gradle
+          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+
       - name: Keep notification resources from the R8 resource shrinker
         run: |
           mkdir -p android/app/src/main/res/raw

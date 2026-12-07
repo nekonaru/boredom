@@ -23,4 +23,21 @@ class AppNavigator {
   static void goRoute(AppRoute route, {String? argument}) {
     go(InternalRouter.build(route, argument: argument));
   }
+
+  /// Maps a notification payload to a route. Strict whitelist: anything
+  /// unknown, including null or a hostile string, navigates nowhere.
+  static AppRoute? routeForPayload(String? payload) {
+    switch (payload) {
+      case 'home':
+        return AppRoute.home;
+      case 'missions':
+        return AppRoute.missions;
+      case 'stats':
+        return AppRoute.stats;
+      case 'collection':
+        return AppRoute.collection;
+      default:
+        return null;
+    }
+  }
 }

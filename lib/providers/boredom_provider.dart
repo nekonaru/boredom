@@ -1186,6 +1186,23 @@ class BoredomProvider extends ChangeNotifier {
     return setReminder(reminderEnabled, hour: hour, minute: minute);
   }
 
+  /// Re-creates the scheduled reminder in the new language. Android channel
+  /// labels are immutable, so the language switch needs a reschedule into
+  /// the new channel. No-op when reminders are off.
+  Future<void> rescheduleReminder() async {
+    if (!reminderEnabled) return;
+    final code = LanguageProvider.instance.code;
+    await ReminderService.instance.cancelDaily();
+    await ReminderService.instance.scheduleDaily(
+      reminderHour,
+      reminderMinute,
+      code: code,
+    );
+    if (streakAtRisk) {
+      await ReminderService.instance.scheduleStreakRisk(code: code);
+    }
+  }
+
   /// True when the reroll went through, false when the daily budget is out.
   Future<bool> rerollMission() async {
     if (rerollsLeft <= 0) return false;

@@ -590,10 +590,15 @@ class _LanguageSection extends StatelessWidget {
                   ButtonSegment(value: true, label: Text('ID')),
                 ],
                 selected: {isIndonesian},
-                onSelectionChanged: (selected) {
-                  context.read<LanguageProvider>().setLocale(
+                onSelectionChanged: (selected) async {
+                  await context.read<LanguageProvider>().setLocale(
                     Locale(selected.first ? 'id' : 'en'),
                   );
+                  // Android channel labels cannot change in place, so the
+                  // reminder moves to the new language's channel.
+                  if (context.mounted) {
+                    await context.read<BoredomProvider>().rescheduleReminder();
+                  }
                 },
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
@@ -665,8 +670,13 @@ class _ReminderSection extends StatelessWidget {
                       final ok = await provider.setReminder(v);
                       if (!context.mounted) return;
                       if (v && !ok) {
+                        // Guidance, not a silent failure: without a plugin
+                        // the app cannot open the system settings itself.
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(s.reminderBlocked)),
+                          SnackBar(
+                            duration: const Duration(seconds: 6),
+                            content: Text(s.reminderBlockedSettings),
+                          ),
                         );
                       }
                     },

@@ -129,6 +129,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Pengingat streak** | Notifikasi sekali kali saat streak terancam putus, opsional |
 | **Kartu bagikan** | Render misi mana pun menjadi kartu PNG 1080x1080, atau salin sebagai teks |
 | **Laporan bulanan** | Bagikan PNG ringkasan misi, XP, streak, dan kategori teratas |
+| **Notifikasi diarahkan** | Mengetuk pengingat membuka bagian yang sesuai lewat whitelist internal yang ketat |
+| **Kanal terlokalisasi** | Label kanal notifikasi mengikuti bahasa aktif |
 
 ### Tampilan dan Nuansa
 

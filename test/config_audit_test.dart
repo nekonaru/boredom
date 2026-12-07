@@ -48,4 +48,21 @@ void main() {
     expect(text, contains('--obfuscate'));
     expect(text, contains('--split-debug-info'));
   });
+
+  test('CI pins the Android SDK levels and disables backups', () {
+    final byFile = {for (final f in workflows) f.path: f.readAsStringSync()};
+    final build = byFile.entries
+        .where((e) => e.key.endsWith('build-apk.yml'))
+        .map((e) => e.value)
+        .join('\n');
+    final release = byFile.entries
+        .where((e) => e.key.endsWith('release.yml'))
+        .map((e) => e.value)
+        .join('\n');
+    for (final text in [build, release]) {
+      expect(text, contains('minSdk = 26'));
+      expect(text, contains('targetSdk = 34'));
+      expect(text, contains('android:allowBackup="false"'));
+    }
+  });
 }

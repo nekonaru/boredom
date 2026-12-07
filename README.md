@@ -128,6 +128,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Streak nudge** | An optional one-shot reminder when the streak is at risk |
 | **Share card** | Render any mission into a 1080x1080 PNG card, or copy it as text |
 | **Monthly recap** | Share a generated PNG summary of missions, XP, streak, and top category |
+| **Notification routing** | Tapping a reminder opens the matching section through a strict internal whitelist |
+| **Localized channels** | Notification channel labels follow the active language |
 
 ### Appearance and Feel
 
