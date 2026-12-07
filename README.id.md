@@ -117,6 +117,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Ekspor CSV** | Bagikan riwayat penyelesaian sebagai file CSV |
 | **Validasi cadangan** | Pemulihan diperiksa ukuran, kedalaman, dan nilai invalid sebelum diterapkan |
 | **Pemulihan sekali parse** | Preview dan pemulihan memakai satu parse cadangan yang tervalidasi |
+| **Pemulihan di luar thread UI** | Cadangan besar divalidasi di isolate latar sehingga UI tetap mulus |
+| **Penulisan dibatch** | Undo dan pemulihan menyimpan key independen dalam satu putaran bersamaan |
 | **Jendela undo** | Pilih jendela undo 5, 15, atau 30 menit |
 
 ### Pengingat dan Berbagi

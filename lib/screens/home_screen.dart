@@ -79,7 +79,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _clearUndoCountdown() {
     _undoTimer?.cancel();
-    if (_undoUntil != null) setState(() => _undoUntil = null);
+    // Callers may run after an await, so Home can already be gone.
+    if (mounted && _undoUntil != null) setState(() => _undoUntil = null);
   }
 
   Widget _undoChip(

@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -209,7 +210,20 @@ class BoredomProvider extends ChangeNotifier {
   int? lastLevelUpTo;
   void clearLastLevelUp() => lastLevelUpTo = null;
 
-  Future<void> init() async {
+  /// In-flight or finished startup load. Cached so a second `init()` joins the
+  /// running load instead of starting a parallel one that could assign stale
+  /// values over a just-imported backup.
+  Future<void>? _loadFuture;
+
+  Future<void> init() {
+    final pending = _loadFuture;
+    if (pending != null) return pending;
+    final future = _runLoad();
+    _loadFuture = future;
+    return future;
+  }
+
+  Future<void> _runLoad() async {
     try {
       await _load();
     } catch (e) {
@@ -334,9 +348,11 @@ class BoredomProvider extends ChangeNotifier {
     }
   }
 
-  /// Retries a failed startup load.
+  /// Retries a failed startup load. Drops the cached future so the load
+  /// really runs again.
   Future<void> retryLoad() async {
     loadError = null;
+    _loadFuture = null;
     await init();
   }
 
@@ -892,6 +908,8 @@ class BoredomProvider extends ChangeNotifier {
   /// Writes or replaces the reflection attached to a mission. One entry per
   /// mission id keeps the journal short and avoids duplicate memories.
   Future<void> writeJournal(String missionId, String note, JournalMood mood) async {
+    // A write during startup would otherwise be overwritten by the load.
+    await init();
     final trimmed = note.trim();
     journal = [
       ...journal.where((e) => e.missionId != missionId),
@@ -909,6 +927,7 @@ class BoredomProvider extends ChangeNotifier {
   /// Removes the journal entry for one mission. No-op when there is none,
   /// so a repeated delete never writes storage or notifies listeners.
   Future<void> deleteJournal(String missionId) async {
+    await init();
     final next = journal.where((e) => e.missionId != missionId).toList();
     if (next.length == journal.length) return;
     journal = next;
@@ -1350,10 +1369,13 @@ class BoredomProvider extends ChangeNotifier {
       history = history.sublist(0, _undoHistoryLength);
     }
 
+    // Independent keys, so one round trip instead of three.
     final storage = StorageService.instance;
-    await storage.saveProgress(progress);
-    await storage.saveHistory(history);
-    await storage.saveAchievements(achievements);
+    await Future.wait([
+      storage.saveProgress(progress),
+      storage.saveHistory(history),
+      storage.saveAchievements(achievements),
+    ]);
 
     _clearUndo();
     lastXpGained = null;
@@ -1756,11 +1778,19 @@ class BoredomProvider extends ChangeNotifier {
   /// half-applied.
   Future<bool> importBackup(String text) async {
     try {
+      // A restore during startup must wait for the load to finish, otherwise
+      // the load could assign the old values over the imported ones.
+      await init();
       // Structural gate before any assignment. The validator parses once
       // under its size and depth guards, so every read below uses that map.
       // It accepts legacy v1 and v2 payloads; unknown keys are preserved and
       // missing ones default safely.
-      final data = BackupValidator.validate(text.trim());
+      // A 2 MB payload would otherwise parse and type-check on the UI
+      // thread and drop frames; Isolate.run keeps the frame budget free.
+      // Only the validated map comes back, so nothing else crosses the
+      // isolate boundary.
+      final trimmed = text.trim();
+      final data = await Isolate.run(() => BackupValidator.validate(trimmed));
       if (data == null) return false;
       if (data['app'] != 'boredom' || data['progress'] == null) return false;
       final storage = StorageService.instance;
@@ -1853,22 +1883,26 @@ class BoredomProvider extends ChangeNotifier {
       savedMissions = importedSaved;
       mutedCategories = importedMuted;
 
-      await storage.saveProgress(progress);
-      await storage.saveHistory(history);
-      await storage.saveAchievements(achievements);
-      // Written unconditionally. Guarding this on non-null left storage
-      // holding the previous day's challenge while memory had dropped it,
-      // so the stale value came back on the next launch.
-      await storage.saveDailyChallengeState(dailyChallengeState);
-      await storage.saveQuestChainProgress(questChainProgress);
-      await storage.saveCustomMissions(customMissions);
-      await storage.saveCustomCategories(customCategories);
-      await storage.saveFavorites(favoriteIds);
-      await storage.savePinnedAchievements(pinnedAchievements);
-      await storage.saveJournal(journal);
-      await storage.saveDisliked(dislikedIds);
-      await storage.saveSavedMissions(savedMissions);
-      await storage.saveMutedCategories(mutedCategories);
+      // Every key is independent, so one concurrent round trip instead of
+      // thirteen sequential ones.
+      await Future.wait([
+        storage.saveProgress(progress),
+        storage.saveHistory(history),
+        storage.saveAchievements(achievements),
+        // Written unconditionally. Guarding this on non-null left storage
+        // holding the previous day's challenge while memory had dropped it,
+        // so the stale value came back on the next launch.
+        storage.saveDailyChallengeState(dailyChallengeState),
+        storage.saveQuestChainProgress(questChainProgress),
+        storage.saveCustomMissions(customMissions),
+        storage.saveCustomCategories(customCategories),
+        storage.saveFavorites(favoriteIds),
+        storage.savePinnedAchievements(pinnedAchievements),
+        storage.saveJournal(journal),
+        storage.saveDisliked(dislikedIds),
+        storage.saveSavedMissions(savedMissions),
+        storage.saveMutedCategories(mutedCategories),
+      ]);
       // Backups written before v2.8.0 carry no reminder block. Those keep
       // the old "clear it" behaviour so a legacy restore never leaves a
       // schedule the user cannot see.

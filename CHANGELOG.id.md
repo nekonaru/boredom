@@ -1,5 +1,17 @@
 # Changelog
 
+## v6.2.0
+
+Pemulihan besar tidak lagi membuat UI tersendat, penulisan storage dibatch, dan startup hanya memuat sekali.
+
+## Peningkatan
+
+- **Parsing cadangan di luar UI thread.** Import memvalidasi payload di isolate latar, jadi cadangan besar tidak lagi menjatuhkan frame.
+- **Penulisan storage dibatch.** Undo dan import menulis key independen dalam satu putaran bersamaan, bukan banyak berurutan.
+- **Satu load saat startup.** Panggilan `init()` bersamaan bergabung ke satu load, dan restore saat startup menunggu load selesai agar tidak tertimpa.
+- **Penulisan jurnal aman saat startup.** Menulis atau menghapus renungan saat aplikasi masih memuat tidak bisa hilang lagi.
+- **Audit konfigurasi.** Test kini memastikan action CI tetap ter-pin, receiver tetap non-exported, permission tetap minimal, dan build rilis tetap di-obfuscate.
+
 ## v6.1.0
 
 Alurnya lebih rapi: filter bisa dilipat, undo tetap terlihat, dan aplikasi langsung tampil dalam bahasa serta tema yang benar di frame pertama.
