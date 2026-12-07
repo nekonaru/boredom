@@ -4,6 +4,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'app_navigator.dart';
+
 /// Daily reminder notifications.
 ///
 /// Only used when the user turns reminders on in Profile; nothing is
@@ -15,8 +17,10 @@ class ReminderService {
   static final ReminderService instance = ReminderService._();
 
   static const int _dailyId = 1001;
-  static const String _channelId = 'boredom_daily';
-  static const String _channelName = 'Daily reminder';
+
+  /// One channel per language. Android never renames an existing channel, so
+  /// a localized channel needs a distinct id to actually change its label.
+  static String channelId(String code) => 'boredom_daily_${code == 'id' ? 'id' : 'en'}';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -38,11 +42,28 @@ class ReminderService {
         // Keep the default UTC location.
       }
 
-      const settings = InitializationSettings(
-        android: AndroidInitializationSettings('ic_launcher_foreground'),
-        iOS: DarwinInitializationSettings(),
+      final settings = InitializationSettings(
+        android: const AndroidInitializationSettings('ic_launcher_foreground'),
+        iOS: const DarwinInitializationSettings(),
       );
-      await _plugin.initialize(settings: settings);
+      await _plugin.initialize(
+        settings: settings,
+        // A tapped notification opens the matching section. The payload is
+        // parsed by a strict whitelist, so a hostile payload navigates
+        // nowhere. This is internal routing only, no OS URL scheme.
+        onDidReceiveNotificationResponse: (response) {
+          final route = AppNavigator.routeForPayload(response.payload);
+          if (route != null) AppNavigator.goRoute(route);
+        },
+      );
+      // A tap that launched the app from a terminated state arrives here,
+      // not through the callback above.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        final route =
+            AppNavigator.routeForPayload(launch?.notificationResponse?.payload);
+        if (route != null) AppNavigator.goRoute(route);
+      }
       _ready = true;
     } catch (e) {
       debugPrint('ReminderService init failed: $e');
@@ -85,10 +106,11 @@ class ReminderService {
             ? 'Kamu lagi bosan. Jadi... mau ngapain?'
             : 'You are bored. So... what now?',
         scheduledDate: _nextInstanceOf(hour, minute),
+        payload: 'home',
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            _channelId,
-            _channelName,
+            channelId(code),
+            isId ? 'Pengingat harian' : 'Daily reminder',
             channelDescription: isId
                 ? 'Pengingat harian untuk misi baru'
                 : 'Daily reminder to roll a new mission',
@@ -120,10 +142,11 @@ class ReminderService {
             ? 'Streakmu terancam. Satu misi kecil saja cukup.'
             : 'Your streak is at risk. One small mission is enough.',
         scheduledDate: scheduled,
+        payload: 'missions',
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            _channelId,
-            _channelName,
+            channelId(code),
+            isId ? 'Pengingat harian' : 'Daily reminder',
             channelDescription: isId
                 ? 'Pengingat streak agar tetap hidup'
                 : 'Reminder to keep your streak alive',

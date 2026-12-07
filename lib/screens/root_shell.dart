@@ -32,6 +32,13 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     AppNavigator.link.addListener(_onLink);
+    // A notification tap on a cold start can publish a link before this
+    // shell exists. Apply it once the first frame is ready.
+    if (AppNavigator.link.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onLink();
+      });
+    }
   }
 
   @override
@@ -43,6 +50,9 @@ class _RootShellState extends State<RootShell> {
   void _onLink() {
     final link = AppNavigator.link.value;
     if (link == null || !mounted) return;
+    // One-shot: clear before applying so the same target can be opened
+    // again later and a stale link never replays on rebuild.
+    AppNavigator.link.value = null;
     final provider = context.read<BoredomProvider>();
     final collection = provider.showCollectionTab;
     final profileIndex = collection ? 5 : 4;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'providers/boredom_provider.dart';
@@ -58,12 +59,27 @@ class BoredomApp extends StatelessWidget {
           themeMode: tp.materialThemeMode,
           builder: (context, child) {
             final media = MediaQuery.of(context);
-            return MediaQuery(
-              data: media.copyWith(
-                textScaler: TextScaler.linear(tp.fontScale),
-                disableAnimations: media.disableAnimations || tp.reduceMotion,
+            final light = tp.isEffectivelyLight(media.platformBrightness);
+            final pal = tp.paletteFor(media.platformBrightness);
+            // Status and navigation bar icons follow the theme, so they stay
+            // readable on light, dark and true black surfaces.
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness:
+                    light ? Brightness.dark : Brightness.light,
+                systemNavigationBarColor: pal.background,
+                systemNavigationBarIconBrightness:
+                    light ? Brightness.dark : Brightness.light,
               ),
-              child: child ?? const SizedBox.shrink(),
+              child: MediaQuery(
+                data: media.copyWith(
+                  textScaler: TextScaler.linear(tp.fontScale),
+                  disableAnimations:
+                      media.disableAnimations || tp.reduceMotion,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           locale: lang.locale,

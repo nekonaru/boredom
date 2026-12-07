@@ -1,5 +1,21 @@
 # Changelog
 
+## v6.3.0
+
+Aplikasi kini berperilaku seperti warga Android yang baik: notifikasi membuka tempat yang tepat, dan bilah sistem mengikuti tema.
+
+## Fitur baru
+
+- **Tap notifikasi diarahkan.** Mengetuk pengingat harian membuka Beranda dan pengingat streak membuka Misi, lewat whitelist internal yang ketat tanpa skema URL OS.
+- **Kanal notifikasi terlokalisasi.** Label kanal mengikuti bahasa aktif dan pengingat pindah ke kanal yang benar saat bahasa diganti.
+- **Panduan izin yang jelas.** Saat Android memblokir notifikasi, aplikasi menjelaskan di mana mengizinkannya alih-alih gagal diam.
+
+## Peningkatan
+
+- **Level Android dipatok.** CI menetapkan minimum Android 8.0 (API 26) dan target API 34 secara eksplisit, sesuai janji README.
+- **Cadangan dimatikan.** Manifest Android menonaktifkan backup cloud dan ADB untuk state permainan lokal.
+- **Bilah sistem bertema.** Ikon status bar dan navigation bar mengikuti tema terang, gelap, dan benar-benar hitam.
+
 ## v6.2.0
 
 Pemulihan besar tidak lagi membuat UI tersendat, penulisan storage dibatch, dan startup hanya memuat sekali.
