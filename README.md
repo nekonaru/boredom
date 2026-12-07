@@ -139,6 +139,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Design tokens** | Spacing, radius, typography and surface values come from one shared kit |
 | **Reduced motion coverage** | Every animation follows the reduce motion setting in Profile |
 | **Themed share cards** | Shared PNG cards use the active theme palette |
+| **Collapsible filters** | History filters fold into one disclosure with an active count |
+| **Persistent undo chip** | Undo stays on Home with a live countdown matching your undo window |
 
 ---
 

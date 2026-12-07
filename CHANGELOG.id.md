@@ -1,5 +1,20 @@
 # Changelog
 
+## v6.1.0
+
+Alurnya lebih rapi: filter bisa dilipat, undo tetap terlihat, dan aplikasi langsung tampil dalam bahasa serta tema yang benar di frame pertama.
+
+## Fitur baru
+
+- **Filter riwayat bisa dilipat.** Chip tanggal, hasil, dan urutan menyatu dalam satu disclosure dengan badge filter aktif dan tombol hapus.
+- **Chip undo persisten.** Setelah menyelesaikan misi, chip undo dengan hitung mundur langsung tetap tampil di Beranda selama jendela undo mengizinkan.
+- **Lebih banyak petunjuk sekali pakai.** Coachmark kini menjelaskan chip undo dan penampil renungan selain mission pack.
+- **Startup atomik.** Bahasa, tema, dan progres dimuat sebelum frame pertama, tanpa kilasan tampilan atau bahasa default.
+
+## Peningkatan
+
+- **Sheet konsisten.** Mission sheet memakai grabber, radius, dan safe area yang sama dengan semua modal lain.
+
 ## v6.0.0
 
 Aplikasi mendapat bahasa desain yang seragam dan satu sistem animasi yang mengikuti pengaturan kurangi animasi di semua tempat.

@@ -10,24 +10,38 @@ import 'screens/root_shell.dart';
 import 'utils/app_theme.dart';
 import 'widgets/kit.dart';
 
-void main() {
-  // Loaded here, once, instead of inside the widget tree: calling load()
-  // from build() re-ran it on every rebuild and could race a user's
-  // language or theme change, snapping the selection back to the
-  // previously persisted value.
-  LanguageProvider.instance.load();
-  ThemeProvider.instance.load();
-  runApp(const BoredomApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Everything is loaded here, once, and awaited before the first frame:
+  // calling load() from build() re-ran it on every rebuild and could race a
+  // user's language or theme change, snapping the selection back to the
+  // previously persisted value. Awaiting all three also removes the startup
+  // flicker where the app painted in the default language or theme first.
+  final boredom = BoredomProvider();
+  await Future.wait([
+    LanguageProvider.instance.load(),
+    ThemeProvider.instance.load(),
+    boredom.init(),
+  ]);
+  runApp(BoredomApp(boredom: boredom));
 }
 
 class BoredomApp extends StatelessWidget {
-  const BoredomApp({super.key});
+  /// A provider already initialized by [main]. Tests render the app without
+  /// it and let the in-tree provider load itself behind the startup gate.
+  final BoredomProvider? boredom;
+
+  const BoredomApp({super.key, this.boredom});
 
   @override
   Widget build(BuildContext context) {
+    final ready = boredom;
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => BoredomProvider()..init()),
+        if (ready != null)
+          ChangeNotifierProvider.value(value: ready)
+        else
+          ChangeNotifierProvider(create: (_) => BoredomProvider()..init()),
         ChangeNotifierProvider.value(value: LanguageProvider.instance),
         ChangeNotifierProvider.value(value: ThemeProvider.instance),
       ],
@@ -47,8 +61,7 @@ class BoredomApp extends StatelessWidget {
             return MediaQuery(
               data: media.copyWith(
                 textScaler: TextScaler.linear(tp.fontScale),
-                disableAnimations:
-                    media.disableAnimations || tp.reduceMotion,
+                disableAnimations: media.disableAnimations || tp.reduceMotion,
               ),
               child: child ?? const SizedBox.shrink(),
             );

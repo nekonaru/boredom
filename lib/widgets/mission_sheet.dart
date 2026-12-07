@@ -72,7 +72,11 @@ class _MissionSheetState extends State<MissionSheet> {
     final provider = context.read<BoredomProvider>();
     final mission = instance.mission;
     final code = s.code;
-    final title = localizedTitle(en: mission.title, id: mission.titleId, code: code);
+    final title = localizedTitle(
+      en: mission.title,
+      id: mission.titleId,
+      code: code,
+    );
     final description = localizedTitle(
       en: mission.description,
       id: mission.descriptionId,
@@ -99,283 +103,303 @@ class _MissionSheetState extends State<MissionSheet> {
       (p) => p.allStepsComplete,
     );
 
-    final projectedXp =
-        BoredomProvider.xpForDate(mission.baseXp, DateTime.now());
+    final projectedXp = BoredomProvider.xpForDate(
+      mission.baseXp,
+      DateTime.now(),
+    );
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.92,
         ),
-        decoration: BoxDecoration(
-          color: pal.surfaceElevated,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppKit.rXl)),
-        ),
-        // Scrollable so long titles, big text scales, and short viewports
-        // do not overflow.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppKit.lg, AppKit.xl, AppKit.lg, AppKit.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header: number + side actions (favorite / dislike / save /
-              // share). Actions sit in their own row so the title stays
-              // readable on small screens.
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.missionNo(instance.missionNumber),
-                      style: TextStyle(
-                        color: pal.textSecondary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                  _ActionIcon(
-                    icon: isFav ? Icons.favorite : Icons.favorite_border,
-                    color: isFav ? pal.danger : pal.textSecondary,
-                    tooltip: s.favoritesTitle,
-                    onPressed: () => provider.toggleFavorite(mission.id),
-                  ),
-                  const SizedBox(width: AppKit.sm),
-                  _ActionIcon(
-                    icon: isDisliked ? Icons.thumb_down : Icons.thumb_down_outlined,
-                    color: isDisliked ? pal.warning : pal.textSecondary,
-                    tooltip: s.notInterested,
-                    onPressed: () => provider.toggleDislike(mission.id),
-                  ),
-                  const SizedBox(width: AppKit.sm),
-                  _ActionIcon(
-                    icon: isSaved ? Icons.bookmark : Icons.bookmark_border,
-                    color: isSaved ? pal.success : pal.textSecondary,
-                    tooltip: s.savedForLater,
-                    onPressed: () async {
-                      await provider.saveForLater(mission.id);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(s.savedForLater)),
-                        );
-                      }
-                    },
-                  ),
-                  const SizedBox(width: AppKit.sm),
-                  _ActionIcon(
-                    icon: Icons.ios_share,
-                    color: pal.textSecondary,
-                    tooltip: s.shareCard,
-                    onPressed: () async {
-                      final box = context.findRenderObject() as RenderBox?;
-                      final origin = box == null
-                          ? null
-                          : box.localToGlobal(Offset.zero) & box.size;
-                      // The sheet is shown before the mission is accepted, so
-                      // this is the XP the mission is worth *now*: on a
-                      // weekend the base value would understate it by half.
-                      final ok = await ShareCard.shareMission(
-                        emoji: mission.emoji,
-                        title: title,
-                        description: description,
-                        xp: projectedXp,
-                        level: provider.progress.level,
-                        levelTitle:
-                            provider.progress.levelTitleFor(s.code),
-                        accent: pal.accent,
-                        palette: pal,
-                        background: pal.background,
-                        code: s.code,
-                        origin: origin,
-                      );
-                      if (!ok && context.mounted) {
-                        // Fall back to plain text so a share is never a
-                        // silent no-op.
-                        await ShareCard.shareText(
-                          s.shareText(
-                            title,
-                            projectedXp,
-                            provider.progress.level,
-                          ),
-                          origin: origin,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(s.shareCardFailed)),
-                          );
-                        }
-                      }
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppKit.xl),
-              Center(
-                child: Text(mission.emoji, style: const TextStyle(fontSize: 56)),
-              ),
-              const SizedBox(height: AppKit.md),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: pal.textPrimary,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: AppKit.md),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: pal.textSecondary,
-                  fontSize: 16,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: AppKit.xl),
-              MissionSteps(provider: provider, s: s, pal: pal),
-              const SizedBox(height: AppKit.xl),
-              Wrap(
-                spacing: AppKit.md,
-                runSpacing: AppKit.md,
-                children: [
-                  _InfoPill(label: mission.category.labelFor(code)),
-                  if (provider.moodBeforeRoll != null)
-                    _InfoPill(
-                      label: s.moodLabel(
-                        Mood.values.firstWhere(
-                          (m) => m.name == provider.moodBeforeRoll,
-                          orElse: () => Mood.normal,
+        // Shared sheet shell: same grabber, radius and SafeArea as every
+        // other modal in the app.
+        child: AppKit.sheetShell(
+          context,
+          // Scrollable so long titles, big text scales, and short viewports
+          // do not overflow.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppKit.lg,
+              AppKit.md,
+              AppKit.lg,
+              AppKit.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header: number + side actions (favorite / dislike / save /
+                // share). Actions sit in their own row so the title stays
+                // readable on small screens.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.missionNo(instance.missionNumber),
+                        style: TextStyle(
+                          color: pal.textSecondary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          letterSpacing: 1.2,
                         ),
                       ),
                     ),
-                  _InfoPill(label: mission.difficultyStars),
-                  _InfoPill(label: s.minutesShort(mission.maxTime.minutes)),
-                  _InfoPill(label: '+${mission.baseXp} XP', highlight: true),
-                  if (BoredomProvider.isWeekend(DateTime.now()))
-                    _InfoPill(label: s.weekendTag, highlight: true),
-                  if (categoryMuted) _InfoPill(label: s.mutedLabel),
-                ],
-              ),
-              const SizedBox(height: AppKit.lg),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () async {
-                    final changed = await provider.toggleCategoryMuted(
-                      mission.category,
-                    );
-                    if (!changed && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.muteLastBlocked)),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.visibility_off_outlined, size: 16),
-                  label: Text(
-                    categoryMuted ? s.unmuted : s.notInterested,
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: pal.textSecondary,
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                  ),
+                    _ActionIcon(
+                      icon: isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? pal.danger : pal.textSecondary,
+                      tooltip: s.favoritesTitle,
+                      onPressed: () => provider.toggleFavorite(mission.id),
+                    ),
+                    const SizedBox(width: AppKit.sm),
+                    _ActionIcon(
+                      icon: isDisliked
+                          ? Icons.thumb_down
+                          : Icons.thumb_down_outlined,
+                      color: isDisliked ? pal.warning : pal.textSecondary,
+                      tooltip: s.notInterested,
+                      onPressed: () => provider.toggleDislike(mission.id),
+                    ),
+                    const SizedBox(width: AppKit.sm),
+                    _ActionIcon(
+                      icon: isSaved ? Icons.bookmark : Icons.bookmark_border,
+                      color: isSaved ? pal.success : pal.textSecondary,
+                      tooltip: s.savedForLater,
+                      onPressed: () async {
+                        await provider.saveForLater(mission.id);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(s.savedForLater)),
+                          );
+                        }
+                      },
+                    ),
+                    const SizedBox(width: AppKit.sm),
+                    _ActionIcon(
+                      icon: Icons.ios_share,
+                      color: pal.textSecondary,
+                      tooltip: s.shareCard,
+                      onPressed: () async {
+                        final box = context.findRenderObject() as RenderBox?;
+                        final origin = box == null
+                            ? null
+                            : box.localToGlobal(Offset.zero) & box.size;
+                        // The sheet is shown before the mission is accepted, so
+                        // this is the XP the mission is worth *now*: on a
+                        // weekend the base value would understate it by half.
+                        final ok = await ShareCard.shareMission(
+                          emoji: mission.emoji,
+                          title: title,
+                          description: description,
+                          xp: projectedXp,
+                          level: provider.progress.level,
+                          levelTitle: provider.progress.levelTitleFor(s.code),
+                          accent: pal.accent,
+                          palette: pal,
+                          background: pal.background,
+                          code: s.code,
+                          origin: origin,
+                        );
+                        if (!ok && context.mounted) {
+                          // Fall back to plain text so a share is never a
+                          // silent no-op.
+                          await ShareCard.shareText(
+                            s.shareText(
+                              title,
+                              projectedXp,
+                              provider.progress.level,
+                            ),
+                            origin: origin,
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(s.shareCardFailed)),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: AppKit.xxl),
-              // Action row: reroll on the left, done (primary) on the right.
-              Row(
-                children: [
-                  Expanded(
-                    child: AppKit.outlineButton(
-                      context: context,
-                      label: s.rerollBtn(rerollsLeft),
-                      loading: _isSubmitting,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () async {
-                              buzzIfEnabled(context);
-                              final ok = await provider.rerollMission();
-                              if (!ok && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(s.rerollEmpty),
-                                  ),
-                                );
-                              }
-                            },
-                    ),
-                  ),
-                  const SizedBox(width: AppKit.md),
-                  Expanded(
-                    flex: 2,
-                    child: AppKit.primaryButton(
-                      context: context,
-                      label: _isSubmitting
-                          ? ''
-                          : (allStepsComplete ? s.finishBtn : s.acceptBtn),
-                      loading: _isSubmitting,
-                      backgroundColor: allStepsComplete ? pal.success : null,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => _submit(context, provider, MissionOutcome.done),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppKit.md),
-              // Outcome tracking. One extra row, no extra tap: the primary
-              // button above is still "Done", and these record the honest
-              // answer without a follow-up dialog that could be dismissed
-              // and lose the completion.
-              Row(
-                children: [
-                  Expanded(
-                    child: AppKit.outlineButton(
-                      context: context,
-                      label: s.outcomePartial,
-                      loading: _isSubmitting,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () =>
-                              _submit(context, provider, MissionOutcome.partial),
-                      foregroundColor: pal.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: AppKit.md),
-                  Expanded(
-                    child: AppKit.outlineButton(
-                      context: context,
-                      label: s.outcomeSkipped,
-                      loading: _isSubmitting,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () =>
-                              _submit(context, provider, MissionOutcome.skipped),
-                      foregroundColor: pal.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppKit.md),
-              Center(
-                child: TextButton(
-                  onPressed: _isSubmitting
-                      ? null
-                      : () {
-                          provider.dismissMission();
-                          Navigator.of(context).pop();
-                        },
+                const SizedBox(height: AppKit.xl),
+                Center(
                   child: Text(
-                    s.skipBtn,
-                    style: TextStyle(color: pal.textSecondary),
+                    mission.emoji,
+                    style: const TextStyle(fontSize: 56),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: AppKit.md),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: AppKit.md),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: AppKit.xl),
+                MissionSteps(provider: provider, s: s, pal: pal),
+                const SizedBox(height: AppKit.xl),
+                Wrap(
+                  spacing: AppKit.md,
+                  runSpacing: AppKit.md,
+                  children: [
+                    _InfoPill(label: mission.category.labelFor(code)),
+                    if (provider.moodBeforeRoll != null)
+                      _InfoPill(
+                        label: s.moodLabel(
+                          Mood.values.firstWhere(
+                            (m) => m.name == provider.moodBeforeRoll,
+                            orElse: () => Mood.normal,
+                          ),
+                        ),
+                      ),
+                    _InfoPill(label: mission.difficultyStars),
+                    _InfoPill(label: s.minutesShort(mission.maxTime.minutes)),
+                    _InfoPill(label: '+${mission.baseXp} XP', highlight: true),
+                    if (BoredomProvider.isWeekend(DateTime.now()))
+                      _InfoPill(label: s.weekendTag, highlight: true),
+                    if (categoryMuted) _InfoPill(label: s.mutedLabel),
+                  ],
+                ),
+                const SizedBox(height: AppKit.lg),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final changed = await provider.toggleCategoryMuted(
+                        mission.category,
+                      );
+                      if (!changed && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.muteLastBlocked)),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.visibility_off_outlined, size: 16),
+                    label: Text(categoryMuted ? s.unmuted : s.notInterested),
+                    style: TextButton.styleFrom(
+                      foregroundColor: pal.textSecondary,
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppKit.xxl),
+                // Action row: reroll on the left, done (primary) on the right.
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppKit.outlineButton(
+                        context: context,
+                        label: s.rerollBtn(rerollsLeft),
+                        loading: _isSubmitting,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () async {
+                                buzzIfEnabled(context);
+                                final ok = await provider.rerollMission();
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(s.rerollEmpty)),
+                                  );
+                                }
+                              },
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      flex: 2,
+                      child: AppKit.primaryButton(
+                        context: context,
+                        label: _isSubmitting
+                            ? ''
+                            : (allStepsComplete ? s.finishBtn : s.acceptBtn),
+                        loading: _isSubmitting,
+                        backgroundColor: allStepsComplete ? pal.success : null,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _submit(
+                                context,
+                                provider,
+                                MissionOutcome.done,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.md),
+                // Outcome tracking. One extra row, no extra tap: the primary
+                // button above is still "Done", and these record the honest
+                // answer without a follow-up dialog that could be dismissed
+                // and lose the completion.
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppKit.outlineButton(
+                        context: context,
+                        label: s.outcomePartial,
+                        loading: _isSubmitting,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _submit(
+                                context,
+                                provider,
+                                MissionOutcome.partial,
+                              ),
+                        foregroundColor: pal.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: AppKit.outlineButton(
+                        context: context,
+                        label: s.outcomeSkipped,
+                        loading: _isSubmitting,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _submit(
+                                context,
+                                provider,
+                                MissionOutcome.skipped,
+                              ),
+                        foregroundColor: pal.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.md),
+                Center(
+                  child: TextButton(
+                    onPressed: _isSubmitting
+                        ? null
+                        : () {
+                            provider.dismissMission();
+                            Navigator.of(context).pop();
+                          },
+                    child: Text(
+                      s.skipBtn,
+                      style: TextStyle(color: pal.textSecondary),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -417,7 +441,10 @@ class _InfoPill extends StatelessWidget {
     final pal = context.palette;
     return AppKit.card(
       color: highlight ? pal.success.withValues(alpha: 0.18) : pal.emptyBar,
-      padding: const EdgeInsets.symmetric(horizontal: AppKit.md, vertical: AppKit.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppKit.md,
+        vertical: AppKit.xs,
+      ),
       child: Text(
         label,
         style: TextStyle(

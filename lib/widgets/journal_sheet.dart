@@ -6,6 +6,7 @@ import '../models/journal_entry.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/date_format.dart';
+import 'coachmark.dart';
 import '../widgets/accessible.dart';
 import '../widgets/kit.dart';
 
@@ -44,12 +45,15 @@ class _JournalSheetState extends State<_JournalSheet> {
     final provider = context.watch<BoredomProvider>();
     final journal = provider.journal;
     final query = _search.text.trim().toLowerCase();
-    final entries = journal
-        .where((e) =>
-            (query.isEmpty || e.note.toLowerCase().contains(query)) &&
-            (_mood == null || e.mood == _mood))
-        .toList()
-      ..sort((a, b) => b.writtenAt.compareTo(a.writtenAt));
+    final entries =
+        journal
+            .where(
+              (e) =>
+                  (query.isEmpty || e.note.toLowerCase().contains(query)) &&
+                  (_mood == null || e.mood == _mood),
+            )
+            .toList()
+          ..sort((a, b) => b.writtenAt.compareTo(a.writtenAt));
 
     return AppKit.sheetShell(
       context,
@@ -64,12 +68,19 @@ class _JournalSheetState extends State<_JournalSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              s.journalTitle,
-              style: TextStyle(
-                color: pal.textPrimary,
-                fontSize: AppKit.fsSubtitle,
-                fontWeight: FontWeight.bold,
+            CoachmarkHost(
+              id: 'journal',
+              message: s.coachmarkJournal,
+              enabled: true,
+              seen: provider.seenCoachmarks,
+              onSeen: (id) => provider.markCoachmarkSeen(id),
+              child: Text(
+                s.journalTitle,
+                style: TextStyle(
+                  color: pal.textPrimary,
+                  fontSize: AppKit.fsSubtitle,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: AppKit.md),
@@ -107,21 +118,23 @@ class _JournalSheetState extends State<_JournalSheet> {
                 context,
                 emoji: journal.isEmpty ? '📓' : '🔍',
                 title: s.journalTitle,
-                subtitle: journal.isEmpty ? s.journalHint : s.journalEmptySearch,
+                subtitle: journal.isEmpty
+                    ? s.journalHint
+                    : s.journalEmptySearch,
               )
             else
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: entries.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppKit.sm),
+                  separatorBuilder: (_, _) => const SizedBox(height: AppKit.sm),
                   itemBuilder: (context, index) {
                     final entry = entries[index];
                     return _JournalCard(
                       entry: entry,
                       provider: provider,
-                      missionTitle: provider.missionById(entry.missionId)?.title ??
+                      missionTitle:
+                          provider.missionById(entry.missionId)?.title ??
                           entry.missionId,
                     );
                   },
@@ -365,7 +378,7 @@ Future<void> _confirmDelete(
 }
 
 String _moodLabel(AppStrings s, JournalMood mood) => switch (mood) {
-      JournalMood.great => s.journalMoodGreat,
-      JournalMood.okay => s.journalMoodOkay,
-      JournalMood.meh => s.journalMoodMeh,
-    };
+  JournalMood.great => s.journalMoodGreat,
+  JournalMood.okay => s.journalMoodOkay,
+  JournalMood.meh => s.journalMoodMeh,
+};

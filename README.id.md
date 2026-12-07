@@ -140,6 +140,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Token desain** | Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit bersama |
 | **Kurangi animasi menyeluruh** | Setiap animasi mengikuti pengaturan kurangi animasi di Profile |
 | **Kartu bagikan bertema** | PNG yang dibagikan memakai palette tema aktif |
+| **Filter bisa dilipat** | Filter riwayat menyatu dalam satu disclosure dengan jumlah filter aktif |
+| **Chip undo persisten** | Undo tetap tampil di Beranda dengan hitung mundur sesuai jendela undo |
 
 ---
 
