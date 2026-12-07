@@ -319,6 +319,14 @@ class AppStrings {
         'Kelompokkan misi tersimpan ke deck, lalu roll satu deck penuh.',
       );
   String get gotIt => _pick('Got it', 'Mengerti');
+  String get coachmarkUndo => _pick(
+        'Changed your mind? Undo stays available here for a while.',
+        'Berubah pikiran? Undo tersedia di sini selama beberapa saat.',
+      );
+  String get coachmarkJournal => _pick(
+        'Search, edit or delete your reflections here.',
+        'Cari, ubah, atau hapus renunganmu di sini.',
+      );
   String get loadFailedTitle => _pick(
         'Could not read your saved data.',
         'Data tersimpan tidak bisa dibaca.',

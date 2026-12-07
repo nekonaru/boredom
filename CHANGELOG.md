@@ -1,5 +1,20 @@
 # Changelog
 
+## v6.1.0
+
+The flows get tidier: filters fold away, undo stays visible, and the app starts in the right language and theme on the first frame.
+
+## New features
+
+- **Collapsible history filters.** The date, outcome and sort chips fold into one disclosure with a badge for active filters and a clear action.
+- **Persistent undo chip.** After a completion, an undo chip with a live countdown stays on Home for as long as your undo window allows.
+- **More one-time hints.** Coachmarks now explain the undo chip and the reflection viewer in addition to mission packs.
+- **Atomic startup.** Language, theme and progress load before the first frame, so there is no flash of the default look or language.
+
+## Improvements
+
+- **Consistent sheets.** The mission sheet now uses the same grabber, radius and safe area as every other modal.
+
 ## v6.0.0
 
 The app gets a unified design language and one motion system that respects the reduce motion setting everywhere.

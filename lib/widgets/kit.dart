@@ -55,6 +55,13 @@ class AppKit {
   static Curve get easeOut => Curves.easeOutCubic;
   static Curve get easeInOut => Curves.easeInOutCubic;
 
+  /// Short m:ss label for a remaining time, used by the undo chip. Guards
+  /// against a negative or absurd duration from a wrong device clock.
+  static String countdownLabel(Duration left) {
+    final seconds = left.inSeconds.clamp(0, 24 * 3600);
+    return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+
   // ---------------- Cards ----------------
   /// Plain surface card used everywhere. Defaults to a subtle border so
   /// every card reads as a discrete surface in both dark and light themes.

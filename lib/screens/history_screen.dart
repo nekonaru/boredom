@@ -31,6 +31,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   final _searchController = TextEditingController();
   int _lastFilterRevision = -1;
+  bool _filtersOpen = false;
 
   @override
   void dispose() {
@@ -53,7 +54,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       (p) => p.customMissions,
     );
     final actions = context.read<BoredomProvider>();
-    final query = context.select<BoredomProvider, String>((p) => p.historyQuery);
+    final query = context.select<BoredomProvider, String>(
+      (p) => p.historyQuery,
+    );
     final range = context.select<BoredomProvider, HistoryRange>(
       (p) => p.historyRange,
     );
@@ -128,10 +131,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       color: pal.textSecondary,
                       tooltip: s.backupExport,
                       onPressed: () async {
-                        final csv = CsvExport.buildCsv(
-                          history,
-                          code: s.code,
-                        );
+                        final csv = CsvExport.buildCsv(history, code: s.code);
                         await ShareCard.shareText(csv);
                       },
                     ),
@@ -153,10 +153,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 const SizedBox(height: 8),
                 Text(
                   s.customDesc,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: pal.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
@@ -175,18 +172,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 if (customMissions.where((m) => !m.archived).isEmpty)
                   Text(
                     s.customEmpty,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
                   )
                 else
                   ...customMissions
                       .where((m) => !m.archived)
-                      .map((m) => _CustomMissionTile(
-                            mission: m,
-                            onEdit: () => _showEditCustomDialog(context, s, actions, m),
-                          )),
+                      .map(
+                        (m) => _CustomMissionTile(
+                          mission: m,
+                          onEdit: () =>
+                              _showEditCustomDialog(context, s, actions, m),
+                        ),
+                      ),
                 if (customMissions.any((m) => m.archived)) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -200,10 +197,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 8),
                   ...customMissions
                       .where((m) => m.archived)
-                      .map((m) => _CustomMissionTile(
-                            mission: m,
-                            onEdit: () => _showEditCustomDialog(context, s, actions, m),
-                          )),
+                      .map(
+                        (m) => _CustomMissionTile(
+                          mission: m,
+                          onEdit: () =>
+                              _showEditCustomDialog(context, s, actions, m),
+                        ),
+                      ),
                 ],
                 const SizedBox(height: 24),
                 Text(
@@ -218,10 +218,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 if (favoriteMissions.isEmpty)
                   Text(
                     s.favoritesEmpty,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
                   )
                 else
                   ...favoriteMissions.map(
@@ -240,7 +237,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () => actions.pruneOrphanFavorites(),
-                    icon: const Icon(Icons.cleaning_services_outlined, size: 16),
+                    icon: const Icon(
+                      Icons.cleaning_services_outlined,
+                      size: 16,
+                    ),
                     label: Text(s.favoritePruneAction),
                   ),
                 ],
@@ -279,69 +279,88 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       vertical: 12,
                     ),
                   ),
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final r in HistoryRange.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(s.historyRangeLabel(r)),
-                            selected: range == r,
-                            onSelected: (_) => actions.setHistoryRange(r),
-                          ),
-                        ),
-                    ],
-                  ),
+                  style: TextStyle(color: pal.textPrimary, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                // Filters stay collapsed by default so the list is not pushed
+                // off screen by four rows of chips. The badge counts only the
+                // values that differ from the default view.
+                _FilterDisclosure(
+                  open: _filtersOpen,
+                  activeCount:
+                      (range == HistoryRange.all ? 0 : 1) +
+                      (outcome == HistoryFilter.all ? 0 : 1) +
+                      (sort == HistorySort.newestFirst ? 0 : 1),
+                  title: s.filterTitle,
+                  onToggle: () => setState(() => _filtersOpen = !_filtersOpen),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final o in HistoryFilter.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(s.outcomeFilterLabel(o)),
-                            selected: outcome == o,
-                            onSelected: (_) => actions.setHistoryOutcome(o),
-                          ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final r in HistoryRange.values)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(s.historyRangeLabel(r)),
+                                  selected: range == r,
+                                  onSelected: (_) => actions.setHistoryRange(r),
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final order in HistorySort.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(s.historySortLabel(order)),
-                            selected: sort == order,
-                            onSelected: (_) => actions.setHistorySort(order),
-                          ),
+                      ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final o in HistoryFilter.values)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(s.outcomeFilterLabel(o)),
+                                  selected: outcome == o,
+                                  onSelected: (_) =>
+                                      actions.setHistoryOutcome(o),
+                                ),
+                              ),
+                          ],
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final order in HistorySort.values)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(s.historySortLabel(order)),
+                                  selected: sort == order,
+                                  onSelected: (_) =>
+                                      actions.setHistorySort(order),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => actions.clearHistoryFilters(),
+                          icon: const Icon(
+                            Icons.filter_alt_off_outlined,
+                            size: 16,
+                          ),
+                          label: Text(s.clearFilters),
+                        ),
+                      ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => actions.clearHistoryFilters(),
-                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                    label: Text(s.clearFilters),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -350,19 +369,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 // be mistaken for the whole record.
                 Text(
                   s.historyCount(filtered.length, history.length),
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: pal.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 8),
                 if (history.length >= StorageService.kMaxHistoryEntries)
                   Text(
                     s.historyCapNotice(StorageService.kMaxHistoryEntries),
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
                   ),
                 const SizedBox(height: 8),
               ],
@@ -374,22 +387,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
               sliver: SliverToBoxAdapter(
                 child: AppKit.emptyState(
                   context,
-                  emoji: HistoryFilters.isUnfiltered(
-                          query: query,
-                          range: range,
-                          outcome: outcome)
+                  emoji:
+                      HistoryFilters.isUnfiltered(
+                        query: query,
+                        range: range,
+                        outcome: outcome,
+                      )
                       ? '🎲'
                       : '🔍',
-                  title: HistoryFilters.isUnfiltered(
-                          query: query,
-                          range: range,
-                          outcome: outcome)
+                  title:
+                      HistoryFilters.isUnfiltered(
+                        query: query,
+                        range: range,
+                        outcome: outcome,
+                      )
                       ? s.historyEmptyTitle
                       : s.searchEmpty,
-                  subtitle: HistoryFilters.isUnfiltered(
-                          query: query,
-                          range: range,
-                          outcome: outcome)
+                  subtitle:
+                      HistoryFilters.isUnfiltered(
+                        query: query,
+                        range: range,
+                        outcome: outcome,
+                      )
                       ? s.historyEmpty
                       : '',
                   actionLabel: s.rollMissionShort,
@@ -574,10 +593,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 16),
                   Text(
                     '${s.customXp}: ${xp.toInt()}',
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 13),
                   ),
                   Slider(
                     value: xp,
@@ -604,16 +620,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     // snackbar was invisible: tapping Save looked like it
                     // did nothing at all.
                     Navigator.of(context).pop();
-                    ScaffoldMessenger.of(this.context).showSnackBar(
-                      SnackBar(content: Text(s.customInvalid)),
-                    );
+                    ScaffoldMessenger.of(
+                      this.context,
+                    ).showSnackBar(SnackBar(content: Text(s.customInvalid)));
                     return;
                   }
                   context.read<BoredomProvider>().addCustomMission(
-                        titleCtrl.text,
-                        descCtrl.text,
-                        xp.toInt(),
-                      );
+                    titleCtrl.text,
+                    descCtrl.text,
+                    xp.toInt(),
+                  );
                   Navigator.of(context).pop();
                 },
                 child: Text(s.customSave),
@@ -674,10 +690,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 16),
                   Text(
                     '${s.customXp}: ${xp.toInt()}',
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 13),
                   ),
                   Slider(
                     value: xp,
@@ -700,9 +713,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   if (titleCtrl.text.trim().isEmpty ||
                       descCtrl.text.trim().isEmpty) {
                     Navigator.of(context).pop();
-                    ScaffoldMessenger.of(this.context).showSnackBar(
-                      SnackBar(content: Text(s.customInvalid)),
-                    );
+                    ScaffoldMessenger.of(
+                      this.context,
+                    ).showSnackBar(SnackBar(content: Text(s.customInvalid)));
                     return;
                   }
                   final navigator = Navigator.of(context);
@@ -737,16 +750,14 @@ String _titleFor(
   CompletedMission entry,
   Map<String, Mission> catalog,
   String code,
-) =>
-    catalog[entry.missionId]?.titleFor(code) ?? entry.title;
+) => catalog[entry.missionId]?.titleFor(code) ?? entry.title;
 
 /// Same resolution rule as [_titleFor], for the category line.
 String _categoryFor(
   CompletedMission entry,
   Map<String, Mission> catalog,
   String code,
-) =>
-    catalog[entry.missionId]?.category.labelFor(code) ?? entry.categoryLabel;
+) => catalog[entry.missionId]?.category.labelFor(code) ?? entry.categoryLabel;
 
 /// One tappable outcome row in the custom-mission bottom sheet.
 class _OutcomeOption extends StatelessWidget {
@@ -880,10 +891,7 @@ class _HistoryTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${_categoryFor(entry, catalog, code)} · ${formatHistoryDate(entry.completedAt, code: code)}',
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
                   ),
                   if (entry.outcome != null) ...[
                     const SizedBox(height: 6),
@@ -974,7 +982,11 @@ class _FavoriteTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    localizedTitle(en: mission.title, id: mission.titleId, code: code),
+                    localizedTitle(
+                      en: mission.title,
+                      id: mission.titleId,
+                      code: code,
+                    ),
                     style: TextStyle(
                       color: pal.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -983,10 +995,7 @@ class _FavoriteTile extends StatelessWidget {
                   ),
                   Text(
                     '+${mission.baseXp} XP',
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
@@ -1007,10 +1016,7 @@ class _FavoriteTile extends StatelessWidget {
 class _CustomMissionTile extends StatelessWidget {
   final CustomMission mission;
   final VoidCallback onEdit;
-  const _CustomMissionTile({
-    required this.mission,
-    required this.onEdit,
-  });
+  const _CustomMissionTile({required this.mission, required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -1046,10 +1052,7 @@ class _CustomMissionTile extends StatelessWidget {
                     mission.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: pal.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
@@ -1081,20 +1084,23 @@ class _CustomMissionTile extends StatelessWidget {
                             _OutcomeOption(
                               label: s.outcomeDone,
                               emoji: '✅',
-                              onTap: () => Navigator.of(sheetContext)
-                                  .pop(MissionOutcome.done),
+                              onTap: () => Navigator.of(
+                                sheetContext,
+                              ).pop(MissionOutcome.done),
                             ),
                             _OutcomeOption(
                               label: s.outcomePartial,
                               emoji: '🟡',
-                              onTap: () => Navigator.of(sheetContext)
-                                  .pop(MissionOutcome.partial),
+                              onTap: () => Navigator.of(
+                                sheetContext,
+                              ).pop(MissionOutcome.partial),
                             ),
                             _OutcomeOption(
                               label: s.outcomeSkipped,
                               emoji: '⭕️',
-                              onTap: () => Navigator.of(sheetContext)
-                                  .pop(MissionOutcome.skipped),
+                              onTap: () => Navigator.of(
+                                sheetContext,
+                              ).pop(MissionOutcome.skipped),
                             ),
                           ],
                         ),
@@ -1105,8 +1111,10 @@ class _CustomMissionTile extends StatelessWidget {
                 // Dismissed without answering: record nothing rather than
                 // assuming a success.
                 if (outcome == null || !context.mounted) return;
-                final unlocked =
-                    await actions.completeCustomMission(mission, outcome);
+                final unlocked = await actions.completeCustomMission(
+                  mission,
+                  outcome,
+                );
                 if (!context.mounted) return;
                 final gained = actions.lastXpGained ?? 0;
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1116,8 +1124,9 @@ class _CustomMissionTile extends StatelessWidget {
                           ? s.customDone(mission.title, gained)
                           : s.skippedSnack,
                     ),
-                    backgroundColor:
-                        gained > 0 ? pal.success : pal.textSecondary,
+                    backgroundColor: gained > 0
+                        ? pal.success
+                        : pal.textSecondary,
                     action: actions.canUndo
                         ? SnackBarAction(
                             label: s.undoAction,
@@ -1205,13 +1214,96 @@ class _CustomMissionTile extends StatelessWidget {
               actions.deleteCustomMission(mission.id);
               Navigator.of(context).pop();
             },
-            child: Text(
-              s.deleteConfirm,
-              style: TextStyle(color: pal.danger),
-            ),
+            child: Text(s.deleteConfirm, style: TextStyle(color: pal.danger)),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Collapsible filter header with an active count badge. The child is kept
+/// mounted only while open so the collapsed state costs nothing.
+class _FilterDisclosure extends StatelessWidget {
+  final bool open;
+  final int activeCount;
+  final String title;
+  final VoidCallback onToggle;
+  final Widget child;
+
+  const _FilterDisclosure({
+    required this.open,
+    required this.activeCount,
+    required this.title,
+    required this.onToggle,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(AppKit.rSm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppKit.xs),
+            child: Row(
+              children: [
+                Icon(Icons.tune, size: 18, color: pal.textSecondary),
+                const SizedBox(width: AppKit.sm),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsBody,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (activeCount > 0) ...[
+                  const SizedBox(width: AppKit.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: pal.accent,
+                      borderRadius: BorderRadius.circular(AppKit.rPill),
+                    ),
+                    child: Text(
+                      '$activeCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: AppKit.fsCaption,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: AppKit.motion(context, AppKit.motionFast),
+                  child: Icon(
+                    Icons.expand_more,
+                    size: 20,
+                    color: pal.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppKit.motion(context),
+          curve: AppKit.easeOut,
+          alignment: Alignment.topCenter,
+          child: open ? child : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }
