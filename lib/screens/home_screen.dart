@@ -925,7 +925,11 @@ class _MicroHero extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: s.microHeroButton,
+            // The orb announces its own visible promise. The action button
+            // below keeps the CTA label, so screen readers never hear the
+            // same label twice.
+            label: s.microHeroTitle,
+            excludeSemantics: true,
             child: GestureDetector(
               onTap: onOpen,
               child: Container(

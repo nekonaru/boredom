@@ -58,7 +58,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester);
 
-    expect(find.bySemanticsLabel(s.microHeroButton), findsWidgets);
+    // The orb and the CTA carry distinct labels, each exactly once.
+    expect(find.bySemanticsLabel(s.microHeroTitle), findsOneWidget);
+    expect(find.bySemanticsLabel(s.microHeroButton), findsOneWidget);
     expect(find.text(s.microHeroTitle), findsOneWidget);
     expect(find.text(s.microHeroSubtitle), findsOneWidget);
 
