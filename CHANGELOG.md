@@ -1,5 +1,20 @@
 # Changelog
 
+## v7.0.0
+
+The first minute is rebuilt around one real win instead of a tour of features.
+
+## New features
+
+- **60-second flow.** Tap the hero, say how you feel, get one short mission, optionally start a timer, and confirm with one tap.
+- **Progressive Home.** A new user sees the hero and today's stats. Packs, decks, bingo, rituals and insights appear after five real wins or when they tap More.
+- **Focused onboarding.** Three steps state the benefit, ask one real preference and offer the reminder, then hand off to an actual mission.
+
+## Improvements
+
+- **No streak pressure for new users.** The at-risk warning stays hidden until the app has earned some history.
+- **Safer celebration.** The confetti overlay reads motion and theme settings without breaking debug assertions.
+
 ## v6.3.0
 
 The app now behaves like a proper Android citizen: notifications open the right place, and the system bars follow the theme.

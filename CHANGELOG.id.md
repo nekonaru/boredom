@@ -1,5 +1,20 @@
 # Changelog
 
+## v7.0.0
+
+Menit pertama dibangun ulang di sekitar satu kemenangan nyata, bukan tur fitur.
+
+## Fitur baru
+
+- **Alur 60 detik.** Ketuk hero, pilih perasaanmu, dapatkan satu misi pendek, mulai timer bila mau, lalu konfirmasi dengan satu ketukan.
+- **Beranda bertahap.** Pengguna baru melihat hero dan statistik hari ini. Pack, deck, bingo, ritual, dan insight muncul setelah lima kemenangan nyata atau saat mengetuk Lainnya.
+- **Onboarding fokus.** Tiga langkah yang menyebut manfaat, menanyakan satu preferensi nyata, menawarkan pengingat, lalu menyerahkan ke misi sungguhan.
+
+## Peningkatan
+
+- **Tanpa tekanan streak untuk pengguna baru.** Peringatan streak terancam disembunyikan sampai aplikasi punya riwayat.
+- **Celebration lebih aman.** Overlay konfeti membaca pengaturan gerak dan tema tanpa melanggar assertion debug.
+
 ## v6.3.0
 
 Aplikasi kini berperilaku seperti warga Android yang baik: notifikasi membuka tempat yang tepat, dan bilah sistem mengikuti tema.

@@ -150,11 +150,21 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
   late final Animation<double> _cardScale;
   late final Animation<double> _cardOpacity;
   late final List<_Particle> _particles;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _particles = _buildParticles(widget.accent ?? const Color(0xFFFFC94D));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The motion duration reads MediaQuery, which is not allowed in
+    // initState. didChangeDependencies runs once before the first build.
+    if (_started) return;
+    _started = true;
     _controller = AnimationController(
       vsync: this,
       duration: AppKit.motion(context, widget.duration),
@@ -175,7 +185,7 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_started) _controller.dispose();
     super.dispose();
   }
 
