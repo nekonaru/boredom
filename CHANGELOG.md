@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.3.0
+
+The redesign wave closes with a signature hero and a layout that holds up on tablets.
+
+## New features
+
+- **Signature orb.** Home leads with one large circular action instead of another card, and it is exposed as an accessible button.
+- **Tablet layout.** Page content stays a readable column on wide screens instead of stretching edge to edge.
+
 ## v7.2.0
 
 The app now remembers who you are and gives you a reason to come back.

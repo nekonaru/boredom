@@ -4,7 +4,7 @@ import '../widgets/kit.dart';
 
 /// App version shown in the Profile footer. Keep in sync with `version:`
 /// in pubspec.yaml on every release.
-const String kAppVersion = '7.2.0';
+const String kAppVersion = '7.3.0';
 
 /// Semantic color set. Widgets must read these through `context.palette`
 /// (never hardcode AppPalette.dark/light) so Dark/Light mode and the
