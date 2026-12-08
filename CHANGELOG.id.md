@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.1.0
+
+Aplikasi mulai menunjukkan apa yang benar-benar berhasil untukmu, dan menanyakan satu hal jujur setelah setiap kemenangan.
+
+## Fitur baru
+
+- **Renungan setelah aksi.** Setelah menyelesaikan misi pendek, satu pertanyaan menanyakan perasaanmu, dengan catatan satu baris opsional yang tersimpan di jurnal.
+- **Memori preferensi.** Kartu misi menjelaskan kenapa sesuatu cocok, berdasarkan kategori yang benar-benar kamu selesaikan, dan diam sampai ada bukti jujur.
+- **Generator lebih pintar.** Misi yang dua kali atau lebih kamu lewati berhenti ditawarkan, diturunkan dari riwayat tanpa state baru.
+- **Ringkasan mingguan berbasis hasil.** Rekap mingguan kini menyebut berapa hal nyata yang kamu lakukan minggu ini, bukan hanya XP dan streak.
+
 ## v7.0.0
 
 Menit pertama dibangun ulang di sekitar satu kemenangan nyata, bukan tur fitur.

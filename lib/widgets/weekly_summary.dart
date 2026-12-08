@@ -14,13 +14,24 @@ class WeeklySummaryStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
-    final summary =
-        context.select<BoredomProvider, ({int missions, int xp})>(
+    final summary = context.select<BoredomProvider, ({int missions, int xp})>(
       (p) => p.last7DaysSummary,
     );
-    final streak = context.select<BoredomProvider, UserProgress>(
-      (p) => p.progress,
-    ).streakDays;
+    final streak = context
+        .select<BoredomProvider, UserProgress>((p) => p.progress)
+        .streakDays;
+    // Outcome-based line: what actually happened, not just what was opened.
+    final history = context.select<BoredomProvider, List<CompletedMission>>(
+      (p) => p.history,
+    );
+    final weekAgo = DateTime.now().subtract(const Duration(days: 7));
+    final realThisWeek = history
+        .where(
+          (e) =>
+              e.outcome != MissionOutcome.skipped &&
+              e.completedAt.isAfter(weekAgo),
+        )
+        .length;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -65,6 +76,15 @@ class WeeklySummaryStrip extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            s.realThingsThisWeek(realThisWeek),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -90,7 +110,14 @@ class _Metric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$emoji $value', style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(
+            '$emoji $value',
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             label,

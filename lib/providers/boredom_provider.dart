@@ -18,6 +18,7 @@ import '../services/daily_ritual.dart';
 import '../services/bingo.dart';
 import '../services/backup_validator.dart';
 import '../services/history_filter.dart';
+import '../services/preference_memory.dart';
 import '../services/storage_service.dart';
 import '../services/achievement_catalog.dart';
 import '../services/daily_challenge_catalog.dart';
@@ -803,9 +804,14 @@ class BoredomProvider extends ChangeNotifier {
             chaosMode: chaosMode,
             // Disliked missions are excluded alongside recent ones, so the
             // generator learns what the user does not want to see again.
+            // Missions skipped twice or more sink too, derived from history.
             excludeIds: chaosMode
                 ? const {}
-                : {...recentMissionIds, ...dislikedIds},
+                : {
+                    ...recentMissionIds,
+                    ...dislikedIds,
+                    ...PreferenceMemory.heavilySkippedIds(history),
+                  },
             categoryCounts: progress.categoryCounts,
             excludeCategories: mutedCategories,
             packIds: packIds,
@@ -940,7 +946,11 @@ class BoredomProvider extends ChangeNotifier {
         location: selectedLocation,
         energy: selectedEnergy,
       ),
-      excludeIds: {...recentMissionIds, ...dislikedIds},
+      excludeIds: {
+        ...recentMissionIds,
+        ...dislikedIds,
+        ...PreferenceMemory.heavilySkippedIds(history),
+      },
       categoryCounts: progress.categoryCounts,
       excludeCategories: mutedCategories,
       now: DateTime.now(),

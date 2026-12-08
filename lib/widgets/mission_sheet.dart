@@ -5,6 +5,7 @@ import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/preference_memory.dart';
 import '../services/share_card.dart';
 import '../utils/feedback.dart';
 import '../widgets/kit.dart';
@@ -107,6 +108,13 @@ class _MissionSheetState extends State<MissionSheet> {
       mission.baseXp,
       DateTime.now(),
     );
+    // One honest line from the record, never a guess from two data points.
+    final memory = PreferenceMemory.summarize(provider.history);
+    final memoryLine = memory == null
+        ? null
+        : (memory.topCategory != null
+              ? s.memoryCategory(memory.topCategory!)
+              : s.memoryFinished(memory.finished));
 
     return Padding(
       padding: EdgeInsets.only(
@@ -252,6 +260,20 @@ class _MissionSheetState extends State<MissionSheet> {
                     height: 1.5,
                   ),
                 ),
+                if (memoryLine != null) ...[
+                  const SizedBox(height: AppKit.sm),
+                  Center(
+                    child: Text(
+                      memoryLine,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: pal.accent,
+                        fontSize: AppKit.fsCaption,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppKit.xl),
                 MissionSteps(provider: provider, s: s, pal: pal),
                 const SizedBox(height: AppKit.xl),

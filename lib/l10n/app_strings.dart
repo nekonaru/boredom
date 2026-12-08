@@ -366,6 +366,23 @@ class AppStrings {
     'Finish the mission you already started first.',
     'Selesaikan misi yang sudah dimulai dulu.',
   );
+
+  // v7.1: meaning from the record.
+  String memoryCategory(String category) => _pick(
+    'You often finish $category missions.',
+    'Kamu sering menyelesaikan misi $category.',
+  );
+  String memoryFinished(int count) => _pick(
+    'You have finished $count real things.',
+    'Kamu sudah menyelesaikan $count hal nyata.',
+  );
+  String realThingsThisWeek(int count) =>
+      _pick('$count real things this week', '$count hal nyata minggu ini');
+  String get microReflectTitle =>
+      _pick('How do you feel now?', 'Bagaimana perasaanmu sekarang?');
+  String get microReflectHint =>
+      _pick('One line about it (optional)', 'Satu baris tentangnya (opsional)');
+  String get microSkipReflect => _pick('Skip', 'Lewati');
   String get loadFailedTitle => _pick(
     'Could not read your saved data.',
     'Data tersimpan tidak bisa dibaca.',
@@ -539,8 +556,10 @@ class AppStrings {
   String get onbStart => _pick('Start playing', 'Mulai main');
 
   // Interactive onboarding (v5)
-  String get onbWelcomeTitle =>
-      _pick('Turn 60 bored seconds into something real', 'Ubah 60 detik bosan jadi sesuatu yang nyata');
+  String get onbWelcomeTitle => _pick(
+    'Turn 60 bored seconds into something real',
+    'Ubah 60 detik bosan jadi sesuatu yang nyata',
+  );
   String get onbWelcomeBody => _pick(
     'No feed, no scrolling. Tell us how you feel and get one small thing you can actually do right now.',
     'Tanpa feed, tanpa scroll. Katakan perasaanmu dan dapatkan satu hal kecil yang benar-benar bisa kamu lakukan sekarang.',
