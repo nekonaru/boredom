@@ -31,6 +31,20 @@ class AppKit {
   static const double fsHeadline = 28.0;
   static const double fsDisplay = 34.0;
 
+  /// Widest a page body gets. On a tablet the content stays a readable
+  /// column instead of stretching edge to edge.
+  static const double contentMaxWidth = 720;
+
+  /// Centers and caps a page body for tablets and large windows.
+  static Widget contentWidth({required Widget child}) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: contentMaxWidth),
+        child: child,
+      ),
+    );
+  }
+
   // ---------------- Surface tokens ----------------
   /// Cards stay flat. Depth comes from surface color and border, never shadow.
   static const double elevationFlat = 0.0;
@@ -48,9 +62,10 @@ class AppKit {
 
   /// UI motion stays under 300ms. [motionSlow] is reserved for entrances and
   /// sheets. Reduced motion keeps the change legible but removes movement.
-  static Duration motion(BuildContext context,
-          [Duration duration = motionNormal]) =>
-      context.motionReduced ? motionFast : duration;
+  static Duration motion(
+    BuildContext context, [
+    Duration duration = motionNormal,
+  ]) => context.motionReduced ? motionFast : duration;
 
   static Curve get easeOut => Curves.easeOutCubic;
   static Curve get easeInOut => Curves.easeInOutCubic;
@@ -79,7 +94,8 @@ class AppKit {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(radius),
-        border: border ??
+        border:
+            border ??
             Border.all(
               color: const Color(0xFFFFFFFF).withValues(alpha: 0.06),
               width: 1,
@@ -107,7 +123,9 @@ class AppKit {
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? pal.accent,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rPill)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(rPill),
+          ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         child: loading
@@ -141,7 +159,9 @@ class AppKit {
         style: OutlinedButton.styleFrom(
           foregroundColor: foregroundColor ?? pal.accent,
           side: BorderSide(color: foregroundColor ?? pal.accent),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rPill)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(rPill),
+          ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         child: loading
@@ -159,8 +179,12 @@ class AppKit {
   }
 
   // ---------------- Section header ----------------
-  static Widget sectionHeader(BuildContext context, AppStrings s,
-      {required String title, String? subtitle}) {
+  static Widget sectionHeader(
+    BuildContext context,
+    AppStrings s, {
+    required String title,
+    String? subtitle,
+  }) {
     final pal = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,8 +214,12 @@ class AppKit {
   }
 
   // ---------------- Metric card (shared between Stats & Profile) ----------------
-  static Widget metricCard(BuildContext context,
-      {required String label, required String value, required String emoji}) {
+  static Widget metricCard(
+    BuildContext context, {
+    required String label,
+    required String value,
+    required String emoji,
+  }) {
     final pal = context.palette;
     return card(
       color: pal.surface,
@@ -200,11 +228,14 @@ class AppKit {
         children: [
           Text(emoji, style: const TextStyle(fontSize: 18)),
           const SizedBox(height: sm),
-          Text(value,
-              style: TextStyle(
-                  color: pal.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: TextStyle(
+              color: pal.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: xs),
           Text(label, style: TextStyle(color: pal.textSecondary, fontSize: 12)),
         ],
@@ -213,12 +244,14 @@ class AppKit {
   }
 
   // ---------------- Toggle row (quick wins / chaos / haptics) ----------------
-  static Widget toggleRow(BuildContext context,
-      {required String emoji,
-      required String title,
-      required String? subtitle,
-      required bool value,
-      required void Function()? onChanged}) {
+  static Widget toggleRow(
+    BuildContext context, {
+    required String emoji,
+    required String title,
+    required String? subtitle,
+    required bool value,
+    required void Function()? onChanged,
+  }) {
     final pal = context.palette;
     return card(
       color: pal.surface,
@@ -269,14 +302,17 @@ class AppKit {
   }
 
   // ---------------- SnackBar helpers ----------------
-  static void showXp(BuildContext context, AppStrings s,
-      {required int gained, bool usedFreeze = false, VoidCallback? onUndo}) {
+  static void showXp(
+    BuildContext context,
+    AppStrings s, {
+    required int gained,
+    bool usedFreeze = false,
+    VoidCallback? onUndo,
+  }) {
     final pal = context.palette;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          gained > 0 ? s.xpSnack(gained) : s.skippedSnack,
-        ),
+        content: Text(gained > 0 ? s.xpSnack(gained) : s.skippedSnack),
         backgroundColor: gained > 0 ? pal.success : pal.textSecondary,
         action: onUndo != null
             ? SnackBarAction(
@@ -297,8 +333,12 @@ class AppKit {
     }
   }
 
-  static void showAchievements(BuildContext context, AppStrings s,
-      List<Achievement> unlocked, String code) {
+  static void showAchievements(
+    BuildContext context,
+    AppStrings s,
+    List<Achievement> unlocked,
+    String code,
+  ) {
     final pal = context.palette;
     for (final a in unlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -348,9 +388,11 @@ class AppKit {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon,
-                    size: 14,
-                    color: selected ? pal.accent : pal.textSecondary),
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? pal.accent : pal.textSecondary,
+                ),
                 const SizedBox(width: xs),
               ],
               Text(
@@ -387,9 +429,7 @@ class AppKit {
         color: pal.emptyBar,
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: reduce
-          ? null
-          : const _Shimmer(),
+      child: reduce ? null : const _Shimmer(),
     );
   }
 
@@ -451,10 +491,7 @@ class AppKit {
   }
 
   /// Bottom sheet shell with a consistent grabber and safe padding.
-  static Widget sheetShell(
-    BuildContext context, {
-    required Widget child,
-  }) {
+  static Widget sheetShell(BuildContext context, {required Widget child}) {
     final pal = context.palette;
     return Container(
       decoration: BoxDecoration(
@@ -526,10 +563,7 @@ class AppKit {
 
   /// Fade + slide up entrance for cards and list items.
   /// [delay] staggers multiple items so they enter one after another.
-  static Widget fadeSlideIn({
-    required Widget child,
-    required Duration delay,
-  }) {
+  static Widget fadeSlideIn({required Widget child, required Duration delay}) {
     return _FadeSlideIn(delay: delay, child: child);
   }
 

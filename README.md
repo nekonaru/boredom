@@ -64,6 +64,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Resume card** | A mission left active across tabs is one tap away |
 | **Timely reminders** | The daily nudge matches the hour it fires at, in your language |
 | **Shareable week** | Share the weekly recap as text with real things, missions and XP |
+| **Signature hero** | Home leads with one large accessible orb action |
+| **Tablet layout** | Content stays a readable column on wide screens |
 | **Chaos Mode** | Ignores all filters, unlocks chaos-only missions |
 | **Accept / reroll** | Accept missions for XP, reroll up to 3x per day plus earned tokens |
 | **Quick wins** | Narrow rolls to missions of 15 minutes or less |

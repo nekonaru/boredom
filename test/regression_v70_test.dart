@@ -93,6 +93,8 @@ void main() {
       expect(find.text(s.weeklyChallengeTitle), findsNothing);
       expect(find.text(s.bingoTitle), findsNothing);
 
+      await tester.ensureVisible(find.text(s.microMore));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(s.microMore));
       await tester.pumpAndSettle();
       expect(find.text(s.weeklyChallengeTitle), findsOneWidget);

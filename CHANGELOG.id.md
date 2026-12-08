@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.3.0
+
+Gelombang desain ulang ditutup dengan hero khas dan tata letak yang tetap rapi di tablet.
+
+## Fitur baru
+
+- **Orb khas.** Beranda dipimpin satu aksi bulat besar, bukan kartu lain, dan tersedia sebagai tombol yang aksesibel.
+- **Tata letak tablet.** Konten tetap menjadi kolom yang nyaman dibaca di layar lebar, tidak melar sampai tepi.
+
 ## v7.2.0
 
 Aplikasi kini mengingat siapa kamu dan memberi alasan untuk kembali.
