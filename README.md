@@ -55,6 +55,9 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | Feature | Description |
 |---------|-------------|
 | **Mission generator** | Random mission from an 85-mission catalog, matched to mood, time, location, energy, and difficulty, weighted toward least-played categories, with seasonal missions and smart fallback so you always get one |
+| **60-second flow** | Say how you feel, get one short mission, start an optional timer, and confirm with one tap |
+| **Progressive Home** | Advanced sections appear after five real wins or on demand, so the first screen stays focused |
+| **Focused onboarding** | Three steps state the benefit, ask one preference and offer the reminder, then hand off to a real mission |
 | **Chaos Mode** | Ignores all filters, unlocks chaos-only missions |
 | **Accept / reroll** | Accept missions for XP, reroll up to 3x per day plus earned tokens |
 | **Quick wins** | Narrow rolls to missions of 15 minutes or less |

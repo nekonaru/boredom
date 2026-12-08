@@ -4,7 +4,6 @@ import '../l10n/app_strings.dart';
 import '../models/mission.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
-import '../services/mission_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/feedback.dart';
 import '../widgets/kit.dart';
@@ -24,12 +23,13 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _stepCount = 5;
+  // Three steps: the promise, one real preference, then the reminder choice.
+  // The first real win happens right after, in the 60-second flow on Home,
+  // instead of a practice roll that teaches mechanics and does nothing.
+  static const _stepCount = 3;
 
   final _controller = PageController();
   int _page = 0;
-  Mission? _preview;
-  bool _accepted = false;
   bool _remind = false;
 
   @override
@@ -47,24 +47,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: AppKit.motion(context, const Duration(milliseconds: 280)),
       curve: AppKit.easeOut,
     );
-  }
-
-  void _rollPreview() {
-    final provider = context.read<BoredomProvider>();
-    buzzIfEnabled(context);
-    final mission = MissionService.generate(
-      MissionFilter(
-        mood: provider.selectedMood,
-        timeBudget: provider.selectedTime,
-        location: provider.selectedLocation,
-        energy: provider.selectedEnergy,
-      ),
-      now: DateTime.now(),
-    );
-    setState(() {
-      _preview = mission;
-      _accepted = false;
-    });
   }
 
   Future<void> _finish(BuildContext context) async {
@@ -95,21 +77,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 1:
         return _OnboardingMoodStep(s: s, pal: pal);
       case 2:
-        return _OnboardingRollStep(
-          s: s,
-          pal: pal,
-          preview: _preview,
-          onRoll: _rollPreview,
-        );
-      case 3:
-        return _OnboardingAcceptStep(
-          s: s,
-          pal: pal,
-          preview: _preview,
-          accepted: _accepted,
-          onAccept: () => setState(() => _accepted = true),
-        );
-      case 4:
         return _OnboardingReminderStep(
           s: s,
           pal: pal,
@@ -121,16 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  bool get _canAdvance {
-    switch (_page) {
-      case 2:
-        return _preview != null;
-      case 3:
-        return _accepted;
-      default:
-        return true;
-    }
-  }
+  bool get _canAdvance => true;
 
   @override
   Widget build(BuildContext context) {
@@ -333,168 +291,6 @@ class _OnboardingMoodStep extends StatelessWidget {
 }
 
 /// Step 3: roll a real catalog mission as a side-effect-free preview.
-class _OnboardingRollStep extends StatelessWidget {
-  final AppStrings s;
-  final AppPalette pal;
-  final Mission? preview;
-  final VoidCallback onRoll;
-  const _OnboardingRollStep({
-    required this.s,
-    required this.pal,
-    required this.preview,
-    required this.onRoll,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return _OnboardingFrame(
-      emoji: '🎯',
-      title: s.onbRollTitle,
-      body: s.onbRollBody,
-      child: Column(
-        children: [
-          OutlinedButton.icon(
-            onPressed: onRoll,
-            icon: const Icon(Icons.casino),
-            label: Text(s.onbRollBtn),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: pal.accent,
-              side: BorderSide(color: pal.accent),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppKit.rPill),
-              ),
-              minimumSize: const Size(double.infinity, 48),
-            ),
-          ),
-          if (preview != null) ...[
-            const SizedBox(height: AppKit.lg),
-            AnimatedSwitcher(
-              duration: AppKit.motion(context, AppKit.motionSlow),
-              transitionBuilder: (child, anim) =>
-                  ScaleTransition(scale: anim, child: child),
-              child: AppKit.card(
-                key: ValueKey(preview!.id),
-                color: pal.surface,
-                padding: const EdgeInsets.all(AppKit.lg),
-                child: Column(
-                  children: [
-                    Text(preview!.emoji, style: const TextStyle(fontSize: 36)),
-                    const SizedBox(height: AppKit.sm),
-                    Text(
-                      s.onbRolledLabel,
-                      style: TextStyle(
-                        color: pal.textSecondary,
-                        fontSize: AppKit.fsCaption,
-                      ),
-                    ),
-                    const SizedBox(height: AppKit.xs),
-                    Text(
-                      localizedTitle(
-                        en: preview!.title,
-                        id: preview!.titleId,
-                        code: s.code,
-                      ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: pal.textPrimary,
-                        fontSize: AppKit.fsSubtitle,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Step 4: a practice accept with the same satisfying feedback as a real win.
-class _OnboardingAcceptStep extends StatelessWidget {
-  final AppStrings s;
-  final AppPalette pal;
-  final Mission? preview;
-  final bool accepted;
-  final VoidCallback onAccept;
-  const _OnboardingAcceptStep({
-    required this.s,
-    required this.pal,
-    required this.preview,
-    required this.accepted,
-    required this.onAccept,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return _OnboardingFrame(
-      emoji: accepted ? '🏆' : '✅',
-      title: s.onbDoneTitle,
-      body: s.onbDoneBody,
-      child: Column(
-        children: [
-          AnimatedContainer(
-            duration: AppKit.motion(context, AppKit.motionSlow),
-            curve: AppKit.easeOut,
-            padding: const EdgeInsets.all(AppKit.lg),
-            decoration: BoxDecoration(
-              color: accepted
-                  ? pal.success.withValues(alpha: 0.14)
-                  : pal.surface,
-              borderRadius: BorderRadius.circular(AppKit.rLg),
-              border: Border.all(
-                color: accepted ? pal.success : pal.emptyBar,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  accepted ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: accepted ? pal.success : pal.textSecondary,
-                  size: 28,
-                ),
-                const SizedBox(width: AppKit.md),
-                Text(
-                  accepted ? s.onbAcceptPreview : s.onbSkippedPreview,
-                  style: TextStyle(
-                    color: accepted ? pal.success : pal.textSecondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!accepted) ...[
-            const SizedBox(height: AppKit.lg),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  buzzIfEnabled(context);
-                  onAccept();
-                },
-                icon: const Icon(Icons.check),
-                label: Text(s.onbAcceptPreview),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: pal.success,
-                  side: BorderSide(color: pal.success),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppKit.rPill),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Step 5: opt into the existing reminder instead of explaining it abstractly.
 class _OnboardingReminderStep extends StatelessWidget {
   final AppStrings s;

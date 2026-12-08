@@ -16,6 +16,7 @@ import '../widgets/xp_bar.dart';
 import '../widgets/mission_sheet.dart';
 import '../widgets/quick_find.dart';
 import '../widgets/coachmark.dart';
+import '../widgets/micro_action_sheet.dart';
 import '../widgets/accessible.dart';
 import '../widgets/daily_challenge_card.dart';
 import '../widgets/weekly_summary.dart';
@@ -36,6 +37,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   DateTime? _undoUntil;
   bool _pulsePrimary = false;
   bool _filtersOpen = false;
+  bool _showAdvanced = false;
+
+  Future<void> _openMicroAction(
+    BuildContext context,
+    AppStrings s,
+    BoredomProvider actions,
+  ) async {
+    final done = await showMicroActionSheet(context);
+    if (!context.mounted) return;
+    if (done == true) _handleCompletion(context, s, actions);
+  }
 
   @override
   void initState() {
@@ -166,7 +178,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     AppStrings s,
     BoredomProvider provider,
   ) {
-    final pal = context.palette;
+    // Called from a handler after an await, so it must not subscribe:
+    // listen:true outside build asserts in debug builds.
+    final pal = context.read<ThemeProvider>().paletteFor(
+          MediaQuery.of(context).platformBrightness,
+        );
     final code = s.code;
     final gained = provider.lastXpGained;
     final unlocked = provider.lastUnlockedAchievements;
@@ -304,6 +320,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final freezeTokens = context.select<BoredomProvider, int>(
       (p) => p.progress.freezeTokens,
     );
+    final isNewUser = context.select<BoredomProvider, bool>((p) => p.isNewUser);
     final actions = context.read<BoredomProvider>();
 
     return SafeArea(
@@ -381,6 +398,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             XpBar(progress: progress),
             const SizedBox(height: AppKit.lg),
 
+            // The first minute: one clear action before anything else.
+            _MicroHero(onOpen: () => _openMicroAction(context, s, actions)),
+            const SizedBox(height: AppKit.lg),
+
             // Quick-stats row: streak, freeze tokens, this week - combined
             // into one card so the screen doesn't feel like a wall of data.
             AppKit.card(
@@ -415,8 +436,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: AppKit.lg),
 
-            // Streak-at-risk warning.
-            if (streakAtRisk) ...[
+            // Streak-at-risk warning. Hidden for new users on purpose:
+            // guilt is the fastest way to lose a first-week user.
+            if (streakAtRisk && !isNewUser) ...[
               AppKit.card(
                 color: pal.surface,
                 border: Border.all(color: pal.warning.withValues(alpha: 0.4)),
@@ -444,283 +466,370 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: AppKit.lg),
             ],
 
-            // Daily challenge - prominent, right under the stats.
-            RepaintBoundary(child: const DailyChallengeCard()),
-            const SizedBox(height: AppKit.xl),
+            // Progressive disclosure: a new user sees the hero and today's
+            // chips only. Everything else appears after a few real wins or
+            // when they ask for it.
+            if (!isNewUser || _showAdvanced) ...[
+              // Daily challenge - prominent, right under the stats.
+              RepaintBoundary(child: const DailyChallengeCard()),
+              const SizedBox(height: AppKit.xl),
 
-            // Weekly summary strip.
-            RepaintBoundary(child: const WeeklySummaryStrip()),
-            const SizedBox(height: AppKit.md),
-            const RitualCard(),
-            const SizedBox(height: AppKit.md),
-            const WeeklyChallengeCard(),
-            const SizedBox(height: AppKit.xl),
+              // Weekly summary strip.
+              RepaintBoundary(child: const WeeklySummaryStrip()),
+              const SizedBox(height: AppKit.md),
+              const RitualCard(),
+              const SizedBox(height: AppKit.md),
+              const WeeklyChallengeCard(),
+              const SizedBox(height: AppKit.xl),
 
-            // Filters - collapsed into one expandable card so the screen
-            // does not scroll for miles before reaching the primary action.
-            CoachmarkHost(
-              id: 'packs',
-              message: s.coachmarkPacks,
-              enabled: true,
-              seen: seenCoachmarks,
-              onSeen: (id) => actions.markCoachmarkSeen(id),
-              child: AppKit.card(
-                color: pal.surface,
-                child: Column(
-                  children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(AppKit.rLg),
-                      onTap: () => setState(() => _filtersOpen = !_filtersOpen),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppKit.lg,
-                          vertical: AppKit.md,
-                        ),
-                        child: Row(
-                          children: [
-                            const Text('⚙️', style: TextStyle(fontSize: 18)),
-                            const SizedBox(width: AppKit.md),
-                            Expanded(
-                              child: Text(
-                                s.filterTitle,
-                                style: TextStyle(
-                                  color: pal.textPrimary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
+              // Filters - collapsed into one expandable card so the screen
+              // does not scroll for miles before reaching the primary action.
+              CoachmarkHost(
+                id: 'packs',
+                message: s.coachmarkPacks,
+                enabled: true,
+                seen: seenCoachmarks,
+                onSeen: (id) => actions.markCoachmarkSeen(id),
+                child: AppKit.card(
+                  color: pal.surface,
+                  child: Column(
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(AppKit.rLg),
+                        onTap: () =>
+                            setState(() => _filtersOpen = !_filtersOpen),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppKit.lg,
+                            vertical: AppKit.md,
+                          ),
+                          child: Row(
+                            children: [
+                              const Text('⚙️', style: TextStyle(fontSize: 18)),
+                              const SizedBox(width: AppKit.md),
+                              Expanded(
+                                child: Text(
+                                  s.filterTitle,
+                                  style: TextStyle(
+                                    color: pal.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
-                            ),
-                            AnimatedRotation(
-                              turns: _filtersOpen ? 0.5 : 0,
-                              duration: AppKit.motion(
+                              AnimatedRotation(
+                                turns: _filtersOpen ? 0.5 : 0,
+                                duration: AppKit.motion(
+                                  context,
+                                  const Duration(milliseconds: 300),
+                                ),
+                                child: Icon(
+                                  Icons.expand_more,
+                                  color: pal.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (_filtersOpen) ...[
+                        const Divider(height: 1),
+                        const SizedBox(height: AppKit.lg),
+                        SelectorRow<Mood>(
+                          title: s.secMood,
+                          selected: selectedMood,
+                          onChanged: actions.setMood,
+                          options: Mood.values
+                              .map(
+                                (m) =>
+                                    SelectorOption(m, m.emoji, s.moodLabel(m)),
+                              )
+                              .toList(),
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        SelectorRow<TimeBudget>(
+                          title: s.secTime,
+                          selected: selectedTime,
+                          onChanged: actions.setTime,
+                          options: TimeBudget.values
+                              .map(
+                                (t) => SelectorOption(t, '⏱️', s.timeLabel(t)),
+                              )
+                              .toList(),
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        Text(
+                          s.dayPartTitle,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: AppKit.sm),
+                        Wrap(
+                          spacing: AppKit.sm,
+                          children: [
+                            for (final part in DayPart.values)
+                              AppKit.chip(
                                 context,
-                                const Duration(milliseconds: 300),
+                                label: switch (part) {
+                                  DayPart.any => s.dayPartAny,
+                                  DayPart.morning => s.dayPartMorning,
+                                  DayPart.afternoon => s.dayPartAfternoon,
+                                  DayPart.evening => s.dayPartEvening,
+                                  DayPart.night => s.dayPartNight,
+                                },
+                                selected: selectedDayPart == part,
+                                onTap: () => actions.setDayPart(part),
                               ),
-                              child: Icon(
-                                Icons.expand_more,
-                                color: pal.textSecondary,
-                              ),
-                            ),
                           ],
                         ),
-                      ),
-                    ),
-                    if (_filtersOpen) ...[
-                      const Divider(height: 1),
-                      const SizedBox(height: AppKit.lg),
-                      SelectorRow<Mood>(
-                        title: s.secMood,
-                        selected: selectedMood,
-                        onChanged: actions.setMood,
-                        options: Mood.values
-                            .map(
-                              (m) => SelectorOption(m, m.emoji, s.moodLabel(m)),
-                            )
-                            .toList(),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      SelectorRow<TimeBudget>(
-                        title: s.secTime,
-                        selected: selectedTime,
-                        onChanged: actions.setTime,
-                        options: TimeBudget.values
-                            .map((t) => SelectorOption(t, '⏱️', s.timeLabel(t)))
-                            .toList(),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      Text(
-                        s.dayPartTitle,
-                        style: TextStyle(
-                          color: pal.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(height: AppKit.lg),
+                        SelectorRow<LocationType>(
+                          title: s.secLocation,
+                          selected: selectedLocation,
+                          onChanged: actions.setLocation,
+                          options: LocationType.values
+                              .map(
+                                (l) => SelectorOption(
+                                  l,
+                                  l.emoji,
+                                  s.locationLabel(l),
+                                ),
+                              )
+                              .toList(),
                         ),
-                      ),
-                      const SizedBox(height: AppKit.sm),
-                      Wrap(
-                        spacing: AppKit.sm,
-                        children: [
-                          for (final part in DayPart.values)
-                            AppKit.chip(
-                              context,
-                              label: switch (part) {
-                                DayPart.any => s.dayPartAny,
-                                DayPart.morning => s.dayPartMorning,
-                                DayPart.afternoon => s.dayPartAfternoon,
-                                DayPart.evening => s.dayPartEvening,
-                                DayPart.night => s.dayPartNight,
-                              },
-                              selected: selectedDayPart == part,
-                              onTap: () => actions.setDayPart(part),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      SelectorRow<LocationType>(
-                        title: s.secLocation,
-                        selected: selectedLocation,
-                        onChanged: actions.setLocation,
-                        options: LocationType.values
-                            .map(
-                              (l) => SelectorOption(
-                                l,
-                                l.emoji,
-                                s.locationLabel(l),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      SelectorRow<EnergyLevel>(
-                        title: s.secEnergy,
-                        selected: selectedEnergy,
-                        onChanged: actions.setEnergy,
-                        options: EnergyLevel.values
-                            .map(
-                              (e) =>
-                                  SelectorOption(e, e.emoji, s.energyLabel(e)),
-                            )
-                            .toList(),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      Text(
-                        s.packTitle,
-                        style: TextStyle(
-                          color: pal.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(height: AppKit.lg),
+                        SelectorRow<EnergyLevel>(
+                          title: s.secEnergy,
+                          selected: selectedEnergy,
+                          onChanged: actions.setEnergy,
+                          options: EnergyLevel.values
+                              .map(
+                                (e) => SelectorOption(
+                                  e,
+                                  e.emoji,
+                                  s.energyLabel(e),
+                                ),
+                              )
+                              .toList(),
                         ),
-                      ),
-                      const SizedBox(height: AppKit.sm),
-                      Wrap(
-                        spacing: AppKit.sm,
-                        children: [
-                          AppKit.chip(
-                            context,
-                            label: s.packEmpty,
-                            selected: selectedPackId.isEmpty,
-                            onTap: () => actions.setPack(''),
+                        const SizedBox(height: AppKit.lg),
+                        Text(
+                          s.packTitle,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
-                          for (final pack in MissionPackCatalog.all)
-                            AppKit.chip(
-                              context,
-                              label: localizedTitle(
-                                en: pack.title,
-                                id: pack.titleId,
-                                code: s.code,
-                              ),
-                              selected: selectedPackId == pack.id,
-                              onTap: () => actions.setPack(pack.id),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      Text(
-                        s.difficultyTitle,
-                        style: TextStyle(
-                          color: pal.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                      const SizedBox(height: AppKit.sm),
-                      Wrap(
-                        spacing: AppKit.sm,
-                        children: [
-                          for (var d = 0; d <= 5; d++)
+                        const SizedBox(height: AppKit.sm),
+                        Wrap(
+                          spacing: AppKit.sm,
+                          children: [
                             AppKit.chip(
                               context,
-                              label: d == 0
-                                  ? s.difficultyTitle
-                                  : s.difficultyLabel(d),
-                              selected: selectedDifficulty == d,
-                              onTap: () => actions.setDifficulty(d),
+                              label: s.packEmpty,
+                              selected: selectedPackId.isEmpty,
+                              onTap: () => actions.setPack(''),
                             ),
-                        ],
+                            for (final pack in MissionPackCatalog.all)
+                              AppKit.chip(
+                                context,
+                                label: localizedTitle(
+                                  en: pack.title,
+                                  id: pack.titleId,
+                                  code: s.code,
+                                ),
+                                selected: selectedPackId == pack.id,
+                                onTap: () => actions.setPack(pack.id),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        Text(
+                          s.difficultyTitle,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: AppKit.sm),
+                        Wrap(
+                          spacing: AppKit.sm,
+                          children: [
+                            for (var d = 0; d <= 5; d++)
+                              AppKit.chip(
+                                context,
+                                label: d == 0
+                                    ? s.difficultyTitle
+                                    : s.difficultyLabel(d),
+                                selected: selectedDifficulty == d,
+                                onTap: () => actions.setDifficulty(d),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        AppKit.toggleRow(
+                          context,
+                          emoji: '⚡',
+                          title: s.quickWins,
+                          subtitle: s.quickWinsDesc,
+                          value: quickWins,
+                          onChanged: () => actions.setQuickWins(!quickWins),
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        AppKit.toggleRow(
+                          context,
+                          emoji: '❤️',
+                          title: s.favoritesOnlyTitle,
+                          subtitle: s.favoritesOnlyDesc,
+                          value: favoritesOnly,
+                          onChanged: () =>
+                              actions.setFavoritesOnly(!favoritesOnly),
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                        AppKit.toggleRow(
+                          context,
+                          emoji: '☢️',
+                          title: s.chaosTitle,
+                          subtitle: s.chaosDesc,
+                          value: chaosMode,
+                          onChanged: () => actions.setChaosMode(!chaosMode),
+                        ),
+                        const SizedBox(height: AppKit.lg),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppKit.xl),
+
+              // Primary action - pulsed so it invites a tap.
+              AppKit.pulseWrapper(
+                pulse: _pulsePrimary,
+                duration: context.motionReduced
+                    ? Duration.zero
+                    : const Duration(seconds: 2),
+                child: AppKit.primaryButton(
+                  context: context,
+                  label:
+                      '${chaosMode ? '☢️ ' : '🎲 '}${chaosMode ? s.chaosButton : s.boredButton}',
+                  backgroundColor: chaosMode ? pal.danger : null,
+                  onPressed: () async {
+                    buzzIfEnabled(context);
+                    actions.rollMission();
+                    if (!context.mounted) return;
+                    await showMissionSheet(context);
+                    if (!context.mounted) return;
+                    _handleCompletion(context, s, actions);
+                  },
+                ),
+              ),
+              _undoChip(context, s, actions),
+              const SizedBox(height: AppKit.sm),
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      s.rerollsLeft(rerollsLeft),
+                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                    ),
+                    if (rerollTokens > 0) ...[
+                      const SizedBox(height: AppKit.xs),
+                      Text(
+                        s.rerollTokenBalance(rerollTokens),
+                        style: TextStyle(color: pal.accent, fontSize: 11),
                       ),
-                      const SizedBox(height: AppKit.lg),
-                      AppKit.toggleRow(
-                        context,
-                        emoji: '⚡',
-                        title: s.quickWins,
-                        subtitle: s.quickWinsDesc,
-                        value: quickWins,
-                        onChanged: () => actions.setQuickWins(!quickWins),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      AppKit.toggleRow(
-                        context,
-                        emoji: '❤️',
-                        title: s.favoritesOnlyTitle,
-                        subtitle: s.favoritesOnlyDesc,
-                        value: favoritesOnly,
-                        onChanged: () =>
-                            actions.setFavoritesOnly(!favoritesOnly),
-                      ),
-                      const SizedBox(height: AppKit.lg),
-                      AppKit.toggleRow(
-                        context,
-                        emoji: '☢️',
-                        title: s.chaosTitle,
-                        subtitle: s.chaosDesc,
-                        value: chaosMode,
-                        onChanged: () => actions.setChaosMode(!chaosMode),
-                      ),
-                      const SizedBox(height: AppKit.lg),
                     ],
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppKit.xl),
+              const SizedBox(height: AppKit.lg),
 
-            // Primary action - pulsed so it invites a tap.
-            AppKit.pulseWrapper(
-              pulse: _pulsePrimary,
-              duration: context.motionReduced
-                  ? Duration.zero
-                  : const Duration(seconds: 2),
-              child: AppKit.primaryButton(
-                context: context,
-                label:
-                    '${chaosMode ? '☢️ ' : '🎲 '}${chaosMode ? s.chaosButton : s.boredButton}',
-                backgroundColor: chaosMode ? pal.danger : null,
-                onPressed: () async {
-                  buzzIfEnabled(context);
-                  actions.rollMission();
-                  if (!context.mounted) return;
-                  await showMissionSheet(context);
-                  if (!context.mounted) return;
-                  _handleCompletion(context, s, actions);
-                },
+              // Weekly insights - shown only when there is enough history,
+              // and placed at the bottom so it never crowds the primary action.
+              RepaintBoundary(child: const WeeklyInsights()),
+            ] else
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _showAdvanced = true),
+                  icon: const Icon(Icons.expand_more, size: 18),
+                  label: Text(s.microMore),
+                ),
               ),
-            ),
-            _undoChip(context, s, actions),
-            const SizedBox(height: AppKit.sm),
-            Center(
-              child: Column(
-                children: [
-                  Text(
-                    s.rerollsLeft(rerollsLeft),
-                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                  ),
-                  if (rerollTokens > 0) ...[
-                    const SizedBox(height: AppKit.xs),
-                    Text(
-                      s.rerollTokenBalance(rerollTokens),
-                      style: TextStyle(color: pal.accent, fontSize: 11),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: AppKit.lg),
-
-            // Weekly insights - shown only when there is enough history,
-            // and placed at the bottom so it never crowds the primary action.
-            RepaintBoundary(child: const WeeklyInsights()),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The one action a new user should take: a short mission chosen from a
+/// single check-in. Everything else on Home is secondary to this.
+class _MicroHero extends StatelessWidget {
+  final VoidCallback onOpen;
+  const _MicroHero({required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.str;
+    final pal = context.palette;
+    return AppKit.card(
+      color: pal.accent.withValues(alpha: 0.12),
+      border: Border.all(color: pal.accent.withValues(alpha: 0.35)),
+      padding: const EdgeInsets.all(AppKit.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: pal.accent.withValues(alpha: 0.2),
+                ),
+                alignment: Alignment.center,
+                child: const Text('🎲', style: TextStyle(fontSize: 26)),
+              ),
+              const SizedBox(width: AppKit.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.microHeroTitle,
+                      style: TextStyle(
+                        color: pal.textPrimary,
+                        fontSize: AppKit.fsTitle,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      s.microHeroSubtitle,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: AppKit.fsBody,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppKit.lg),
+          AppKit.primaryButton(
+            context: context,
+            label: s.microHeroButton,
+            onPressed: () async {
+              onOpen();
+            },
+          ),
+        ],
       ),
     );
   }

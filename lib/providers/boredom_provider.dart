@@ -81,7 +81,8 @@ class BoredomProvider extends ChangeNotifier {
 
   int get completedSteps => completedStepIndexes.length;
   bool get allStepsComplete =>
-      activeSteps.isNotEmpty && completedStepIndexes.length >= activeSteps.length;
+      activeSteps.isNotEmpty &&
+      completedStepIndexes.length >= activeSteps.length;
 
   /// Toggles one step. Returns the new completion count.
   int toggleStep(int index) {
@@ -135,8 +136,9 @@ class BoredomProvider extends ChangeNotifier {
     return card;
   }
 
-  void _syncAchievementIds() => _unlockedAchievementIds =
-      achievements.map((a) => a.achievementId).toSet();
+  void _syncAchievementIds() => _unlockedAchievementIds = achievements
+      .map((a) => a.achievementId)
+      .toSet();
 
   List<JournalEntry> journal = [];
 
@@ -328,8 +330,11 @@ class BoredomProvider extends ChangeNotifier {
 
     if (storedChallenge == null || !_isSameDay(storedChallenge.date, now)) {
       final challenge = DailyChallengeCatalog.forDate(now);
-      dailyChallengeState =
-          DailyChallengeState(date: now, challengeId: challenge.id, completed: false);
+      dailyChallengeState = DailyChallengeState(
+        date: now,
+        challengeId: challenge.id,
+        completed: false,
+      );
       await storage.saveDailyChallengeState(dailyChallengeState!);
     } else {
       dailyChallengeState = storedChallenge;
@@ -539,7 +544,8 @@ class BoredomProvider extends ChangeNotifier {
   /// keeps yesterday's daily challenge, reroll allowance, and streak state.
   void refreshIfDayChanged() {
     final now = DateTime.now();
-    final changed = progress.rerollResetDate == null ||
+    final changed =
+        progress.rerollResetDate == null ||
         !_isSameDay(progress.rerollResetDate!, now) ||
         progress.appOpensResetDate == null ||
         !_isSameDay(progress.appOpensResetDate!, now) ||
@@ -553,8 +559,11 @@ class BoredomProvider extends ChangeNotifier {
     if (dailyChallengeState == null ||
         !_isSameDay(dailyChallengeState!.date, now)) {
       final challenge = DailyChallengeCatalog.forDate(now);
-      dailyChallengeState =
-          DailyChallengeState(date: now, challengeId: challenge.id, completed: false);
+      dailyChallengeState = DailyChallengeState(
+        date: now,
+        challengeId: challenge.id,
+        completed: false,
+      );
       StorageService.instance.saveDailyChallengeState(dailyChallengeState!);
     }
     StorageService.instance.saveProgress(progress);
@@ -575,9 +584,7 @@ class BoredomProvider extends ChangeNotifier {
     const milestones = {7, 30, 100};
     if (progress.rerollTokens >= kMaxRerollTokens) return;
     if (milestones.contains(after) && after > before) {
-      progress = progress.copyWith(
-        rerollTokens: progress.rerollTokens + 1,
-      );
+      progress = progress.copyWith(rerollTokens: progress.rerollTokens + 1);
     }
   }
 
@@ -668,7 +675,8 @@ class BoredomProvider extends ChangeNotifier {
   }
 
   void clearHistoryFilters() {
-    final changed = historyQuery != '' ||
+    final changed =
+        historyQuery != '' ||
         historyRange != HistoryRange.all ||
         historyOutcome != HistoryFilter.all ||
         historySort != HistorySort.newestFirst;
@@ -745,9 +753,11 @@ class BoredomProvider extends ChangeNotifier {
   Set<String> get recentMissionIds {
     final cutoff = DateTime.now().subtract(const Duration(days: 7));
     return history
-        .where((e) =>
-            e.completedAt.isAfter(cutoff) &&
-            e.outcome != MissionOutcome.skipped)
+        .where(
+          (e) =>
+              e.completedAt.isAfter(cutoff) &&
+              e.outcome != MissionOutcome.skipped,
+        )
         .map((e) => e.missionId)
         .toSet();
   }
@@ -777,7 +787,7 @@ class BoredomProvider extends ChangeNotifier {
     final packIds = selectedPackId.isEmpty
         ? const <String>{}
         : MissionPackCatalog.byId(selectedPackId)?.missionIds.toSet() ??
-            const <String>{};
+              const <String>{};
     final mission = favoritePool.isNotEmpty
         ? favoritePool[_random.nextInt(favoritePool.length)]
         : MissionService.generate(
@@ -793,8 +803,9 @@ class BoredomProvider extends ChangeNotifier {
             chaosMode: chaosMode,
             // Disliked missions are excluded alongside recent ones, so the
             // generator learns what the user does not want to see again.
-            excludeIds:
-                chaosMode ? const {} : {...recentMissionIds, ...dislikedIds},
+            excludeIds: chaosMode
+                ? const {}
+                : {...recentMissionIds, ...dislikedIds},
             categoryCounts: progress.categoryCounts,
             excludeCategories: mutedCategories,
             packIds: packIds,
@@ -859,12 +870,12 @@ class BoredomProvider extends ChangeNotifier {
 
   /// Day part maps to a time budget, never to a claim about mission content.
   TimeBudget _budgetForDayPart(TimeBudget base) => switch (selectedDayPart) {
-        DayPart.any => base,
-        DayPart.morning => TimeBudget.fifteenMin,
-        DayPart.afternoon => TimeBudget.thirtyMin,
-        DayPart.evening => base,
-        DayPart.night => TimeBudget.fifteenMin,
-      };
+    DayPart.any => base,
+    DayPart.morning => TimeBudget.fifteenMin,
+    DayPart.afternoon => TimeBudget.thirtyMin,
+    DayPart.evening => base,
+    DayPart.night => TimeBudget.fifteenMin,
+  };
 
   /// Rolls one mission from a specific category, ignoring the user's other
   /// filters but still honoring month, chaos, recent-play, dislike and mute
@@ -905,9 +916,49 @@ class BoredomProvider extends ChangeNotifier {
     return true;
   }
 
+  /// How many real completions before the advanced Home sections unlock.
+  /// The first session should teach one action, not tour the whole app.
+  static const int kAdvancedHomeAfter = 5;
+
+  bool get isNewUser => progress.totalMissionsCompleted < kAdvancedHomeAfter;
+
+  /// Starts a short mission for the 60-second flow. It deliberately does not
+  /// touch the saved filter selection: the check-in is a one-off choice, and
+  /// silently rewriting the user's Home filters would be a surprise.
+  /// Returns null when a mission is already active.
+  Mission? startMicroAction(Mood mood) {
+    if (currentMission != null) return null;
+    final mission = MissionService.generate(
+      MissionFilter(
+        mood: mood,
+        timeBudget: TimeBudget.fiveMin,
+        location: selectedLocation,
+        energy: selectedEnergy,
+      ),
+      excludeIds: {...recentMissionIds, ...dislikedIds},
+      categoryCounts: progress.categoryCounts,
+      excludeCategories: mutedCategories,
+      now: DateTime.now(),
+    );
+    _missionCounter++;
+    moodBeforeRoll = mood.name;
+    currentMission = MissionInstance(
+      mission: mission,
+      missionNumber: _missionCounter,
+      isChaos: false,
+    );
+    _resetSteps();
+    notifyListeners();
+    return mission;
+  }
+
   /// Writes or replaces the reflection attached to a mission. One entry per
   /// mission id keeps the journal short and avoids duplicate memories.
-  Future<void> writeJournal(String missionId, String note, JournalMood mood) async {
+  Future<void> writeJournal(
+    String missionId,
+    String note,
+    JournalMood mood,
+  ) async {
     // A write during startup would otherwise be overwritten by the load.
     await init();
     final trimmed = note.trim();
@@ -959,7 +1010,8 @@ class BoredomProvider extends ChangeNotifier {
     return true;
   }
 
-  bool isCategoryMuted(String categoryName) => mutedCategories.contains(categoryName);
+  bool isCategoryMuted(String categoryName) =>
+      mutedCategories.contains(categoryName);
 
   /// Mutes or unmutes a whole category. Always publishes a new Set
   /// instance so `context.select` in Profile sees a change (it compares
@@ -994,10 +1046,8 @@ class BoredomProvider extends ChangeNotifier {
 
   /// Distinct non-empty deck names currently in use. The empty deck id is
   /// the General deck and is always present.
-  Set<String> get deckIds => savedMissions
-      .map((m) => m.deckId)
-      .where((id) => id.isNotEmpty)
-      .toSet();
+  Set<String> get deckIds =>
+      savedMissions.map((m) => m.deckId).where((id) => id.isNotEmpty).toSet();
 
   List<SavedMission> savedInDeck(String deckId) {
     final items = savedMissions.where((m) => m.deckId == deckId).toList();
@@ -1010,12 +1060,15 @@ class BoredomProvider extends ChangeNotifier {
     savedMissions = savedMissions
         .map(
           (m) => m.missionId == missionId
-              ? (changed = true, SavedMission(
-                  missionId: m.missionId,
-                  savedAt: m.savedAt,
-                  deckId: deckId,
-                  order: m.order,
-                )).$2
+              ? (
+                  changed = true,
+                  SavedMission(
+                    missionId: m.missionId,
+                    savedAt: m.savedAt,
+                    deckId: deckId,
+                    order: m.order,
+                  ),
+                ).$2
               : m,
         )
         .toList();
@@ -1026,7 +1079,9 @@ class BoredomProvider extends ChangeNotifier {
 
   Future<void> renameDeck(String oldId, String newId) async {
     final trimmed = newId.trim();
-    if (trimmed.isEmpty || trimmed == oldId || deckIds.contains(trimmed)) return;
+    if (trimmed.isEmpty || trimmed == oldId || deckIds.contains(trimmed)) {
+      return;
+    }
     savedMissions = savedMissions
         .map(
           (m) => m.deckId == oldId
@@ -1045,13 +1100,13 @@ class BoredomProvider extends ChangeNotifier {
 
   Future<void> deleteDeck(String deckId) async {
     if (deckId.isEmpty) return;
-    final removed =
-        savedMissions.where((m) => m.deckId == deckId).length;
+    final removed = savedMissions.where((m) => m.deckId == deckId).length;
     if (removed == 0) return;
     savedMissions = savedMissions.where((m) => m.deckId != deckId).toList();
     progress = progress.copyWith(
-      missionsSaved:
-          progress.missionsSaved > removed ? progress.missionsSaved - removed : 0,
+      missionsSaved: progress.missionsSaved > removed
+          ? progress.missionsSaved - removed
+          : 0,
     );
     await StorageService.instance.saveSavedMissions(savedMissions);
     await StorageService.instance.saveProgress(progress);
@@ -1074,9 +1129,7 @@ class BoredomProvider extends ChangeNotifier {
       ),
       ...savedMissions,
     ].take(50).toList();
-    progress = progress.copyWith(
-      missionsSaved: progress.missionsSaved + 1,
-    );
+    progress = progress.copyWith(missionsSaved: progress.missionsSaved + 1);
     await StorageService.instance.saveSavedMissions(savedMissions);
     await StorageService.instance.saveProgress(progress);
     final unlocked = _evaluateThresholdAchievements(DateTime.now());
@@ -1090,10 +1143,13 @@ class BoredomProvider extends ChangeNotifier {
   }
 
   Future<void> removeSavedMission(String missionId) async {
-    savedMissions = savedMissions.where((m) => m.missionId != missionId).toList();
+    savedMissions = savedMissions
+        .where((m) => m.missionId != missionId)
+        .toList();
     progress = progress.copyWith(
-      missionsSaved:
-          progress.missionsSaved > 0 ? progress.missionsSaved - 1 : 0,
+      missionsSaved: progress.missionsSaved > 0
+          ? progress.missionsSaved - 1
+          : 0,
     );
     await StorageService.instance.saveSavedMissions(savedMissions);
     await StorageService.instance.saveProgress(progress);
@@ -1134,7 +1190,9 @@ class BoredomProvider extends ChangeNotifier {
 
   /// Catalog lookup by id, or null when the id no longer exists.
   Mission? missionById(String id) {
-    final cache = _missionCatalogCache ??= {for (final m in MissionCatalog.all) m.id: m};
+    final cache = _missionCatalogCache ??= {
+      for (final m in MissionCatalog.all) m.id: m,
+    };
     return cache[id];
   }
 
@@ -1254,15 +1312,14 @@ class BoredomProvider extends ChangeNotifier {
     final fullXp = xpForDate(mission.baseXp, now);
     final baseXp = (fullXp * outcome.xpShare).round();
     // The first active mission of a calendar day pays a small ritual bonus.
-    final ritualBonus = outcome.countsAsActivity &&
+    final ritualBonus =
+        outcome.countsAsActivity &&
             !DailyRitual.firstMissionDoneToday(progress, now)
         ? DailyRitual.bonusXp
         : 0;
     // Judged against what is actually paid out, not the full value.
     final gainedXp = outcome.countsAsActivity
-        ? baseXp +
-            milestoneXpForAwarded(progress.totalXp, baseXp) +
-            ritualBonus
+        ? baseXp + milestoneXpForAwarded(progress.totalXp, baseXp) + ritualBonus
         : 0;
 
     // A skipped mission is not an active day, so neither the streak nor
@@ -1283,8 +1340,9 @@ class BoredomProvider extends ChangeNotifier {
       streakDays = resolved.streak;
       lastFreezeUsed = resolved.usedFreeze;
       lastCompletedDate = now;
-      longestStreak =
-          resolved.streak > progress.longestStreak ? resolved.streak : progress.longestStreak;
+      longestStreak = resolved.streak > progress.longestStreak
+          ? resolved.streak
+          : progress.longestStreak;
       freezeTokens = resolved.tokens;
       freezeTokensEarned = resolved.tokensEarned;
     }
@@ -1307,7 +1365,8 @@ class BoredomProvider extends ChangeNotifier {
           ? progress.totalMissionsCompleted + 1
           : progress.totalMissionsCompleted,
       chaosMissionsCompleted:
-          progress.chaosMissionsCompleted + (instance.isChaos && outcome.countsAsActivity ? 1 : 0),
+          progress.chaosMissionsCompleted +
+          (instance.isChaos && outcome.countsAsActivity ? 1 : 0),
       categoryCounts: newCategoryCounts,
       freezeTokens: freezeTokens,
       freezeTokensEarned: freezeTokensEarned,
@@ -1341,7 +1400,9 @@ class BoredomProvider extends ChangeNotifier {
     // Night owl is event-based, checked directly against the clock.
     if ((now.hour >= 23 || now.hour < 4) &&
         !achievements.any((a) => a.achievementId == 'night_owl')) {
-      achievements.add(UnlockedAchievement(achievementId: 'night_owl', unlockedAt: now));
+      achievements.add(
+        UnlockedAchievement(achievementId: 'night_owl', unlockedAt: now),
+      );
       newlyUnlocked.add(AchievementCatalog.byId('night_owl'));
     }
 
@@ -1380,7 +1441,9 @@ class BoredomProvider extends ChangeNotifier {
     await StorageService.instance.saveQuestChainProgress(questChainProgress);
     if (_undoDailyChallenge != null) {
       dailyChallengeState = _undoDailyChallenge;
-      await StorageService.instance.saveDailyChallengeState(dailyChallengeState!);
+      await StorageService.instance.saveDailyChallengeState(
+        dailyChallengeState!,
+      );
     }
     savedMissions = List<SavedMission>.from(_undoSavedMissions);
     await StorageService.instance.saveSavedMissions(savedMissions);
@@ -1416,7 +1479,9 @@ class BoredomProvider extends ChangeNotifier {
       if (ach.metric == AchievementMetric.special) continue;
       if (unlockedIds.contains(ach.id)) continue;
       if (_metricValue(ach) >= ach.target) {
-        achievements.add(UnlockedAchievement(achievementId: ach.id, unlockedAt: now));
+        achievements.add(
+          UnlockedAchievement(achievementId: ach.id, unlockedAt: now),
+        );
         newly.add(ach);
       }
     }
@@ -1451,9 +1516,7 @@ class BoredomProvider extends ChangeNotifier {
       case AchievementMetric.savedMissions:
         return progress.missionsSaved;
       case AchievementMetric.missionsDone:
-        return history
-            .where((e) => e.outcome == MissionOutcome.done)
-            .length;
+        return history.where((e) => e.outcome == MissionOutcome.done).length;
       case AchievementMetric.missionsPartial:
         return partialCount;
       case AchievementMetric.missionsSkipped:
@@ -1483,8 +1546,7 @@ class BoredomProvider extends ChangeNotifier {
   /// pruned on load, because a later catalog update could bring the
   /// mission back.
   Future<int> pruneOrphanFavorites() async {
-    final orphans =
-        favoriteIds.where((id) => missionById(id) == null).toSet();
+    final orphans = favoriteIds.where((id) => missionById(id) == null).toSet();
     if (orphans.isEmpty) return 0;
     favoriteIds = {...favoriteIds}..removeAll(orphans);
     await StorageService.instance.saveFavorites(favoriteIds);
@@ -1548,7 +1610,11 @@ class BoredomProvider extends ChangeNotifier {
 
   // ---------------- Custom missions ----------------
 
-  Future<void> addCustomMission(String title, String description, int xp) async {
+  Future<void> addCustomMission(
+    String title,
+    String description,
+    int xp,
+  ) async {
     final mission = CustomMission(
       id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
       title: title.trim(),
@@ -1626,15 +1692,14 @@ class BoredomProvider extends ChangeNotifier {
     final fullXp = xpForDate(mission.baseXp, now);
     final baseXp = (fullXp * outcome.xpShare).round();
     // The first active mission of a calendar day pays a small ritual bonus.
-    final ritualBonus = outcome.countsAsActivity &&
+    final ritualBonus =
+        outcome.countsAsActivity &&
             !DailyRitual.firstMissionDoneToday(progress, now)
         ? DailyRitual.bonusXp
         : 0;
     // Judged against what is actually paid out, not the full value.
     final gainedXp = outcome.countsAsActivity
-        ? baseXp +
-            milestoneXpForAwarded(progress.totalXp, baseXp) +
-            ritualBonus
+        ? baseXp + milestoneXpForAwarded(progress.totalXp, baseXp) + ritualBonus
         : 0;
     final resolved = outcome.countsAsActivity
         ? _resolveStreak(
@@ -1649,7 +1714,9 @@ class BoredomProvider extends ChangeNotifier {
             usedFreeze: false,
             tokensEarned: 0,
           );
-    final newStreak = outcome.countsAsActivity ? resolved.streak : progress.streakDays;
+    final newStreak = outcome.countsAsActivity
+        ? resolved.streak
+        : progress.streakDays;
     lastFreezeUsed = resolved.usedFreeze;
 
     final newCategoryCounts = Map<String, int>.from(progress.categoryCounts);
@@ -1663,15 +1730,22 @@ class BoredomProvider extends ChangeNotifier {
     progress = progress.copyWith(
       totalXp: progress.totalXp + gainedXp,
       streakDays: newStreak,
-      longestStreak: newStreak > progress.longestStreak ? newStreak : progress.longestStreak,
-      lastCompletedDate: outcome.countsAsActivity ? now : progress.lastCompletedDate,
+      longestStreak: newStreak > progress.longestStreak
+          ? newStreak
+          : progress.longestStreak,
+      lastCompletedDate: outcome.countsAsActivity
+          ? now
+          : progress.lastCompletedDate,
       totalMissionsCompleted: outcome.countsAsActivity
           ? progress.totalMissionsCompleted + 1
           : progress.totalMissionsCompleted,
       categoryCounts: newCategoryCounts,
-      freezeTokens: outcome.countsAsActivity ? resolved.tokens : progress.freezeTokens,
-      freezeTokensEarned:
-          outcome.countsAsActivity ? resolved.tokensEarned : progress.freezeTokensEarned,
+      freezeTokens: outcome.countsAsActivity
+          ? resolved.tokens
+          : progress.freezeTokens,
+      freezeTokensEarned: outcome.countsAsActivity
+          ? resolved.tokensEarned
+          : progress.freezeTokensEarned,
     );
     lastXpGained = gainedXp;
     _noteLevelUp(levelBefore, progress.level);
@@ -1744,7 +1818,12 @@ class BoredomProvider extends ChangeNotifier {
       'progress': progress.toJson(),
       'history': history.map((e) => e.toJson()).toList(),
       'achievements': achievements
-          .map((a) => {'achievementId': a.achievementId, 'unlockedAt': a.unlockedAt.toIso8601String()})
+          .map(
+            (a) => {
+              'achievementId': a.achievementId,
+              'unlockedAt': a.unlockedAt.toIso8601String(),
+            },
+          )
           .toList(),
       'dailyChallenge': dailyChallengeState == null
           ? null
@@ -1820,10 +1899,17 @@ class BoredomProvider extends ChangeNotifier {
         Map<String, dynamic>.from(data['progress'] as Map),
       );
       final importedHistory = ((data['history'] as List?) ?? [])
-          .map((e) => CompletedMission.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) =>
+                CompletedMission.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
       final importedAchievements = ((data['achievements'] as List?) ?? [])
-          .map((e) => UnlockedAchievement.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => UnlockedAchievement.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
           .toList();
       final dc = data['dailyChallenge'] as Map?;
       var importedChallenge = dc == null
@@ -1841,13 +1927,21 @@ class BoredomProvider extends ChangeNotifier {
           ? null
           : QuestChainProgress.fromJson(Map<String, dynamic>.from(qc));
       final importedCustom = ((data['customMissions'] as List?) ?? [])
-          .map((e) => CustomMission.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => CustomMission.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
-      final importedCustomCategories = ((data['customCategories'] as List?) ?? [])
-          .map((e) => CustomCategory.fromJson(Map<String, dynamic>.from(e as Map)))
-          .toList();
-      final importedFavorites =
-          ((data['favorites'] as List?) ?? []).map((e) => '$e').toSet();
+      final importedCustomCategories =
+          ((data['customCategories'] as List?) ?? [])
+              .map(
+                (e) => CustomCategory.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
+              .toList();
+      final importedFavorites = ((data['favorites'] as List?) ?? [])
+          .map((e) => '$e')
+          .toSet();
       // Older backups have no pinned ids; an empty set is their safe
       // default. Cap the restore at the same limit as a live pin toggle.
       final importedPinned = ((data['pinnedAchievements'] as List?) ?? [])
@@ -1856,15 +1950,21 @@ class BoredomProvider extends ChangeNotifier {
           .take(kMaxPinnedAchievements)
           .toSet();
       final importedJournal = ((data['journal'] as List?) ?? [])
-          .map((e) => JournalEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => JournalEntry.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
-      final importedDisliked =
-          ((data['disliked'] as List?) ?? []).map((e) => '$e').toSet();
+      final importedDisliked = ((data['disliked'] as List?) ?? [])
+          .map((e) => '$e')
+          .toSet();
       final importedSaved = ((data['saved'] as List?) ?? [])
-          .map((e) => SavedMission.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => SavedMission.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
-      final importedMuted =
-          ((data['mutedCategories'] as List?) ?? []).map((e) => '$e').toSet();
+      final importedMuted = ((data['mutedCategories'] as List?) ?? [])
+          .map((e) => '$e')
+          .toSet();
 
       // Clamp against the current catalog so a backup taken when a chain
       // was longer cannot index past the end of today's step list.
@@ -2014,8 +2114,9 @@ class BoredomProvider extends ChangeNotifier {
 
   bool get hasDailyChallenge => dailyChallengeState != null;
 
-  DailyChallenge? get currentDailyChallenge =>
-      dailyChallengeState == null ? null : DailyChallengeCatalog.byId(dailyChallengeState!.challengeId);
+  DailyChallenge? get currentDailyChallenge => dailyChallengeState == null
+      ? null
+      : DailyChallengeCatalog.byId(dailyChallengeState!.challengeId);
 
   bool get dailyChallengeCompleted => dailyChallengeState?.completed ?? false;
 
@@ -2063,8 +2164,9 @@ class BoredomProvider extends ChangeNotifier {
       streakDays = resolved.streak;
       lastFreezeUsed = resolved.usedFreeze;
       lastCompletedDate = now;
-      longestStreak =
-          resolved.streak > progress.longestStreak ? resolved.streak : progress.longestStreak;
+      longestStreak = resolved.streak > progress.longestStreak
+          ? resolved.streak
+          : progress.longestStreak;
       freezeTokens = resolved.tokens;
       freezeTokensEarned = resolved.tokensEarned;
     }
@@ -2130,13 +2232,17 @@ class BoredomProvider extends ChangeNotifier {
 
   List<QuestChain> get availableChains => QuestChainCatalog.all;
 
-  QuestChain? get currentChain =>
-      questChainProgress == null ? null : QuestChainCatalog.byId(questChainProgress!.chainId);
+  QuestChain? get currentChain => questChainProgress == null
+      ? null
+      : QuestChainCatalog.byId(questChainProgress!.chainId);
 
   int get currentChainStepIndex => questChainProgress?.currentStepIndex ?? 0;
 
   Future<void> startChain(String chainId) async {
-    questChainProgress = QuestChainProgress(chainId: chainId, currentStepIndex: 0);
+    questChainProgress = QuestChainProgress(
+      chainId: chainId,
+      currentStepIndex: 0,
+    );
     await StorageService.instance.saveQuestChainProgress(questChainProgress);
     notifyListeners();
   }
@@ -2192,8 +2298,7 @@ class BoredomProvider extends ChangeNotifier {
     if (nextIndex >= chain.steps.length) {
       final now = DateTime.now();
       final fullXp = xpForDate(chain.rewardXp, now);
-      final gainedXp = fullXp +
-          milestoneXpForAwarded(progress.totalXp, fullXp);
+      final gainedXp = fullXp + milestoneXpForAwarded(progress.totalXp, fullXp);
 
       // Same reasoning as the daily challenge: finishing a chain paid out
       // XP, but the day went unrecorded, so the weekly chart, the
@@ -2216,8 +2321,9 @@ class BoredomProvider extends ChangeNotifier {
       progress = progress.copyWith(
         totalXp: progress.totalXp + gainedXp,
         streakDays: newStreak,
-        longestStreak:
-            newStreak > progress.longestStreak ? newStreak : progress.longestStreak,
+        longestStreak: newStreak > progress.longestStreak
+            ? newStreak
+            : progress.longestStreak,
         lastCompletedDate: now,
         totalMissionsCompleted: progress.totalMissionsCompleted + 1,
         questChainsCompleted: progress.questChainsCompleted + 1,
@@ -2308,7 +2414,11 @@ class BoredomProvider extends ChangeNotifier {
     progress = _resetRerollsIfNewDay(progress, now);
     progress = _handleAppOpen(progress, now);
     final challenge = DailyChallengeCatalog.forDate(now);
-    dailyChallengeState = DailyChallengeState(date: now, challengeId: challenge.id, completed: false);
+    dailyChallengeState = DailyChallengeState(
+      date: now,
+      challengeId: challenge.id,
+      completed: false,
+    );
     await storage.saveDailyChallengeState(dailyChallengeState!);
     notifyListeners();
   }
@@ -2319,9 +2429,8 @@ class BoredomProvider extends ChangeNotifier {
   /// that never happened, so it must not inflate any "missions completed"
   /// figure. Rows with no recorded outcome predate the feature and count
   /// as activity, which is what they always did.
-  Iterable<CompletedMission> get _activeHistory => history.where(
-        (e) => e.outcome == null || e.outcome!.countsAsActivity,
-      );
+  Iterable<CompletedMission> get _activeHistory =>
+      history.where((e) => e.outcome == null || e.outcome!.countsAsActivity);
 
   /// Completed-mission counts for the last 7 days, oldest first.
   /// Index 6 is today.
@@ -2330,7 +2439,13 @@ class BoredomProvider extends ChangeNotifier {
     final counts = List<int>.filled(7, 0);
     for (final e in _activeHistory) {
       final diff = DateTime(now.year, now.month, now.day)
-          .difference(DateTime(e.completedAt.year, e.completedAt.month, e.completedAt.day))
+          .difference(
+            DateTime(
+              e.completedAt.year,
+              e.completedAt.month,
+              e.completedAt.day,
+            ),
+          )
           .inDays;
       if (diff >= 0 && diff < 7) counts[6 - diff]++;
     }
@@ -2346,7 +2461,13 @@ class BoredomProvider extends ChangeNotifier {
     final counts = List<int>.filled(30, 0);
     for (final e in _activeHistory) {
       final diff = DateTime(now.year, now.month, now.day)
-          .difference(DateTime(e.completedAt.year, e.completedAt.month, e.completedAt.day))
+          .difference(
+            DateTime(
+              e.completedAt.year,
+              e.completedAt.month,
+              e.completedAt.day,
+            ),
+          )
           .inDays;
       if (diff >= 0 && diff < 30) counts[29 - diff]++;
     }
@@ -2356,8 +2477,7 @@ class BoredomProvider extends ChangeNotifier {
   /// Completions that recorded an outcome, newest data included.
   /// Rows saved before outcome tracking are excluded rather than counted
   /// as successes.
-  int get trackedCompletions =>
-      history.where((e) => e.outcome != null).length;
+  int get trackedCompletions => history.where((e) => e.outcome != null).length;
 
   /// Share of tracked completions actually carried out, 0 to 1.
   /// Null when nothing has been tracked yet, which is different from a
@@ -2365,9 +2485,7 @@ class BoredomProvider extends ChangeNotifier {
   double? get followThroughRate {
     final tracked = trackedCompletions;
     if (tracked == 0) return null;
-    final done = history
-        .where((e) => e.outcome == MissionOutcome.done)
-        .length;
+    final done = history.where((e) => e.outcome == MissionOutcome.done).length;
     return done / tracked;
   }
 
@@ -2382,7 +2500,13 @@ class BoredomProvider extends ChangeNotifier {
     final active = _activeHistory.toList();
     if (active.isEmpty) return 0;
     final days = active
-        .map((e) => DateTime(e.completedAt.year, e.completedAt.month, e.completedAt.day))
+        .map(
+          (e) => DateTime(
+            e.completedAt.year,
+            e.completedAt.month,
+            e.completedAt.day,
+          ),
+        )
         .toSet()
         .length;
     if (days == 0) return 0;
@@ -2409,8 +2533,11 @@ class BoredomProvider extends ChangeNotifier {
   /// calendar on the Stats tab.
   Set<DateTime> get activeDaysLast35 {
     final now = DateTime.now();
-    final cutoff = DateTime(now.year, now.month, now.day)
-        .subtract(const Duration(days: 34));
+    final cutoff = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: 34));
     final result = <DateTime>{};
     for (final e in history) {
       final day = DateTime(
@@ -2418,7 +2545,8 @@ class BoredomProvider extends ChangeNotifier {
         e.completedAt.month,
         e.completedAt.day,
       );
-      if (!day.isBefore(cutoff) && !day.isAfter(DateTime(now.year, now.month, now.day))) {
+      if (!day.isBefore(cutoff) &&
+          !day.isAfter(DateTime(now.year, now.month, now.day))) {
         result.add(day);
       }
     }
@@ -2487,7 +2615,11 @@ String _valueToJson(Object? value) {
   if (value is num || value is bool) return '$value';
   if (value is Map) {
     final parts = <String>[];
-    value.forEach((k, v) => parts.add('"${k.toString().replaceAll('"', '\\"')}":${_valueToJson(v)}'));
+    value.forEach(
+      (k, v) => parts.add(
+        '"${k.toString().replaceAll('"', '\\"')}":${_valueToJson(v)}',
+      ),
+    );
     return '{${parts.join(',')}}';
   }
   if (value is Iterable) return '[${value.map(_valueToJson).join(',')}]';

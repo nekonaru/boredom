@@ -56,6 +56,9 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Generator misi** | Misi acak dari katalog 85 misi, disesuaikan dengan mood, waktu, lokasi, energi, dan kesulitan, diberi bobot ke kategori yang paling jarang dimainkan, dengan misi musiman dan fallback cerdas sehingga kamu selalu dapat satu |
+| **Alur 60 detik** | Pilih perasaanmu, dapatkan satu misi pendek, mulai timer bila mau, dan konfirmasi dengan satu ketukan |
+| **Beranda bertahap** | Bagian lanjutan muncul setelah lima kemenangan nyata atau saat diminta, jadi layar pertama tetap fokus |
+| **Onboarding fokus** | Tiga langkah yang menyebut manfaat, menanyakan satu preferensi dan menawarkan pengingat, lalu menyerahkan ke misi sungguhan |
 | **Chaos Mode** | Mengabaikan semua filter, membuka misi khusus chaos |
 | **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari plus token yang diperoleh |
 | **Quick wins** | Persempit hasil ke misi berdurasi 15 menit atau kurang |

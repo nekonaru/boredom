@@ -117,8 +117,8 @@ void main() {
     });
   });
 
-  group('v5.0 interactive onboarding', () {
-    testWidgets('five steps, mood is tappable and a mission can be rolled',
+  group('v7.0 first minute onboarding', () {
+    testWidgets('three steps teach one real preference, then hand off',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       StorageService.instance.clearCache();
@@ -139,8 +139,9 @@ void main() {
       );
       await pumpAndSettleSafe(tester);
 
-      // Step 1: welcome. Next is enabled.
-      expect(find.text('Boredom, meet the real world'), findsOneWidget);
+      // Step 1: the promise is stated in terms of the benefit, not mechanics.
+      expect(find.text('Turn 60 bored seconds into something real'),
+          findsOneWidget);
       await tester.tap(find.text('Next'));
       await pumpAndSettleSafe(tester);
 
@@ -154,13 +155,15 @@ void main() {
       await pumpAndSettleSafe(tester);
       expect(provider.selectedMood, Mood.energetic);
 
-      // Step 3: roll a preview mission.
+      // Step 3: the reminder choice, then the handoff to the first real win.
       await tester.tap(find.text('Next'));
       await pumpAndSettleSafe(tester);
-      expect(find.text('Meet your first mission'), findsOneWidget);
-      await tester.tap(find.text('Roll a mission'));
+      expect(find.text('Come back tomorrow'), findsOneWidget);
+      // The old practice-roll tour is gone on purpose.
+      expect(find.text('Meet your first mission'), findsNothing);
+      await tester.tap(find.text('Start playing'));
       await pumpAndSettleSafe(tester);
-      expect(find.text('Your mission:'), findsOneWidget);
+      expect(provider.onboardingDone, isTrue);
     });
   });
 }

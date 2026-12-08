@@ -36,6 +36,9 @@ void main() {
     await tester.pumpWidget(const BoredomApp());
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('Boredom, meet the real world'), findsOneWidget);
+    expect(
+      find.text('Turn 60 bored seconds into something real'),
+      findsOneWidget,
+    );
   });
 }
