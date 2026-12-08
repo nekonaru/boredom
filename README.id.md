@@ -59,6 +59,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Alur 60 detik** | Pilih perasaanmu, dapatkan satu misi pendek, mulai timer bila mau, dan konfirmasi dengan satu ketukan |
 | **Beranda bertahap** | Bagian lanjutan muncul setelah lima kemenangan nyata atau saat diminta, jadi layar pertama tetap fokus |
 | **Onboarding fokus** | Tiga langkah yang menyebut manfaat, menanyakan satu preferensi dan menawarkan pengingat, lalu menyerahkan ke misi sungguhan |
+| **Renungan setelah aksi** | Satu pertanyaan setelah selesai menanyakan perasaanmu, dengan catatan opsional yang tersimpan di jurnal |
+| **Memori preferensi** | Kartu misi menjelaskan kenapa sesuatu cocok, dan misi yang sering dilewati berhenti muncul |
 | **Chaos Mode** | Mengabaikan semua filter, membuka misi khusus chaos |
 | **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari plus token yang diperoleh |
 | **Quick wins** | Persempit hasil ke misi berdurasi 15 menit atau kurang |

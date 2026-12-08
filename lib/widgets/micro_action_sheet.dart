@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_strings.dart';
+import '../models/journal_entry.dart';
 import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
@@ -39,10 +40,14 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
   int _secondsLeft = 0;
   bool _started = false;
   bool _submitting = false;
+  bool _reflecting = false;
+  JournalMood _feel = JournalMood.great;
+  final _note = TextEditingController();
 
   @override
   void dispose() {
     _timer?.cancel();
+    _note.dispose();
     super.dispose();
   }
 
@@ -98,9 +103,18 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
     if (_submitting) return;
     setState(() => _submitting = true);
     final provider = context.read<BoredomProvider>();
-    final navigator = Navigator.of(context);
     await provider.completeMission(MissionOutcome.done);
     provider.restoreMoodMarker();
+    if (!mounted) return;
+    // A 20-second reflection closes the loop while the memory is fresh,
+    // and it reuses the journal instead of adding new state.
+    setState(() => _reflecting = true);
+  }
+
+  Future<void> _saveReflection(BuildContext context) async {
+    final provider = context.read<BoredomProvider>();
+    final navigator = Navigator.of(context);
+    await provider.writeJournal(_mission!.id, _note.text, _feel);
     if (mounted) navigator.pop(true);
   }
 
@@ -117,7 +131,9 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
           AppKit.lg,
           AppKit.lg,
         ),
-        child: _mission == null ? _checkin(context, s, pal) : _action(s, pal),
+        child: _mission == null
+            ? _checkin(context, s, pal)
+            : (_reflecting ? _reflect(context, s, pal) : _action(s, pal)),
       ),
     );
   }
@@ -182,6 +198,68 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
               ),
             ),
           ),
+      ],
+    );
+  }
+
+  Widget _reflect(BuildContext context, AppStrings s, AppPalette pal) {
+    final options = <(JournalMood, String)>[
+      (JournalMood.great, s.journalMoodGreat),
+      (JournalMood.okay, s.journalMoodOkay),
+      (JournalMood.meh, s.journalMoodMeh),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Center(child: Text('🎉', style: TextStyle(fontSize: 40))),
+        const SizedBox(height: AppKit.sm),
+        Center(
+          child: Text(
+            s.microReflectTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: pal.textPrimary,
+              fontSize: AppKit.fsSubtitle,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppKit.md),
+        Wrap(
+          spacing: AppKit.sm,
+          children: [
+            for (final option in options)
+              ChoiceChip(
+                label: Text(option.$2),
+                selected: _feel == option.$1,
+                onSelected: (_) => setState(() => _feel = option.$1),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppKit.md),
+        TextField(
+          controller: _note,
+          maxLength: 140,
+          decoration: InputDecoration(
+            hintText: s.microReflectHint,
+            counterText: '',
+            isDense: true,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: AppKit.lg),
+        AppKit.primaryButton(
+          context: context,
+          label: s.dialogSave,
+          onPressed: () => _saveReflection(context),
+        ),
+        Center(
+          child: TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(s.microSkipReflect),
+          ),
+        ),
       ],
     );
   }

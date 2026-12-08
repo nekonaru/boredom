@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.1.0
+
+The app starts showing what actually worked for you, and asks one honest question after each win.
+
+## New features
+
+- **Reflection after a win.** After finishing a short mission, one prompt asks how you feel now, with an optional one-line note saved to your journal.
+- **Preference memory.** Mission cards explain why something fits, based on categories you really finish, and stay silent until there is honest evidence.
+- **Smarter generator.** Missions you skipped twice or more stop being offered, derived from history with no new stored state.
+- **Outcome-based weekly line.** The weekly recap now says how many real things you did this week, not only XP and streak.
+
 ## v7.0.0
 
 The first minute is rebuilt around one real win instead of a tour of features.
