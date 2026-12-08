@@ -38,6 +38,7 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
   Timer? _timer;
   int _secondsLeft = 0;
   bool _started = false;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -92,9 +93,14 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
   }
 
   Future<void> _finish(BuildContext context) async {
+    // Same guard as the mission sheet: a double tap must not complete twice
+    // or pop twice.
+    if (_submitting) return;
+    setState(() => _submitting = true);
     final provider = context.read<BoredomProvider>();
     final navigator = Navigator.of(context);
     await provider.completeMission(MissionOutcome.done);
+    provider.restoreMoodMarker();
     if (mounted) navigator.pop(true);
   }
 
@@ -270,6 +276,7 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
           child: AppKit.primaryButton(
             context: context,
             label: s.microDone,
+            loading: _submitting,
             onPressed: () => _finish(context),
           ),
         ),

@@ -922,6 +922,11 @@ class BoredomProvider extends ChangeNotifier {
 
   bool get isNewUser => progress.totalMissionsCompleted < kAdvancedHomeAfter;
 
+  /// Puts the mood marker back on the saved filter after a one-off roll.
+  /// Without it, the micro check-in mood would be recorded on a later daily
+  /// challenge or custom mission that never asked for it.
+  void restoreMoodMarker() => moodBeforeRoll = selectedMood.name;
+
   /// Starts a short mission for the 60-second flow. It deliberately does not
   /// touch the saved filter selection: the check-in is a one-off choice, and
   /// silently rewriting the user's Home filters would be a surprise.

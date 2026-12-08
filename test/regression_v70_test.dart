@@ -64,6 +64,15 @@ void main() {
       expect(p.selectedTime, time);
     });
 
+    test('restoreMoodMarker puts the saved filter mood back', () async {
+      final p = await makeProvider();
+      final saved = p.selectedMood;
+      p.startMicroAction(Mood.curious);
+      expect(p.moodBeforeRoll, Mood.curious.name);
+      p.restoreMoodMarker();
+      expect(p.moodBeforeRoll, saved.name);
+    });
+
     test('isNewUser flips at the disclosure threshold', () async {
       final p = await makeProvider();
       expect(p.isNewUser, isTrue);
