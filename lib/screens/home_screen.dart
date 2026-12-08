@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
+import '../models/boredom_rank.dart';
 import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/mission_pack_catalog.dart';
+import '../utils/app_theme.dart';
 import '../utils/feedback.dart';
 import '../widgets/celebration.dart';
 import '../widgets/kit.dart';
@@ -181,8 +183,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Called from a handler after an await, so it must not subscribe:
     // listen:true outside build asserts in debug builds.
     final pal = context.read<ThemeProvider>().paletteFor(
-          MediaQuery.of(context).platformBrightness,
-        );
+      MediaQuery.of(context).platformBrightness,
+    );
     final code = s.code;
     final gained = provider.lastXpGained;
     final unlocked = provider.lastUnlockedAchievements;
@@ -321,6 +323,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       (p) => p.progress.freezeTokens,
     );
     final isNewUser = context.select<BoredomProvider, bool>((p) => p.isNewUser);
+    final currentMission = context.select<BoredomProvider, MissionInstance?>(
+      (p) => p.currentMission,
+    );
     final actions = context.read<BoredomProvider>();
 
     return SafeArea(
@@ -397,6 +402,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: AppKit.xl),
             XpBar(progress: progress),
             const SizedBox(height: AppKit.lg),
+
+            // Identity before mechanics: who you are in the app right now.
+            _RankLine(progress: progress, s: s, pal: pal),
+            const SizedBox(height: AppKit.md),
+
+            // A mission left active across tabs is one tap away, not lost.
+            if (currentMission != null) ...[
+              _ResumeCard(
+                instance: currentMission,
+                s: s,
+                pal: pal,
+                onOpen: () => showMissionSheet(context).then((_) {
+                  if (context.mounted) _handleCompletion(context, s, actions);
+                }),
+              ),
+              const SizedBox(height: AppKit.md),
+            ],
 
             // The first minute: one clear action before anything else.
             _MicroHero(onOpen: () => _openMicroAction(context, s, actions)),
@@ -762,6 +784,106 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Compact identity line: current rank and the distance to the next one.
+class _RankLine extends StatelessWidget {
+  final UserProgress progress;
+  final AppStrings s;
+  final AppPalette pal;
+
+  const _RankLine({required this.progress, required this.s, required this.pal});
+
+  @override
+  Widget build(BuildContext context) {
+    final tier = BoredomRanks.forXp(progress.totalXp);
+    final next = BoredomRanks.xpToNext(progress.totalXp);
+    return Row(
+      children: [
+        Text(tier.emoji, style: const TextStyle(fontSize: 16)),
+        const SizedBox(width: AppKit.xs),
+        Text(
+          BoredomRanks.title(progress.totalXp, code: s.code),
+          style: TextStyle(
+            color: pal.textPrimary,
+            fontSize: AppKit.fsBody,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        if (next != null) ...[
+          const SizedBox(width: AppKit.sm),
+          Expanded(
+            child: Text(
+              s.xpToNextRank(next),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: pal.textSecondary,
+                fontSize: AppKit.fsCaption,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Brings an already active mission back into view after a tab switch.
+class _ResumeCard extends StatelessWidget {
+  final MissionInstance instance;
+  final AppStrings s;
+  final AppPalette pal;
+  final VoidCallback onOpen;
+
+  const _ResumeCard({
+    required this.instance,
+    required this.s,
+    required this.pal,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppKit.card(
+      color: pal.surface,
+      padding: const EdgeInsets.all(AppKit.md),
+      child: Row(
+        children: [
+          Text(instance.mission.emoji, style: const TextStyle(fontSize: 24)),
+          const SizedBox(width: AppKit.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.resumeTitle,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsCaption,
+                  ),
+                ),
+                Text(
+                  localizedTitle(
+                    en: instance.mission.title,
+                    id: instance.mission.titleId,
+                    code: s.code,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontSize: AppKit.fsBody,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(onPressed: onOpen, child: Text(s.resumeAction)),
+        ],
       ),
     );
   }

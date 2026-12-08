@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.2.0
+
+Aplikasi kini mengingat siapa kamu dan memberi alasan untuk kembali.
+
+## Fitur baru
+
+- **Identitas peringkat di Beranda.** Peringkat saat ini dan XP menuju berikutnya terlihat tanpa membuka Profile.
+- **Kartu lanjutkan.** Misi yang masih berjalan antar tab cukup satu ketukan, tidak hilang.
+- **Pengingat sesuai waktu.** Nudge harian menyesuaikan jam tayangnya: pagi, siang, sore, atau malam, dalam bahasamu.
+- **Minggu bisa dibagikan.** Rekap mingguan bisa dibagikan sebagai teks berisi hal nyata, misi, dan XP.
+
 ## v7.1.0
 
 Aplikasi mulai menunjukkan apa yang benar-benar berhasil untukmu, dan menanyakan satu hal jujur setelah setiap kemenangan.

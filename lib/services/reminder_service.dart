@@ -4,6 +4,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/app_strings.dart';
 import 'app_navigator.dart';
 
 /// Daily reminder notifications.
@@ -20,7 +21,8 @@ class ReminderService {
 
   /// One channel per language. Android never renames an existing channel, so
   /// a localized channel needs a distinct id to actually change its label.
-  static String channelId(String code) => 'boredom_daily_${code == 'id' ? 'id' : 'en'}';
+  static String channelId(String code) =>
+      'boredom_daily_${code == 'id' ? 'id' : 'en'}';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -60,8 +62,9 @@ class ReminderService {
       // not through the callback above.
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
-        final route =
-            AppNavigator.routeForPayload(launch?.notificationResponse?.payload);
+        final route = AppNavigator.routeForPayload(
+          launch?.notificationResponse?.payload,
+        );
         if (route != null) AppNavigator.goRoute(route);
       }
       _ready = true;
@@ -75,7 +78,8 @@ class ReminderService {
     try {
       final android = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android == null) return false;
       final granted = await android.requestNotificationsPermission();
       return granted ?? false;
@@ -95,16 +99,28 @@ class ReminderService {
   /// notification is the only surface that reaches the user outside the
   /// app, so an English string here is the one leak they cannot switch
   /// off in Settings.
+  /// Notification body for the hour the reminder fires at. Pure so the
+  /// wording can be tested without the platform plugin.
+  static String bodyForHour(int hour, {String code = 'en'}) {
+    final strings = AppStrings(code);
+    if (hour < 5) return strings.reminderNight;
+    if (hour < 11) return strings.reminderMorning;
+    if (hour < 17) return strings.reminderAfternoon;
+    if (hour < 22) return strings.reminderEvening;
+    return strings.reminderNight;
+  }
+
   Future<void> scheduleDaily(int hour, int minute, {String code = 'en'}) async {
     await init();
     final isId = code == 'id';
+    // The nudge matches the hour it will actually fire at, so it reads like
+    // a timely idea instead of a generic nag.
+    final body = bodyForHour(hour, code: code);
     try {
       await _plugin.zonedSchedule(
         id: _dailyId,
         title: 'Boredom',
-        body: isId
-            ? 'Kamu lagi bosan. Jadi... mau ngapain?'
-            : 'You are bored. So... what now?',
+        body: body,
         scheduledDate: _nextInstanceOf(hour, minute),
         payload: 'home',
         notificationDetails: NotificationDetails(
@@ -134,7 +150,9 @@ class ReminderService {
     try {
       final now = tz.TZDateTime.now(tz.local);
       final when = tz.TZDateTime(tz.local, now.year, now.month, now.day, 20);
-      final scheduled = when.isAfter(now) ? when : when.add(const Duration(days: 1));
+      final scheduled = when.isAfter(now)
+          ? when
+          : when.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         id: 1002,
         title: 'Boredom',
@@ -185,7 +203,8 @@ class ReminderService {
     try {
       final android = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       return await android?.areNotificationsEnabled() ?? false;
     } catch (e) {
       debugPrint('ReminderService permission check failed: $e');
@@ -196,8 +215,14 @@ class ReminderService {
   /// Next occurrence of [hour]:[minute] in the local timezone.
   static tz.TZDateTime _nextInstanceOf(int hour, int minute) {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduled =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    var scheduled = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
     if (!scheduled.isAfter(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }

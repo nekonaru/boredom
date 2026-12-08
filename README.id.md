@@ -61,6 +61,10 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Onboarding fokus** | Tiga langkah yang menyebut manfaat, menanyakan satu preferensi dan menawarkan pengingat, lalu menyerahkan ke misi sungguhan |
 | **Renungan setelah aksi** | Satu pertanyaan setelah selesai menanyakan perasaanmu, dengan catatan opsional yang tersimpan di jurnal |
 | **Memori preferensi** | Kartu misi menjelaskan kenapa sesuatu cocok, dan misi yang sering dilewati berhenti muncul |
+| **Identitas peringkat** | Peringkat saat ini dan XP menuju berikutnya tampil di Beranda |
+| **Kartu lanjutkan** | Misi yang masih berjalan antar tab cukup satu ketukan |
+| **Pengingat sesuai waktu** | Nudge harian menyesuaikan jam tayangnya, dalam bahasamu |
+| **Minggu bisa dibagikan** | Rekap mingguan dibagikan sebagai teks berisi hal nyata, misi, dan XP |
 | **Chaos Mode** | Mengabaikan semua filter, membuka misi khusus chaos |
 | **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari plus token yang diperoleh |
 | **Quick wins** | Persempit hasil ke misi berdurasi 15 menit atau kurang |
