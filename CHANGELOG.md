@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.2.0
+
+The app now remembers who you are and gives you a reason to come back.
+
+## New features
+
+- **Rank identity on Home.** Your current rank and the XP to the next one are visible without opening Profile.
+- **Resume card.** A mission left active across tabs is one tap away instead of lost.
+- **Timely reminders.** The daily nudge matches the hour it fires at: morning, afternoon, evening or night, in your language.
+- **Shareable week.** The weekly recap can be shared as text with your real things, missions and XP.
+
 ## v7.1.0
 
 The app starts showing what actually worked for you, and asks one honest question after each win.

@@ -4,6 +4,8 @@ import '../l10n/app_strings.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/share_card.dart';
+import 'accessible.dart';
 
 /// Weekly recap strip shown on Home: missions completed, XP earned,
 /// and current streak, so progress is visible without opening Stats.
@@ -42,14 +44,35 @@ class WeeklySummaryStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.weeklySummary,
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.6,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.weeklySummary,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              // The week becomes an artifact the user can send to a friend.
+              AccessibleIconButton(
+                icon: Icons.ios_share,
+                color: pal.textSecondary,
+                tooltip: s.shareWeekly,
+                onPressed: () async {
+                  await ShareCard.shareText(
+                    s.weeklyShareText(
+                      realThisWeek,
+                      summary.missions,
+                      summary.xp,
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Row(

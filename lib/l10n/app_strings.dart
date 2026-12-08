@@ -383,6 +383,34 @@ class AppStrings {
   String get microReflectHint =>
       _pick('One line about it (optional)', 'Satu baris tentangnya (opsional)');
   String get microSkipReflect => _pick('Skip', 'Lewati');
+
+  // v7.2: identity and a reason to come back.
+  String xpToNextRank(int xp) =>
+      _pick('$xp XP to the next rank', '$xp XP lagi ke peringkat berikutnya');
+  String get resumeTitle =>
+      _pick('You have a mission in progress', 'Ada misi yang sedang berjalan');
+  String get resumeAction => _pick('Continue', 'Lanjutkan');
+  String get reminderMorning => _pick(
+    'Morning is a good time for one small thing.',
+    'Pagi waktu bagus untuk satu hal kecil.',
+  );
+  String get reminderAfternoon => _pick(
+    'A five minute break beats another scroll.',
+    'Jeda lima menit lebih baik daripada scroll lagi.',
+  );
+  String get reminderEvening => _pick(
+    'One small thing before the day ends?',
+    'Satu hal kecil sebelum hari berakhir?',
+  );
+  String get reminderNight => _pick(
+    'Still bored? Something calm for tonight.',
+    'Masih bosan? Sesuatu yang tenang untuk malam ini.',
+  );
+  String weeklyShareText(int real, int missions, int xp) => _pick(
+    'This week on Boredom: $real real things, $missions missions, $xp XP.',
+    'Minggu ini di Boredom: $real hal nyata, $missions misi, $xp XP.',
+  );
+  String get shareWeekly => _pick('Share week', 'Bagikan minggu');
   String get loadFailedTitle => _pick(
     'Could not read your saved data.',
     'Data tersimpan tidak bisa dibaca.',
