@@ -367,6 +367,29 @@ class AppStrings {
     'Selesaikan misi yang sudah dimulai dulu.',
   );
 
+  // v8.0: focus, reveal, plan and the two-mission chooser.
+  String get focusTitle => _pick('Focus mode', 'Mode fokus');
+  String get focusStart => _pick('Start', 'Mulai');
+  String get focusPause => _pick('Pause', 'Jeda');
+  String get focusResume => _pick('Resume', 'Lanjutkan');
+  String get focusDone => _pick('Done', 'Selesai');
+  String get focusBack => _pick('Back to the mission', 'Kembali ke misi');
+  String get planTitle => _pick('Session plan', 'Rencana sesi');
+  String get planDesc => _pick(
+        'Up to three short missions for the next hour.',
+        'Hingga tiga misi pendek untuk satu jam ke depan.',
+      );
+  String get planCreate => _pick('Plan my hour', 'Rencanakan satu jam');
+  String get planEmpty => _pick('No plan yet.', 'Belum ada rencana.');
+  String planReady(int count) =>
+      _pick('$count missions ready.', '$count misi siap.');
+  String get ratherTitle => _pick('Which one?', 'Pilih mana?');
+  String get ratherDesc => _pick(
+        'Two missions. Pick the one you would actually do.',
+        'Dua misi. Pilih yang benar-benar akan kamu lakukan.',
+      );
+  String get ratherPick => _pick('Do this one', 'Lakukan ini');
+
   // v7.1: meaning from the record.
   String memoryCategory(String category) => _pick(
     'You often finish $category missions.',

@@ -1,5 +1,17 @@
 # Changelog
 
+## v8.0.0
+
+Mengerjakan misi mendapat fokus yang layak, dan memilih misi jadi lebih mudah.
+
+## Fitur baru
+
+- **Mode fokus.** Timer layar penuh untuk misi aktif dengan cincin progres, mulai, jeda, dan lanjutkan, serta penyelesaian satu ketuk.
+- **Kartu muncul.** Kartu misi muncul dengan skala dan fade singkat, tidak lagi mendadak.
+- **Swipe pintas.** Geser kanan untuk menerima dan kiri untuk ganti ide di mission sheet, tombol tetap tersedia.
+- **Rencana sesi.** Antrekan hingga tiga misi pendek untuk satu jam ke depan di deck Plan, lalu jalankan satu per satu.
+- **Pilih mana.** Dua misi berdampingan saat kamu ragu, dan yang kamu pilih langsung dimulai.
+
 ## v7.3.0
 
 Gelombang desain ulang ditutup dengan hero khas dan tata letak yang tetap rapi di tablet.

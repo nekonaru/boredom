@@ -56,6 +56,10 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 |---------|-------------|
 | **Mission generator** | Random mission from an 85-mission catalog, matched to mood, time, location, energy, and difficulty, weighted toward least-played categories, with seasonal missions and smart fallback so you always get one |
 | **60-second flow** | Say how you feel, get one short mission, start an optional timer, and confirm with one tap |
+| **Focus mode** | Full-screen timer for the active mission with a progress ring, pause and resume |
+| **Swipe shortcuts** | Swipe right to accept and left to reroll in the mission sheet |
+| **Session plan** | Queue up to three short missions for the next hour in the Plan deck |
+| **Which one chooser** | Pick between two missions when you cannot decide |
 | **Progressive Home** | Advanced sections appear after five real wins or on demand, so the first screen stays focused |
 | **Focused onboarding** | Three steps state the benefit, ask one preference and offer the reminder, then hand off to a real mission |
 | **Reflection after a win** | One prompt after finishing asks how you feel, with an optional note saved to your journal |
