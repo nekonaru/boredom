@@ -20,6 +20,7 @@ import '../widgets/quick_find.dart';
 import '../widgets/coachmark.dart';
 import '../widgets/micro_action_sheet.dart';
 import '../widgets/plan_block_card.dart';
+import '../widgets/v81_sections.dart';
 import '../widgets/would_you_rather.dart';
 import '../widgets/accessible.dart';
 import '../widgets/daily_challenge_card.dart';
@@ -524,6 +525,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   RepaintBoundary(child: const WeeklySummaryStrip()),
                   const SizedBox(height: AppKit.md),
                   const RitualCard(),
+                  const SizedBox(height: AppKit.md),
+                  const OnThisDayCard(),
+                  const SizedBox(height: AppKit.md),
+                  const DailyPromptCard(),
                   const SizedBox(height: AppKit.md),
                   const WeeklyChallengeCard(),
                   const SizedBox(height: AppKit.md),

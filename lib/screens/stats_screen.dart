@@ -14,6 +14,7 @@ import '../widgets/accessible.dart';
 import '../widgets/activity_heatmap.dart';
 import '../widgets/follow_through_ring.dart';
 import '../widgets/v53_sections.dart';
+import '../widgets/v81_sections.dart';
 import '../widgets/weekly_chart.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -79,12 +80,20 @@ class StatsScreen extends StatelessWidget {
     // (The Profile mute chips do exclude chaos, which is correct there:
     // chaos is a mode, not something to silence.)
     final sortedCategories = MissionCategory.values.toList()
-      ..sort((a, b) =>
-          (categoryCounts[b.name] ?? 0).compareTo(categoryCounts[a.name] ?? 0));
+      ..sort(
+        (a, b) => (categoryCounts[b.name] ?? 0).compareTo(
+          categoryCounts[a.name] ?? 0,
+        ),
+      );
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppKit.lg, AppKit.md, AppKit.lg, AppKit.xxl),
+        padding: const EdgeInsets.fromLTRB(
+          AppKit.lg,
+          AppKit.md,
+          AppKit.lg,
+          AppKit.xxl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -129,7 +138,8 @@ class StatsScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mTotalMissions,
                     value: '${progress.totalMissionsCompleted}',
                     emoji: '🎯',
@@ -137,7 +147,8 @@ class StatsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppKit.md),
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mLongestStreak,
                     value: s.days(progress.longestStreak),
                     emoji: '🔥',
@@ -149,7 +160,8 @@ class StatsScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mTotalRerolls,
                     value: '${progress.totalRerollsAllTime}',
                     emoji: '🎲',
@@ -157,7 +169,8 @@ class StatsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppKit.md),
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mChaos,
                     value: '${progress.chaosMissionsCompleted}',
                     emoji: '☢️',
@@ -175,7 +188,8 @@ class StatsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppKit.md),
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mFollowThroughDesc,
                     value: '$tracked',
                     emoji: '📋',
@@ -187,7 +201,8 @@ class StatsScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mAvgXp,
                     value: avgXp.toStringAsFixed(1),
                     emoji: '⚡',
@@ -195,7 +210,8 @@ class StatsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppKit.md),
                 Expanded(
-                  child: AppKit.metricCard(context,
+                  child: AppKit.metricCard(
+                    context,
                     label: s.mBestDay,
                     value: bestDay == null ? '-' : s.weekdayName(bestDay),
                     emoji: '📅',
@@ -206,15 +222,11 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.weekTitle),
             const SizedBox(height: AppKit.md),
-            RepaintBoundary(
-              child: WeeklyChart(counts: weekCounts),
-            ),
+            RepaintBoundary(child: WeeklyChart(counts: weekCounts)),
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.monthTitle),
             const SizedBox(height: AppKit.md),
-            RepaintBoundary(
-              child: MonthlyChart(counts: monthCounts),
-            ),
+            RepaintBoundary(child: MonthlyChart(counts: monthCounts)),
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.streakCalendarTitle),
             const SizedBox(height: AppKit.md),
@@ -222,15 +234,9 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.heatmapTitle),
             const SizedBox(height: AppKit.md),
-            RepaintBoundary(
-              child: ActivityHeatmap(counts: heatCounts),
-            ),
+            RepaintBoundary(child: ActivityHeatmap(counts: heatCounts)),
             const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(
-              context,
-              s,
-              title: s.historyCalendarTitle,
-            ),
+            AppKit.sectionHeader(context, s, title: s.historyCalendarTitle),
             const SizedBox(height: AppKit.md),
             StreakCalendarMonth(
               counts: HistoryCalendar.countsFor(
@@ -244,6 +250,12 @@ class StatsScreen extends StatelessWidget {
             const BingoCardWidget(),
             const SizedBox(height: AppKit.xl),
             const CategoryMasteryCard(),
+            const SizedBox(height: AppKit.xl),
+            const PersonalBestsCard(),
+            const SizedBox(height: AppKit.md),
+            const MoodInsightCard(),
+            const SizedBox(height: AppKit.md),
+            const WrappedCard(),
             const SizedBox(height: AppKit.xxl),
             AppKit.sectionHeader(context, s, title: s.xpPerCategoryTitle),
             const SizedBox(height: AppKit.md),
@@ -269,10 +281,20 @@ class StatsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(cat.labelFor(s.code),
-                              style: TextStyle(color: pal.textPrimary, fontSize: 13)),
-                          Text('$count',
-                              style: TextStyle(color: pal.textSecondary, fontSize: 12)),
+                          Text(
+                            cat.labelFor(s.code),
+                            style: TextStyle(
+                              color: pal.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '$count',
+                            style: TextStyle(
+                              color: pal.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: AppKit.sm),
@@ -321,8 +343,12 @@ class _StreakCalendar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: weekdayLabels
-                .map((l) => Text(l,
-                    style: TextStyle(color: pal.textSecondary, fontSize: 10)))
+                .map(
+                  (l) => Text(
+                    l,
+                    style: TextStyle(color: pal.textSecondary, fontSize: 10),
+                  ),
+                )
                 .toList(),
           ),
           const SizedBox(height: AppKit.sm),
@@ -369,9 +395,7 @@ class _CalendarCell extends StatelessWidget {
             ? pal.accent.withValues(alpha: 0.25)
             : pal.emptyBar.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
-        border: isToday
-            ? Border.all(color: pal.accent, width: 1.5)
-            : null,
+        border: isToday ? Border.all(color: pal.accent, width: 1.5) : null,
       ),
       child: Center(
         child: Text(

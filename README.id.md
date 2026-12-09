@@ -60,6 +60,11 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Mode fokus** | Timer layar penuh untuk misi aktif dengan cincin progres, jeda, dan lanjutkan |
 | **Swipe pintas** | Geser kanan untuk menerima dan kiri untuk ganti ide di mission sheet |
 | **Rencana sesi** | Antrekan hingga tiga misi pendek untuk satu jam ke depan di deck Plan |
+| **Hari ini di masa lalu** | Menampilkan lagi penyelesaian dari tanggal yang sama seminggu, sebulan, atau setahun lalu |
+| **Pertanyaan harian** | Satu prompt renungan bilingual per hari, tersimpan di jurnal |
+| **Rekor pribadi** | Streak terpanjang, hari tersibuk, dan jam favorit dalam satu kartu |
+| **Insight suasana hati** | Kategori yang paling sering membuatmu merasa bagus |
+| **Wrapped Boredom** | Ringkasan tahunan yang bisa dibagikan: hal nyata, kategori teratas, peringkat |
 | **Pilih mana** | Pilih di antara dua misi saat kamu ragu |
 | **Beranda bertahap** | Bagian lanjutan muncul setelah lima kemenangan nyata atau saat diminta, jadi layar pertama tetap fokus |
 | **Onboarding fokus** | Tiga langkah yang menyebut manfaat, menanyakan satu preferensi dan menawarkan pengingat, lalu menyerahkan ke misi sungguhan |

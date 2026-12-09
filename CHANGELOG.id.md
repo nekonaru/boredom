@@ -1,5 +1,17 @@
 # Changelog
 
+## v8.1.0
+
+Catatanmu mulai memberi balik: kenangan, pertanyaan harian, rekor, dan Wrapped yang bisa dibagikan.
+
+## Fitur baru
+
+- **Hari ini di masa lalu.** Penyelesaian dari tanggal yang sama seminggu, sebulan, atau setahun lalu muncul lagi di Beranda.
+- **Pertanyaan harian.** Satu prompt renungan bilingual per hari, dijawab satu baris dan tersimpan di jurnal.
+- **Rekor pribadi.** Streak terpanjang, hari tersibuk, dan jam favorit dalam satu kartu Statistik.
+- **Insight suasana hati.** Kategori yang paling sering membuatmu merasa bagus, dari jurnalmu sendiri.
+- **Wrapped Boredom.** Ringkasan tahunan singkat berisi hal nyata, kategori teratas, dan peringkat, bisa dibagikan sebagai teks.
+
 ## v8.0.0
 
 Mengerjakan misi mendapat fokus yang layak, dan memilih misi jadi lebih mudah.
