@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -66,6 +68,27 @@ void main() {
       expect(await restored.importBackup(backup), isTrue);
       expect(restored.quietStart, 21 * 60);
       expect(restored.quietEnd, 6 * 60);
+    });
+  });
+
+  group('v8.2 hostile types', () {
+    test('a backup with wrong-typed numeric settings still imports', () async {
+      final p = await makeProvider();
+      final data =
+          jsonDecode(await p.exportBackup()) as Map<String, dynamic>;
+      final rm = data['reminder'] as Map<String, dynamic>;
+      rm['hour'] = 'evening';
+      rm['quietStart'] = 'late';
+      rm['quietEnd'] = <String>[];
+      final settings = data['settings'] as Map<String, dynamic>;
+      settings['undoMinutes'] = 'five';
+
+      final restored = await makeProvider();
+      expect(await restored.importBackup(jsonEncode(data)), isTrue);
+      // Wrong types fall back to the defaults instead of throwing halfway.
+      expect(restored.reminderHour, 19);
+      expect(restored.quietStart, 22 * 60);
+      expect(restored.quietEnd, 7 * 60);
     });
   });
 
