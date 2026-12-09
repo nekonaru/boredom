@@ -147,6 +147,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 |-------|-----------|
 | **Pengingat harian** | Satu notifikasi per hari pada waktu pilihanmu, mati secara default |
 | **Pengingat streak** | Notifikasi sekali kali saat streak terancam putus, opsional |
+| **Jam senyap** | Jendela diam, bahkan melewati tengah malam, untuk pengingat harian |
+| **Banner umur cadangan** | Pengingat halus di Beranda saat cadangan terakhir sudah sebulan |
 | **Kartu bagikan** | Render misi mana pun menjadi kartu PNG 1080x1080, atau salin sebagai teks |
 | **Laporan bulanan** | Bagikan PNG ringkasan misi, XP, streak, dan kategori teratas |
 | **Notifikasi diarahkan** | Mengetuk pengingat membuka bagian yang sesuai lewat whitelist internal yang ketat |

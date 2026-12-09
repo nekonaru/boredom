@@ -146,6 +146,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 |---------|-------------|
 | **Daily reminder** | One notification a day at the time you choose, off by default |
 | **Streak nudge** | An optional one-shot reminder when the streak is at risk |
+| **Quiet hours** | A silent window, even across midnight, for the daily reminder |
+| **Backup age banner** | A gentle nudge on Home when the last backup is a month old |
 | **Share card** | Render any mission into a 1080x1080 PNG card, or copy it as text |
 | **Monthly recap** | Share a generated PNG summary of missions, XP, streak, and top category |
 | **Notification routing** | Tapping a reminder opens the matching section through a strict internal whitelist |

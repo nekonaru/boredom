@@ -8,6 +8,8 @@ import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_navigator.dart';
+import '../services/internal_router.dart';
 import '../services/mission_pack_catalog.dart';
 import '../utils/app_theme.dart';
 import '../utils/feedback.dart';
@@ -329,6 +331,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final currentMission = context.select<BoredomProvider, MissionInstance?>(
       (p) => p.currentMission,
     );
+    final lastBackupAt = context.select<BoredomProvider, DateTime?>(
+      (p) => p.lastBackupAt,
+    );
     final actions = context.read<BoredomProvider>();
 
     return SafeArea(
@@ -409,6 +414,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: AppKit.xl),
                 XpBar(progress: progress),
                 const SizedBox(height: AppKit.lg),
+
+                // Gentle data-safety nudge, never a blocking warning.
+                if (lastBackupAt != null &&
+                    DateTime.now().difference(lastBackupAt).inDays >= 30) ...[
+                  _BackupAgeBanner(
+                    days: DateTime.now().difference(lastBackupAt).inDays,
+                    s: s,
+                    pal: pal,
+                  ),
+                  const SizedBox(height: AppKit.md),
+                ],
 
                 // Identity before mechanics: who you are in the app right now.
                 _RankLine(progress: progress, s: s, pal: pal),
@@ -827,6 +843,47 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown when the last backup is a month old or older.
+class _BackupAgeBanner extends StatelessWidget {
+  final int days;
+  final AppStrings s;
+  final AppPalette pal;
+
+  const _BackupAgeBanner({
+    required this.days,
+    required this.s,
+    required this.pal,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppKit.card(
+      color: pal.warning.withValues(alpha: 0.12),
+      border: Border.all(color: pal.warning.withValues(alpha: 0.4)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppKit.md,
+        vertical: AppKit.sm,
+      ),
+      child: Row(
+        children: [
+          const Text('💾', style: TextStyle(fontSize: 16)),
+          const SizedBox(width: AppKit.sm),
+          Expanded(
+            child: Text(
+              s.backupAgeTitle(days),
+              style: TextStyle(color: pal.warning, fontSize: AppKit.fsCaption),
+            ),
+          ),
+          TextButton(
+            onPressed: () => AppNavigator.goRoute(AppRoute.profile),
+            child: Text(s.backupAgeAction),
+          ),
+        ],
       ),
     );
   }
