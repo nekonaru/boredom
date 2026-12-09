@@ -121,6 +121,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Filter riwayat persisten** | Pencarian, rentang tanggal, hasil, dan urutan bertahan saat pindah tab dan bisa dikosongkan sekali ketuk |
 | **Deep link berfilter** | Tautan internal membuka Riwayat dengan filter tanggal, hasil, atau kategori sudah terpasang |
 | **Progres penguasaan** | Baris penguasaan kategori menunjukkan progres ke level berikutnya dan membuka riwayat terfilter saat diketuk |
+| **Gelar kategori** | Baris penguasaan punya gelar dari Penasaran sampai Ahli |
+| **Radar kategori** | Radar enam sumbu menampilkan kategori terkuatmu, dinormalisasi |
 | **Hitung mundur bingo** | Kartu bingo menampilkan sisa hari dalam minggu dan progres menuju garis berikutnya |
 | **Kalender bulanan** | Lihat hari-hari aktifmu di bulan berjalan |
 | **Tab koleksi** | Tab keenam opsional yang mengumpulkan deck, bingo, penguasaan, kalender, dan renungan |

@@ -1,5 +1,14 @@
 # Changelog
 
+## v8.3.0
+
+Kategorimu mendapat kepribadian dan bentuk yang benar-benar terlihat.
+
+## Fitur baru
+
+- **Gelar kategori.** Baris penguasaan kini menampilkan gelar di samping level, dari Penasaran sampai Ahli, dalam dua bahasa.
+- **Radar kategori.** Radar enam sumbu di Statistik menampilkan kategori terkuatmu yang dinormalisasi satu sama lain.
+
 ## v8.2.0
 
 Pengingat jadi lebih tenang dan datamu punya jaring pengaman yang terlihat.

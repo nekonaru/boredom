@@ -1,5 +1,14 @@
 # Changelog
 
+## v8.3.0
+
+Your categories get a personality and a shape you can actually see.
+
+## New features
+
+- **Category titles.** Mastery rows now show a title next to the level, from Curious to Master, in both languages.
+- **Category radar.** A six-axis radar in Stats shows your strongest categories normalized against each other.
+
 ## v8.2.0
 
 Reminders get quieter and your data gets a safety net you can see.

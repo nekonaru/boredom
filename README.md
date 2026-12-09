@@ -120,6 +120,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Persistent history filters** | Search, date range, outcome and sort survive tab switches and clear in one tap |
 | **Filtered deep links** | Internal links open History with a date, outcome or category filter already applied |
 | **Mastery progress** | Category mastery rows show progress to the next level and open filtered history on tap |
+| **Category titles** | Mastery rows carry a title from Curious to Master |
+| **Category radar** | A six-axis radar shows your strongest categories, normalized |
 | **Bingo countdown** | The bingo card shows days left in the week and progress to the next line |
 | **Monthly calendar** | See which days you were active in the current month |
 | **Collection tab** | Optional sixth tab grouping decks, bingo, mastery, calendar and reflections |
