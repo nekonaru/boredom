@@ -34,6 +34,10 @@ class StorageService {
   static const _kReminderEnabled = 'boredom_reminder_enabled';
   static const _kReminderHour = 'boredom_reminder_hour';
   static const _kReminderMinute = 'boredom_reminder_minute';
+  static const _kQuietEnabled = 'boredom_quiet_enabled';
+  static const _kQuietStart = 'boredom_quiet_start';
+  static const _kQuietEnd = 'boredom_quiet_end';
+  static const _kLastBackupAt = 'boredom_last_backup_at';
   static const _kDefaultMood = 'boredom_default_mood';
   static const _kDefaultTime = 'boredom_default_time';
   static const _kDefaultLocation = 'boredom_default_location';
@@ -446,6 +450,43 @@ class StorageService {
     await p.setBool(_kReminderEnabled, enabled);
     await p.setInt(_kReminderHour, hour);
     await p.setInt(_kReminderMinute, minute);
+  }
+
+  Future<bool> loadQuietEnabled() async {
+    final p = await prefs;
+    return p.getBool(_kQuietEnabled) ?? false;
+  }
+
+  Future<int> loadQuietStart() async {
+    final p = await prefs;
+    return p.getInt(_kQuietStart) ?? 22 * 60;
+  }
+
+  Future<int> loadQuietEnd() async {
+    final p = await prefs;
+    return p.getInt(_kQuietEnd) ?? 7 * 60;
+  }
+
+  Future<void> saveQuietHours({
+    required bool enabled,
+    required int start,
+    required int end,
+  }) async {
+    final p = await prefs;
+    await p.setBool(_kQuietEnabled, enabled);
+    await p.setInt(_kQuietStart, start);
+    await p.setInt(_kQuietEnd, end);
+  }
+
+  Future<DateTime?> loadLastBackupAt() async {
+    final p = await prefs;
+    final millis = p.getInt(_kLastBackupAt);
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  Future<void> saveLastBackupAt(DateTime value) async {
+    final p = await prefs;
+    await p.setInt(_kLastBackupAt, value.millisecondsSinceEpoch);
   }
 
   Future<void> resetAll() async {

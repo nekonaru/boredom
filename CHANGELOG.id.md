@@ -1,5 +1,18 @@
 # Changelog
 
+## v8.2.0
+
+Pengingat jadi lebih tenang dan datamu punya jaring pengaman yang terlihat.
+
+## Fitur baru
+
+- **Jam senyap.** Atur jendela, bahkan yang melewati tengah malam, saat pengingat diam, dan jadwal langsung menyesuaikan saat diubah.
+- **Banner umur cadangan.** Beranda mengingatkan dengan halus saat cadangan terakhir sudah sebulan, dengan pintasan ke Profil.
+
+## Peningkatan
+
+- **Jam senyap ikut dicadangkan.** Jendelanya tersimpan bersama pengaturanmu, jadi ponsel baru tetap tenang.
+
 ## v8.1.0
 
 Catatanmu mulai memberi balik: kenangan, pertanyaan harian, rekor, dan Wrapped yang bisa dibagikan.

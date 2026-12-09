@@ -390,6 +390,24 @@ class AppStrings {
   );
   String get ratherPick => _pick('Do this one', 'Lakukan ini');
 
+  // v8.2: control over reminders and data safety.
+  String get quietTitle => _pick('Quiet hours', 'Jam senyap');
+  String get quietDesc => _pick(
+    'Pause the reminder during these hours.',
+    'Jeda pengingat selama jam ini.',
+  );
+  String get quietFrom => _pick('From', 'Dari');
+  String get quietTo => _pick('To', 'Sampai');
+  String get quietSkipped => _pick(
+    'The reminder stays off inside quiet hours.',
+    'Pengingat tidak dijadwalkan di dalam jam senyap.',
+  );
+  String backupAgeTitle(int days) => _pick(
+    'Last backup was $days days ago',
+    'Cadangan terakhir $days hari lalu',
+  );
+  String get backupAgeAction => _pick('Open Profile', 'Buka Profil');
+
   // v8.1: memory and meaning.
   String get onThisDayTitle => _pick('On this day', 'Hari ini di masa lalu');
   String memoryAgo(int days) => days >= 365

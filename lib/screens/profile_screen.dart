@@ -47,9 +47,7 @@ class ProfileScreen extends StatelessWidget {
     final themeMode = context.select<ThemeProvider, ThemeModeKind>(
       (p) => p.themeMode,
     );
-    final fontScale = context.select<ThemeProvider, double>(
-      (p) => p.fontScale,
-    );
+    final fontScale = context.select<ThemeProvider, double>((p) => p.fontScale);
     final reduceMotion = context.select<ThemeProvider, bool>(
       (p) => p.reduceMotion,
     );
@@ -60,7 +58,12 @@ class ProfileScreen extends StatelessWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppKit.lg, AppKit.md, AppKit.lg, AppKit.xxl),
+        padding: const EdgeInsets.fromLTRB(
+          AppKit.lg,
+          AppKit.md,
+          AppKit.lg,
+          AppKit.xxl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -203,34 +206,26 @@ class ProfileScreen extends StatelessWidget {
               pal: pal,
               reminderEnabled: reminderEnabled,
               reminderTime: reminderTime,
+              quietEnabled: context.select<BoredomProvider, bool>(
+                (p) => p.quietEnabled,
+              ),
+              quietStart: context.select<BoredomProvider, int>(
+                (p) => p.quietStart,
+              ),
+              quietEnd: context.select<BoredomProvider, int>((p) => p.quietEnd),
               provider: provider,
               onPickTime: () => _pickReminderTime(context, s, provider),
+              onPickQuiet: (start) =>
+                  _pickQuietTime(context, provider, start: start),
             ),
             const SizedBox(height: AppKit.xxl),
-            _DefaultsSection(
-              s: s,
-              pal: pal,
-              provider: provider,
-            ),
+            _DefaultsSection(s: s, pal: pal, provider: provider),
             const SizedBox(height: AppKit.xxl),
-            _NavigationSection(
-              s: s,
-              pal: pal,
-              provider: provider,
-            ),
+            _NavigationSection(s: s, pal: pal, provider: provider),
             const SizedBox(height: AppKit.xxl),
-            _MutedSection(
-              s: s,
-              pal: pal,
-              muted: muted,
-              provider: provider,
-            ),
+            _MutedSection(s: s, pal: pal, muted: muted, provider: provider),
             const SizedBox(height: AppKit.xxl),
-            _CustomCategoriesSection(
-              s: s,
-              pal: pal,
-              provider: provider,
-            ),
+            _CustomCategoriesSection(s: s, pal: pal, provider: provider),
             const SizedBox(height: AppKit.xxl),
             _BackupSection(
               s: s,
@@ -239,10 +234,7 @@ class ProfileScreen extends StatelessWidget {
               onImport: () => _showImportDialog(context, s, provider),
             ),
             const SizedBox(height: AppKit.xxl),
-            _AboutSection(
-              s: s,
-              pal: pal,
-            ),
+            _AboutSection(s: s, pal: pal),
             const SizedBox(height: AppKit.xxl),
             AppKit.outlineButton(
               context: context,
@@ -254,7 +246,10 @@ class ProfileScreen extends StatelessWidget {
             Center(
               child: Text(
                 '${s.versionFooter(kAppVersion)} · github.com/nekonaru/boredom',
-                style: TextStyle(color: pal.textSecondary.withValues(alpha: 0.6), fontSize: 11),
+                style: TextStyle(
+                  color: pal.textSecondary.withValues(alpha: 0.6),
+                  fontSize: 11,
+                ),
               ),
             ),
           ],
@@ -281,6 +276,29 @@ class ProfileScreen extends StatelessWidget {
     ).then((picked) {
       if (picked == null) return;
       provider.setReminderTime(picked.hour, picked.minute);
+    });
+  }
+
+  void _pickQuietTime(
+    BuildContext context,
+    BoredomProvider provider, {
+    required bool start,
+  }) {
+    final minutes = start ? provider.quietStart : provider.quietEnd;
+    showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    ).then((picked) {
+      if (picked == null) return;
+      final value = picked.hour * 60 + picked.minute;
+      provider.setQuietHours(
+        start: start ? value : null,
+        end: start ? null : value,
+      );
     });
   }
 
@@ -330,7 +348,10 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: pal.surfaceElevated,
-        title: Text(s.backupImport, style: TextStyle(color: pal.textPrimary, fontSize: 17)),
+        title: Text(
+          s.backupImport,
+          style: TextStyle(color: pal.textPrimary, fontSize: 17),
+        ),
         content: TextField(
           controller: ctrl,
           maxLines: 5,
@@ -348,17 +369,21 @@ class ProfileScreen extends StatelessWidget {
           TextButton(
             onPressed: () async {
               final preview = provider.backupPreview(ctrl.text);
-              final confirmed = preview.isEmpty || await showConfirmImport(
-                dialogContext,
-                s,
-                '$s.importPreviewBody\n$preview',
-              );
+              final confirmed =
+                  preview.isEmpty ||
+                  await showConfirmImport(
+                    dialogContext,
+                    s,
+                    '$s.importPreviewBody\n$preview',
+                  );
               if (!confirmed) return;
               final ok = await provider.importBackup(ctrl.text);
               if (!dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(ok ? s.backupRestored : s.backupInvalid)),
+                SnackBar(
+                  content: Text(ok ? s.backupRestored : s.backupInvalid),
+                ),
               );
             },
             child: Text(s.backupImport),
@@ -380,10 +405,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: pal.surfaceElevated,
         title: Text(s.resetTitle, style: TextStyle(color: pal.textPrimary)),
-        content: Text(
-          s.resetBody,
-          style: TextStyle(color: pal.textSecondary),
-        ),
+        content: Text(s.resetBody, style: TextStyle(color: pal.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -487,9 +509,9 @@ class _AppearanceSection extends StatelessWidget {
                 title: s.reduceMotionTitle,
                 subtitle: s.reduceMotionDesc,
                 value: reduceMotion,
-                onChanged: () => context
-                    .read<ThemeProvider>()
-                    .setReduceMotion(!reduceMotion),
+                onChanged: () => context.read<ThemeProvider>().setReduceMotion(
+                  !reduceMotion,
+                ),
               ),
               const SizedBox(height: AppKit.md),
               Text(
@@ -509,8 +531,7 @@ class _AppearanceSection extends StatelessWidget {
                       button: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(AppKit.rLg),
-                        onTap: () =>
-                            context.read<ThemeProvider>().setAccent(i),
+                        onTap: () => context.read<ThemeProvider>().setAccent(i),
                         child: Container(
                           width: 36,
                           height: 36,
@@ -525,7 +546,11 @@ class _AppearanceSection extends StatelessWidget {
                             ),
                           ),
                           child: i == accentIndex
-                              ? const Icon(Icons.check, color: Colors.white, size: 18)
+                              ? const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                  size: 18,
+                                )
                               : null,
                         ),
                       ),
@@ -573,7 +598,10 @@ class _LanguageSection extends StatelessWidget {
         const SizedBox(height: AppKit.md),
         AppKit.card(
           color: pal.surface,
-          padding: const EdgeInsets.symmetric(horizontal: AppKit.lg, vertical: AppKit.xs),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppKit.lg,
+            vertical: AppKit.xs,
+          ),
           child: Row(
             children: [
               const Text('🌍', style: TextStyle(fontSize: 20)),
@@ -619,17 +647,28 @@ class _ReminderSection extends StatelessWidget {
   final AppPalette pal;
   final bool reminderEnabled;
   final int reminderTime;
+  final bool quietEnabled;
+  final int quietStart;
+  final int quietEnd;
   final BoredomProvider provider;
   final VoidCallback onPickTime;
+  final ValueChanged<bool> onPickQuiet;
 
   const _ReminderSection({
     required this.s,
     required this.pal,
     required this.reminderEnabled,
     required this.reminderTime,
+    required this.quietEnabled,
+    required this.quietStart,
+    required this.quietEnd,
     required this.provider,
     required this.onPickTime,
+    required this.onPickQuiet,
   });
+
+  static String _hhmm(int minutes) =>
+      '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -655,11 +694,17 @@ class _ReminderSection extends StatelessWidget {
                       children: [
                         Text(
                           s.remindersTitle,
-                          style: TextStyle(color: pal.textPrimary, fontSize: 14),
+                          style: TextStyle(
+                            color: pal.textPrimary,
+                            fontSize: 14,
+                          ),
                         ),
                         Text(
                           s.remindersDesc,
-                          style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -689,14 +734,87 @@ class _ReminderSection extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onPickTime,
                   icon: const Icon(Icons.schedule, size: 18),
-                  label: Text(
-                    '${(reminderTime ~/ 60).toString().padLeft(2, '0')}:${(reminderTime % 60).toString().padLeft(2, '0')}',
-                  ),
+                  label: Text(_hhmm(reminderTime)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: pal.accent,
                     side: BorderSide(color: pal.accent),
                   ),
                 ),
+              ],
+              const SizedBox(height: AppKit.md),
+              const Divider(height: 1),
+              const SizedBox(height: AppKit.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.quietTitle,
+                          style: TextStyle(
+                            color: pal.textPrimary,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          s.quietDesc,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: quietEnabled,
+                    onChanged: (v) async {
+                      await provider.setQuietHours(enabled: v);
+                      if (!context.mounted) return;
+                      if (v &&
+                          provider.isQuietAt(
+                            provider.reminderHour * 60 +
+                                provider.reminderMinute,
+                          )) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(s.quietSkipped)));
+                      }
+                    },
+                    activeThumbColor: pal.accent,
+                  ),
+                ],
+              ),
+              if (quietEnabled) ...[
+                const SizedBox(height: AppKit.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => onPickQuiet(true),
+                        icon: const Icon(Icons.bedtime_outlined, size: 16),
+                        label: Text('${s.quietFrom} ${_hhmm(quietStart)}'),
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.sm),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => onPickQuiet(false),
+                        icon: const Icon(Icons.wb_sunny_outlined, size: 16),
+                        label: Text('${s.quietTo} ${_hhmm(quietEnd)}'),
+                      ),
+                    ),
+                  ],
+                ),
+                if (provider.isQuietAt(reminderTime))
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppKit.xs),
+                    child: Text(
+                      s.quietSkipped,
+                      style: TextStyle(color: pal.warning, fontSize: 11),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -720,10 +838,18 @@ class _DefaultsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaultMood = context.select<BoredomProvider, Mood>((p) => p.defaultMood);
-    final defaultTime = context.select<BoredomProvider, TimeBudget>((p) => p.defaultTime);
-    final defaultLocation = context.select<BoredomProvider, LocationType>((p) => p.defaultLocation);
-    final defaultEnergy = context.select<BoredomProvider, EnergyLevel>((p) => p.defaultEnergy);
+    final defaultMood = context.select<BoredomProvider, Mood>(
+      (p) => p.defaultMood,
+    );
+    final defaultTime = context.select<BoredomProvider, TimeBudget>(
+      (p) => p.defaultTime,
+    );
+    final defaultLocation = context.select<BoredomProvider, LocationType>(
+      (p) => p.defaultLocation,
+    );
+    final defaultEnergy = context.select<BoredomProvider, EnergyLevel>(
+      (p) => p.defaultEnergy,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -963,34 +1089,34 @@ class _MutedSection extends StatelessWidget {
           children: MissionCategory.values
               .where((c) => c != MissionCategory.chaos)
               .map((c) {
-            final isMuted = muted.contains(c.name);
-            return FilterChip(
-              label: Text(c.labelFor(s.code)),
-              selected: isMuted,
-              showCheckmark: false,
-              avatar: Icon(
-                isMuted ? Icons.visibility_off : Icons.visibility,
-                size: 16,
-                color: isMuted ? pal.warning : pal.textSecondary,
-              ),
-              backgroundColor: pal.surface,
-              selectedColor: pal.warning.withValues(alpha: 0.18),
-              labelStyle: TextStyle(
-                color: isMuted ? pal.warning : pal.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-              onSelected: (v) async {
-                final changed = await provider.toggleCategoryMuted(c);
-                if (!changed && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(s.muteLastBlocked)),
-                  );
-                }
-              },
-            );
-          })
-          .toList(),
+                final isMuted = muted.contains(c.name);
+                return FilterChip(
+                  label: Text(c.labelFor(s.code)),
+                  selected: isMuted,
+                  showCheckmark: false,
+                  avatar: Icon(
+                    isMuted ? Icons.visibility_off : Icons.visibility,
+                    size: 16,
+                    color: isMuted ? pal.warning : pal.textSecondary,
+                  ),
+                  backgroundColor: pal.surface,
+                  selectedColor: pal.warning.withValues(alpha: 0.18),
+                  labelStyle: TextStyle(
+                    color: isMuted ? pal.warning : pal.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (v) async {
+                    final changed = await provider.toggleCategoryMuted(c);
+                    if (!changed && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.muteLastBlocked)),
+                      );
+                    }
+                  },
+                );
+              })
+              .toList(),
         ),
       ],
     );
@@ -1052,9 +1178,7 @@ class _CustomCategoriesSection extends StatelessWidget {
                 title: Text(s.customCategoriesAdd),
                 content: TextField(
                   controller: ctrl,
-                  decoration: InputDecoration(
-                    hintText: s.categoryNameHint,
-                  ),
+                  decoration: InputDecoration(hintText: s.categoryNameHint),
                 ),
                 actions: [
                   TextButton(
@@ -1115,9 +1239,9 @@ class _BackupSection extends StatelessWidget {
                   final text = await provider.exportBackup();
                   await Clipboard.setData(ClipboardData(text: text));
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(s.backupCopied)),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.backupCopied)));
                   }
                 },
                 icon: const Icon(Icons.upload_outlined, size: 18),
@@ -1211,10 +1335,7 @@ class _ProfileStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            color: pal.textSecondary,
-            fontSize: 10,
-          ),
+          style: TextStyle(color: pal.textSecondary, fontSize: 10),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1259,9 +1380,7 @@ class _RankRow extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            next == null
-                ? s.rankMaxed
-                : s.rankToNext(next),
+            next == null ? s.rankMaxed : s.rankToNext(next),
             style: TextStyle(color: pal.textSecondary, fontSize: 11),
           ),
         ],
@@ -1303,7 +1422,9 @@ class _ThemeChip extends StatelessWidget {
                 : pal.surfaceElevated,
             borderRadius: BorderRadius.circular(AppKit.rPill),
             border: Border.all(
-              color: selected ? pal.accent : pal.textSecondary.withValues(alpha: 0.25),
+              color: selected
+                  ? pal.accent
+                  : pal.textSecondary.withValues(alpha: 0.25),
             ),
           ),
           child: Text(

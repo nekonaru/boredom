@@ -170,6 +170,26 @@ class BoredomProvider extends ChangeNotifier {
   int reminderHour = 19;
   int reminderMinute = 0;
 
+  /// Quiet hours suppress the reminder inside a window such as 22:00 to 07:00.
+  /// Minutes since midnight, so the window can wrap past midnight.
+  bool quietEnabled = false;
+  int quietStart = 22 * 60;
+  int quietEnd = 7 * 60;
+
+  /// Last time a backup was exported from this device, shown as a gentle
+  /// age banner. Null until the first export.
+  DateTime? lastBackupAt;
+
+  /// True when [minuteOfDay] falls inside the quiet window. Handles a window
+  /// that wraps midnight (start greater than end).
+  bool isQuietAt(int minuteOfDay) {
+    if (!quietEnabled) return false;
+    if (quietStart == quietEnd) return false;
+    return quietStart < quietEnd
+        ? minuteOfDay >= quietStart && minuteOfDay < quietEnd
+        : minuteOfDay >= quietStart || minuteOfDay < quietEnd;
+  }
+
   // Undo snapshot of the last completion (cleared after the window ends
   // or once undo is used).
   UserProgress? _undoProgress;
@@ -266,6 +286,10 @@ class BoredomProvider extends ChangeNotifier {
       storage.loadUndoMinutes(),
       storage.loadCoachmarks(),
       storage.loadShowCollectionTab(),
+      storage.loadQuietEnabled(),
+      storage.loadQuietStart(),
+      storage.loadQuietEnd(),
+      storage.loadLastBackupAt(),
     ]);
     progress = results[0] as UserProgress;
     history = results[1] as List<CompletedMission>;
@@ -296,6 +320,10 @@ class BoredomProvider extends ChangeNotifier {
     }
     seenCoachmarks = results[23] as Set<String>;
     showCollectionTab = (results[24] as bool?) ?? false;
+    quietEnabled = results[25] as bool;
+    quietStart = results[26] as int;
+    quietEnd = results[27] as int;
+    lastBackupAt = results[28] as DateTime?;
     if (loadedMood != null) {
       defaultMood = Mood.values.firstWhere(
         (m) => m.name == loadedMood,
@@ -344,8 +372,9 @@ class BoredomProvider extends ChangeNotifier {
     await storage.saveProgress(progress);
     loadError = null;
 
-    // Notifications are opt-in: only (re)schedule when already enabled.
-    if (reminderEnabled) {
+    // Notifications are opt-in: only (re)schedule when already enabled and
+    // outside quiet hours.
+    if (reminderEnabled && !isQuietAt(reminderHour * 60 + reminderMinute)) {
       await ReminderService.instance.scheduleDaily(
         reminderHour,
         reminderMinute,
@@ -1005,25 +1034,26 @@ class BoredomProvider extends ChangeNotifier {
       ...PreferenceMemory.heavilySkippedIds(history),
     };
     Mission pick(Set<String> skip) => MissionService.generate(
-          MissionFilter(
-            mood: selectedMood,
-            timeBudget: TimeBudget.fifteenMin,
-            location: selectedLocation,
-            energy: selectedEnergy,
-          ),
-          excludeIds: {...excluded, ...skip},
-          categoryCounts: progress.categoryCounts,
-          excludeCategories: mutedCategories,
-          now: DateTime.now(),
-        );
+      MissionFilter(
+        mood: selectedMood,
+        timeBudget: TimeBudget.fifteenMin,
+        location: selectedLocation,
+        energy: selectedEnergy,
+      ),
+      excludeIds: {...excluded, ...skip},
+      categoryCounts: progress.categoryCounts,
+      excludeCategories: mutedCategories,
+      now: DateTime.now(),
+    );
     final first = pick(const {});
     var second = pick({first.id});
     if (second.id == first.id) {
       // The pool was exhausted and the generator fell back to an excluded
       // mission. Showing the same card twice would be worse than a random
       // alternative, so pick any other catalog mission.
-      final alternatives =
-          MissionCatalog.all.where((m) => m.id != first.id).toList();
+      final alternatives = MissionCatalog.all
+          .where((m) => m.id != first.id)
+          .toList();
       if (alternatives.isNotEmpty) {
         second = alternatives[_random.nextInt(alternatives.length)];
       }
@@ -1328,11 +1358,14 @@ class BoredomProvider extends ChangeNotifier {
         notifyListeners();
         return false;
       }
-      await ReminderService.instance.scheduleDaily(
-        h,
-        m,
-        code: LanguageProvider.instance.code,
-      );
+      // Quiet hours win over the chosen time: no ping at night.
+      if (!isQuietAt(h * 60 + m)) {
+        await ReminderService.instance.scheduleDaily(
+          h,
+          m,
+          code: LanguageProvider.instance.code,
+        );
+      }
       if (streakAtRisk) {
         await ReminderService.instance.scheduleStreakRisk(
           code: LanguageProvider.instance.code,
@@ -1359,6 +1392,32 @@ class BoredomProvider extends ChangeNotifier {
     return setReminder(reminderEnabled, hour: hour, minute: minute);
   }
 
+  /// Updates quiet hours and re-applies the schedule immediately: a window
+  /// that now covers the reminder time cancels it, and one that no longer
+  /// does brings it back.
+  Future<void> setQuietHours({bool? enabled, int? start, int? end}) async {
+    quietEnabled = enabled ?? quietEnabled;
+    quietStart = (start ?? quietStart).clamp(0, 1439);
+    quietEnd = (end ?? quietEnd).clamp(0, 1439);
+    await StorageService.instance.saveQuietHours(
+      enabled: quietEnabled,
+      start: quietStart,
+      end: quietEnd,
+    );
+    if (reminderEnabled) {
+      if (isQuietAt(reminderHour * 60 + reminderMinute)) {
+        await ReminderService.instance.cancelDaily();
+      } else {
+        await ReminderService.instance.scheduleDaily(
+          reminderHour,
+          reminderMinute,
+          code: LanguageProvider.instance.code,
+        );
+      }
+    }
+    notifyListeners();
+  }
+
   /// Re-creates the scheduled reminder in the new language. Android channel
   /// labels are immutable, so the language switch needs a reschedule into
   /// the new channel. No-op when reminders are off.
@@ -1368,6 +1427,7 @@ class BoredomProvider extends ChangeNotifier {
     await ReminderService.instance.cancelDaily();
     // The one-shot nudge would otherwise stay queued in the old language.
     await ReminderService.instance.cancelStreakRisk();
+    if (isQuietAt(reminderHour * 60 + reminderMinute)) return;
     await ReminderService.instance.scheduleDaily(
       reminderHour,
       reminderMinute,
@@ -1966,6 +2026,9 @@ class BoredomProvider extends ChangeNotifier {
         'enabled': reminderEnabled,
         'hour': reminderHour,
         'minute': reminderMinute,
+        'quietEnabled': quietEnabled,
+        'quietStart': quietStart,
+        'quietEnd': quietEnd,
       },
       // These were previously only on device, so a phone switch lost them.
       'settings': {
@@ -1979,6 +2042,9 @@ class BoredomProvider extends ChangeNotifier {
         'showCollectionTab': showCollectionTab,
       },
     };
+    // Record the export so Home can show a gentle age banner later.
+    lastBackupAt = DateTime.now();
+    await StorageService.instance.saveLastBackupAt(lastBackupAt!);
     return _encodeJson(data);
   }
 
@@ -2153,12 +2219,23 @@ class BoredomProvider extends ChangeNotifier {
         final safeHour = h.clamp(0, 23);
         final safeMinute = mi.clamp(0, 59);
         final wantEnabled = rm['enabled'] == true;
+        quietEnabled = rm['quietEnabled'] == true;
+        quietStart = ((rm['quietStart'] as num?)?.toInt() ?? 22 * 60).clamp(
+          0,
+          1439,
+        );
+        quietEnd = ((rm['quietEnd'] as num?)?.toInt() ?? 7 * 60).clamp(0, 1439);
+        await storage.saveQuietHours(
+          enabled: quietEnabled,
+          start: quietStart,
+          end: quietEnd,
+        );
         await storage.saveReminder(
           enabled: wantEnabled,
           hour: safeHour,
           minute: safeMinute,
         );
-        if (wantEnabled) {
+        if (wantEnabled && !isQuietAt(safeHour * 60 + safeMinute)) {
           await ReminderService.instance.scheduleDaily(
             safeHour,
             safeMinute,

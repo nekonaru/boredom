@@ -1,5 +1,18 @@
 # Changelog
 
+## v8.2.0
+
+Reminders get quieter and your data gets a safety net you can see.
+
+## New features
+
+- **Quiet hours.** Set a window, even one that wraps midnight, where the reminder stays silent, and the schedule updates the moment you change it.
+- **Backup age banner.** Home gently reminds you when the last backup is a month old, with a shortcut to Profile.
+
+## Improvements
+
+- **Quiet hours in backups.** The window travels with your settings, so a new phone keeps the same peace.
+
 ## v8.1.0
 
 Your record starts giving something back: memories, a daily question, bests and a shareable Wrapped.
