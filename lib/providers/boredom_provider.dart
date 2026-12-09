@@ -28,6 +28,12 @@ import '../services/mission_guide.dart';
 import 'language_provider.dart';
 
 const int kMaxRerollsPerDay = 3;
+
+/// Reads an int from untrusted backup JSON without ever throwing: a wrong
+/// type falls back to the default. A throw mid-import would leave the data
+/// half applied.
+int _intFrom(Object? value, int fallback) =>
+    value is num ? value.toInt() : fallback;
 final math.Random _random = math.Random();
 
 /// Only three achievements can be pinned to the top of the list.
@@ -2214,17 +2220,14 @@ class BoredomProvider extends ChangeNotifier {
         reminderHour = 19;
         reminderMinute = 0;
       } else {
-        final h = (rm['hour'] as num?)?.toInt() ?? 19;
-        final mi = (rm['minute'] as num?)?.toInt() ?? 0;
+        final h = _intFrom(rm['hour'], 19);
+        final mi = _intFrom(rm['minute'], 0);
         final safeHour = h.clamp(0, 23);
         final safeMinute = mi.clamp(0, 59);
         final wantEnabled = rm['enabled'] == true;
         quietEnabled = rm['quietEnabled'] == true;
-        quietStart = ((rm['quietStart'] as num?)?.toInt() ?? 22 * 60).clamp(
-          0,
-          1439,
-        );
-        quietEnd = ((rm['quietEnd'] as num?)?.toInt() ?? 7 * 60).clamp(0, 1439);
+        quietStart = _intFrom(rm['quietStart'], 22 * 60).clamp(0, 1439);
+        quietEnd = _intFrom(rm['quietEnd'], 7 * 60).clamp(0, 1439);
         await storage.saveQuietHours(
           enabled: quietEnabled,
           start: quietStart,
@@ -2280,7 +2283,9 @@ class BoredomProvider extends ChangeNotifier {
         await storage.saveDefaultTime(defaultTime.name);
         await storage.saveDefaultLocation(defaultLocation.name);
         await storage.saveDefaultEnergy(defaultEnergy.name);
-        final restoredUndo = (settings['undoMinutes'] as num?)?.toInt();
+        final restoredUndo = settings['undoMinutes'] is num
+            ? (settings['undoMinutes'] as num).toInt()
+            : null;
         if (restoredUndo != null) {
           undoWindow = Duration(minutes: restoredUndo.clamp(1, 30));
           await storage.saveUndoMinutes(restoredUndo.clamp(1, 30));
