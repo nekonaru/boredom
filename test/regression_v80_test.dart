@@ -93,6 +93,26 @@ void main() {
       }
     });
 
+    test('the two options are always distinct across every filter combo',
+        () async {
+      final p = await makeProvider();
+      for (final mood in Mood.values) {
+        for (final location in LocationType.values) {
+          for (final energy in EnergyLevel.values) {
+            p.setMood(mood);
+            p.setLocation(location);
+            p.setEnergy(energy);
+            final options = p.wouldYouRatherOptions();
+            expect(
+              options[0].id,
+              isNot(options[1].id),
+              reason: 'duplicate for $mood/$location/$energy',
+            );
+          }
+        }
+      }
+    });
+
     test('startChosen refuses while a mission is active', () async {
       final p = await makeProvider();
       final mission = p.wouldYouRatherOptions().first;
