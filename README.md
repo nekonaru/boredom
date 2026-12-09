@@ -59,6 +59,11 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Focus mode** | Full-screen timer for the active mission with a progress ring, pause and resume |
 | **Swipe shortcuts** | Swipe right to accept and left to reroll in the mission sheet |
 | **Session plan** | Queue up to three short missions for the next hour in the Plan deck |
+| **On this day** | Resurfaces completions from the same day a week, a month or a year ago |
+| **Daily question** | One bilingual reflection prompt per day, saved to your journal |
+| **Personal bests** | Longest streak, busiest day and favourite hour in one card |
+| **Mood insight** | The category that most often leaves you in a great mood |
+| **Boredom Wrapped** | A shareable year view of real things, top category and rank |
 | **Which one chooser** | Pick between two missions when you cannot decide |
 | **Progressive Home** | Advanced sections appear after five real wins or on demand, so the first screen stays focused |
 | **Focused onboarding** | Three steps state the benefit, ask one preference and offer the reminder, then hand off to a real mission |

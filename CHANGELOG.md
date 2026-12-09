@@ -1,5 +1,17 @@
 # Changelog
 
+## v8.1.0
+
+Your record starts giving something back: memories, a daily question, bests and a shareable Wrapped.
+
+## New features
+
+- **On this day.** Completions from the same day a week, a month or a year ago resurface on Home.
+- **Daily question.** One bilingual reflection prompt per day, answered in a line and saved to your journal.
+- **Personal bests.** Longest streak, busiest day and favourite hour in one Stats card.
+- **Mood insight.** The category that most often leaves you in a great mood, from your own journal.
+- **Boredom Wrapped.** A short year view of real things, top category and rank, shareable as text.
+
 ## v8.0.0
 
 Doing the mission gets the focus it deserves, and picking one gets easier.

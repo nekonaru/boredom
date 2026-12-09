@@ -133,9 +133,11 @@ class _JournalSheetState extends State<_JournalSheet> {
                     return _JournalCard(
                       entry: entry,
                       provider: provider,
-                      missionTitle:
-                          provider.missionById(entry.missionId)?.title ??
-                          entry.missionId,
+                      missionTitle: entry.missionId.startsWith('prompt:')
+                          // Answers to the daily question have no mission.
+                          ? s.dailyPromptTitle
+                          : provider.missionById(entry.missionId)?.title ??
+                                entry.missionId,
                     );
                   },
                 ),

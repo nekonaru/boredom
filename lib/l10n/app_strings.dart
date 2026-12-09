@@ -376,19 +376,51 @@ class AppStrings {
   String get focusBack => _pick('Back to the mission', 'Kembali ke misi');
   String get planTitle => _pick('Session plan', 'Rencana sesi');
   String get planDesc => _pick(
-        'Up to three short missions for the next hour.',
-        'Hingga tiga misi pendek untuk satu jam ke depan.',
-      );
+    'Up to three short missions for the next hour.',
+    'Hingga tiga misi pendek untuk satu jam ke depan.',
+  );
   String get planCreate => _pick('Plan my hour', 'Rencanakan satu jam');
   String get planEmpty => _pick('No plan yet.', 'Belum ada rencana.');
   String planReady(int count) =>
       _pick('$count missions ready.', '$count misi siap.');
   String get ratherTitle => _pick('Which one?', 'Pilih mana?');
   String get ratherDesc => _pick(
-        'Two missions. Pick the one you would actually do.',
-        'Dua misi. Pilih yang benar-benar akan kamu lakukan.',
-      );
+    'Two missions. Pick the one you would actually do.',
+    'Dua misi. Pilih yang benar-benar akan kamu lakukan.',
+  );
   String get ratherPick => _pick('Do this one', 'Lakukan ini');
+
+  // v8.1: memory and meaning.
+  String get onThisDayTitle => _pick('On this day', 'Hari ini di masa lalu');
+  String memoryAgo(int days) => days >= 365
+      ? _pick('1 year ago', '1 tahun lalu')
+      : _pick('$days days ago', '$days hari lalu');
+  String get moodInsightTitle =>
+      _pick('What lifts your mood', 'Apa yang mengangkat suasana hatimu');
+  String moodInsightDesc(String category) => _pick(
+    'Missions like $category most often leave you in a great mood.',
+    'Misi seperti $category paling sering membuatmu merasa bagus.',
+  );
+  String get dailyPromptTitle => _pick('Daily question', 'Pertanyaan harian');
+  String get personalBestsTitle => _pick('Personal bests', 'Rekor pribadi');
+  String get bestLongestStreak => _pick('Longest streak', 'Streak terpanjang');
+  String get bestBusiestDay => _pick('Busiest day', 'Hari tersibuk');
+  String get bestHour => _pick('Favourite hour', 'Jam favorit');
+  String get wrappedTitle =>
+      _pick('Your Boredom Wrapped', 'Wrapped Boredom-mu');
+  String get wrappedOpen => _pick('Open Wrapped', 'Buka Wrapped');
+  String get wrappedShare => _pick('Share Wrapped', 'Bagikan Wrapped');
+  String get wrappedNoData => _pick(
+    'Finish a mission to start your Wrapped.',
+    'Selesaikan satu misi untuk memulai Wrapped-mu.',
+  );
+  String wrappedRealThings(int count) =>
+      _pick('$count real things done', '$count hal nyata dikerjakan');
+  String get wrappedTopCategory => _pick('Top category', 'Kategori teratas');
+  String wrappedText(int real, String category, String rank) => _pick(
+    'My Boredom Wrapped: $real real things, top category $category, rank $rank.',
+    'Wrapped Boredom-ku: $real hal nyata, kategori teratas $category, peringkat $rank.',
+  );
 
   // v7.1: meaning from the record.
   String memoryCategory(String category) => _pick(
