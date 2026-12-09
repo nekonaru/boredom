@@ -1017,7 +1017,17 @@ class BoredomProvider extends ChangeNotifier {
           now: DateTime.now(),
         );
     final first = pick(const {});
-    final second = pick({first.id});
+    var second = pick({first.id});
+    if (second.id == first.id) {
+      // The pool was exhausted and the generator fell back to an excluded
+      // mission. Showing the same card twice would be worse than a random
+      // alternative, so pick any other catalog mission.
+      final alternatives =
+          MissionCatalog.all.where((m) => m.id != first.id).toList();
+      if (alternatives.isNotEmpty) {
+        second = alternatives[_random.nextInt(alternatives.length)];
+      }
+    }
     return [first, second];
   }
 
