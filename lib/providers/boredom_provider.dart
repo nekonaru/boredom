@@ -933,6 +933,94 @@ class BoredomProvider extends ChangeNotifier {
   /// challenge or custom mission that never asked for it.
   void restoreMoodMarker() => moodBeforeRoll = selectedMood.name;
 
+  /// Deck that holds the session plan for the next hour.
+  static const String kPlanDeckId = 'plan';
+
+  /// Fills the Plan deck up to [size] short missions. Reuses saved missions
+  /// and the normal generator guards, so nothing new is persisted beyond the
+  /// deck entries the inbox already understands.
+  Future<int> planBlock({int size = 3}) async {
+    final room = size - savedInDeck(kPlanDeckId).length;
+    if (room <= 0) return 0;
+    final taken = savedMissions.map((m) => m.missionId).toSet();
+    var added = 0;
+    for (var i = 0; i < room; i++) {
+      final mission = MissionService.generate(
+        MissionFilter(
+          mood: selectedMood,
+          timeBudget: TimeBudget.fifteenMin,
+          location: selectedLocation,
+          energy: selectedEnergy,
+        ),
+        excludeIds: {
+          ...recentMissionIds,
+          ...dislikedIds,
+          ...taken,
+          ...PreferenceMemory.heavilySkippedIds(history),
+        },
+        categoryCounts: progress.categoryCounts,
+        excludeCategories: mutedCategories,
+        now: DateTime.now(),
+      );
+      if (!taken.add(mission.id)) continue;
+      savedMissions = [
+        ...savedMissions,
+        SavedMission(
+          missionId: mission.id,
+          savedAt: DateTime.now(),
+          deckId: kPlanDeckId,
+        ),
+      ];
+      added++;
+    }
+    if (added > 0) {
+      await StorageService.instance.saveSavedMissions(savedMissions);
+      notifyListeners();
+    }
+    return added;
+  }
+
+  /// Starts a specific mission as the active one. Used by the two-mission
+  /// chooser, which has already picked the mission for the user.
+  Mission? startChosen(Mission mission) {
+    if (currentMission != null) return null;
+    _missionCounter++;
+    moodBeforeRoll = selectedMood.name;
+    currentMission = MissionInstance(
+      mission: mission,
+      missionNumber: _missionCounter,
+      isChaos: false,
+    );
+    _resetSteps();
+    notifyListeners();
+    return mission;
+  }
+
+  /// Two distinct short missions for the "would you rather" chooser.
+  /// Same generator guards as a normal roll.
+  List<Mission> wouldYouRatherOptions() {
+    final excluded = {
+      ...recentMissionIds,
+      ...dislikedIds,
+      ...PreferenceMemory.heavilySkippedIds(history),
+    };
+    Mission pick(Set<String> skip) => MissionService.generate(
+          MissionFilter(
+            mood: selectedMood,
+            timeBudget: TimeBudget.fifteenMin,
+            location: selectedLocation,
+            energy: selectedEnergy,
+          ),
+          excludeIds: {...excluded, ...skip},
+          categoryCounts: progress.categoryCounts,
+          excludeCategories: mutedCategories,
+          now: DateTime.now(),
+        );
+    final first = pick(const {});
+    final second = pick({first.id});
+    return [first, second];
+  }
+
   /// Starts a short mission for the 60-second flow. It deliberately does not
   /// touch the saved filter selection: the check-in is a one-off choice, and
   /// silently rewriting the user's Home filters would be a surprise.

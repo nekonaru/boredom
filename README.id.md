@@ -57,6 +57,10 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 |-------|-----------|
 | **Generator misi** | Misi acak dari katalog 85 misi, disesuaikan dengan mood, waktu, lokasi, energi, dan kesulitan, diberi bobot ke kategori yang paling jarang dimainkan, dengan misi musiman dan fallback cerdas sehingga kamu selalu dapat satu |
 | **Alur 60 detik** | Pilih perasaanmu, dapatkan satu misi pendek, mulai timer bila mau, dan konfirmasi dengan satu ketukan |
+| **Mode fokus** | Timer layar penuh untuk misi aktif dengan cincin progres, jeda, dan lanjutkan |
+| **Swipe pintas** | Geser kanan untuk menerima dan kiri untuk ganti ide di mission sheet |
+| **Rencana sesi** | Antrekan hingga tiga misi pendek untuk satu jam ke depan di deck Plan |
+| **Pilih mana** | Pilih di antara dua misi saat kamu ragu |
 | **Beranda bertahap** | Bagian lanjutan muncul setelah lima kemenangan nyata atau saat diminta, jadi layar pertama tetap fokus |
 | **Onboarding fokus** | Tiga langkah yang menyebut manfaat, menanyakan satu preferensi dan menawarkan pengingat, lalu menyerahkan ke misi sungguhan |
 | **Renungan setelah aksi** | Satu pertanyaan setelah selesai menanyakan perasaanmu, dengan catatan opsional yang tersimpan di jurnal |

@@ -1,5 +1,17 @@
 # Changelog
 
+## v8.0.0
+
+Doing the mission gets the focus it deserves, and picking one gets easier.
+
+## New features
+
+- **Focus mode.** A full-screen timer for the active mission with a progress ring, start, pause and resume, and one-tap completion.
+- **Card reveal.** The mission card settles in with a short scale and fade instead of snapping.
+- **Swipe shortcuts.** Swipe right to accept and left to reroll in the mission sheet, with the buttons still there.
+- **Session plan.** Queue up to three short missions for the next hour in the Plan deck, then start them one by one.
+- **Which one chooser.** Two missions side by side when you cannot decide, and the one you pick starts immediately.
+
 ## v7.3.0
 
 The redesign wave closes with a signature hero and a layout that holds up on tablets.

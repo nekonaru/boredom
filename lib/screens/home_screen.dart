@@ -19,6 +19,8 @@ import '../widgets/mission_sheet.dart';
 import '../widgets/quick_find.dart';
 import '../widgets/coachmark.dart';
 import '../widgets/micro_action_sheet.dart';
+import '../widgets/plan_block_card.dart';
+import '../widgets/would_you_rather.dart';
 import '../widgets/accessible.dart';
 import '../widgets/daily_challenge_card.dart';
 import '../widgets/weekly_summary.dart';
@@ -428,7 +430,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                 // The first minute: one clear action before anything else.
                 _MicroHero(onOpen: () => _openMicroAction(context, s, actions)),
-                const SizedBox(height: AppKit.lg),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final started = await showWouldYouRather(context);
+                      if (!context.mounted || started != true) return;
+                      await showMissionSheet(context);
+                      if (context.mounted) {
+                        _handleCompletion(context, s, actions);
+                      }
+                    },
+                    icon: const Icon(Icons.compare_arrows, size: 18),
+                    label: Text(s.ratherTitle),
+                  ),
+                ),
+                const SizedBox(height: AppKit.md),
 
                 // Quick-stats row: streak, freeze tokens, this week - combined
                 // into one card so the screen doesn't feel like a wall of data.
@@ -510,6 +526,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   const RitualCard(),
                   const SizedBox(height: AppKit.md),
                   const WeeklyChallengeCard(),
+                  const SizedBox(height: AppKit.md),
+                  const PlanBlockCard(),
                   const SizedBox(height: AppKit.xl),
 
                   // Filters - collapsed into one expandable card so the screen
