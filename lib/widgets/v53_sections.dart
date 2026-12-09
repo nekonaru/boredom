@@ -63,9 +63,9 @@ class WeeklyChallengeCard extends StatelessWidget {
               final ok = await actions.rollFromCategory(challenge.category);
               if (ok && context.mounted) {
                 // Sheet is opened by Home through the same provider state.
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(s.insightRollAction)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(s.insightRollAction)));
               }
             },
             style: FilledButton.styleFrom(
@@ -139,9 +139,7 @@ class BingoCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
-    final card = context.select<BoredomProvider, BingoCard>(
-      (p) => p.bingoCard,
-    );
+    final card = context.select<BoredomProvider, BingoCard>((p) => p.bingoCard);
     return AppKit.card(
       color: pal.surface,
       padding: const EdgeInsets.all(AppKit.lg),
@@ -192,8 +190,9 @@ class BingoCardWidget extends StatelessWidget {
                   style: TextStyle(
                     color: cell.marked ? pal.accent : pal.textSecondary,
                     fontSize: AppKit.fsCaption,
-                    fontWeight:
-                        cell.marked ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: cell.marked
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                   ),
                 ),
               );
@@ -202,20 +201,29 @@ class BingoCardWidget extends StatelessWidget {
           const SizedBox(height: AppKit.sm),
           Text(
             '${card.completedLines}/8',
-            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: AppKit.fsCaption,
+            ),
           ),
           const SizedBox(height: AppKit.xs),
           // Days remaining in the current week, Monday start, today included.
           Text(
             s.bingoDaysLeft(8 - DateTime.now().weekday),
-            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: AppKit.fsCaption,
+            ),
           ),
           if (card.completedLines < 8)
             Padding(
               padding: const EdgeInsets.only(top: AppKit.xs),
               child: Text(
                 s.bingoNextLine(card.completedLines, 8),
-                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+                style: TextStyle(
+                  color: pal.textSecondary,
+                  fontSize: AppKit.fsCaption,
+                ),
               ),
             ),
         ],
@@ -291,7 +299,7 @@ class CategoryMasteryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Lv.$level',
+                    'Lv.$level · ${s.masteryTitle(level)}',
                     style: TextStyle(
                       color: pal.accent,
                       fontSize: 12,

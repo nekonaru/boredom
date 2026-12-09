@@ -381,6 +381,18 @@ class AppStrings {
   );
   String get planCreate => _pick('Plan my hour', 'Rencanakan satu jam');
   String get planEmpty => _pick('No plan yet.', 'Belum ada rencana.');
+  String masteryTitle(int level) {
+    const en = ['Curious', 'Explorer', 'Regular', 'Specialist', 'Master'];
+    const id = ['Penasaran', 'Penjelajah', 'Rutin', 'Spesialis', 'Ahli'];
+    final i = level.clamp(1, 5) - 1;
+    return _pick(en[i], id[i]);
+  }
+
+  String get radarTitle => _pick('Category shape', 'Bentuk kategori');
+  String get radarDesc => _pick(
+    'Your six strongest categories, normalized.',
+    'Enam kategori terkuatmu, dinormalisasi.',
+  );
   String planReady(int count) =>
       _pick('$count missions ready.', '$count misi siap.');
   String get ratherTitle => _pick('Which one?', 'Pilih mana?');

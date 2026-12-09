@@ -11,6 +11,7 @@ import '../widgets/streak_calendar_month.dart';
 import '../utils/app_theme.dart';
 import '../widgets/kit.dart';
 import '../widgets/accessible.dart';
+import '../widgets/category_radar.dart';
 import '../widgets/activity_heatmap.dart';
 import '../widgets/follow_through_ring.dart';
 import '../widgets/v53_sections.dart';
@@ -251,6 +252,8 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(height: AppKit.xl),
             const CategoryMasteryCard(),
             const SizedBox(height: AppKit.xl),
+            CategoryRadar(counts: categoryCounts),
+            const SizedBox(height: AppKit.md),
             const PersonalBestsCard(),
             const SizedBox(height: AppKit.md),
             const MoodInsightCard(),
