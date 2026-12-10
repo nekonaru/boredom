@@ -165,6 +165,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Umpan balik haptic** | Getaran kecil saat mengetuk dan menyelesaikan misi, bisa dimatikan |
 | **Kontrol aksesibel** | Setiap tombol ikon punya label pembaca layar dan area sentuh 44x44, serta petunjuk sekali pakai |
 | **Skala font sistem** | Mengikuti pengaturan ukuran teks Android dan mengalikannya dengan pilihan di aplikasi |
+| **Kontras terukur** | Setiap warna teks, surface, dan accent diperiksa terhadap rasio WCAG lewat test |
+| **Celebration berantre** | Momen XP, level up, dan achievement diputar bergantian |
 | **Predictive back** | Gestur back Android beranimasi mengikuti sistem |
 | **Lokalisasi lengkap** | Semua teks mengikuti bahasa yang dipilih, dijaga audit otomatis |
 | **Token desain** | Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit bersama |

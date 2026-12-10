@@ -6,11 +6,41 @@ import '../providers/theme_provider.dart';
 import '../utils/app_theme.dart';
 import 'kit.dart';
 
+/// One queued celebration, with everything resolved at call time so the
+/// overlay does not depend on a context that may be gone by the time it runs.
+class _PendingCelebration {
+  final OverlayState overlay;
+  final String emoji;
+  final String title;
+  final String? subtitle;
+  final Color? accent;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Duration duration;
+
+  const _PendingCelebration({
+    required this.overlay,
+    required this.emoji,
+    required this.title,
+    this.subtitle,
+    this.accent,
+    this.actionLabel,
+    this.onAction,
+    required this.duration,
+  });
+}
+
+final List<_PendingCelebration> _celebrationQueue = [];
+bool _celebrationShowing = false;
+
 /// Shows a brief celebratory overlay: a confetti burst behind a card that
 /// pops in, lingers, and fades out. Used for mission completion and
 /// achievement unlocks so a win feels like a win instead of a plain
 /// snackbar. Safe to call from a button handler; the overlay sits above
 /// every route (including modal sheets) and dismisses itself.
+///
+/// Calls are queued, so an XP celebration followed by a level-up shows one
+/// after the other instead of two cards and two confetti bursts stacked.
 void showCelebration(
   BuildContext context, {
   required String emoji,
@@ -21,10 +51,9 @@ void showCelebration(
   VoidCallback? onAction,
   Duration duration = const Duration(milliseconds: 2600),
 }) {
-  final overlay = Overlay.of(context, rootOverlay: true);
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (_) => _CelebrationOverlay(
+  _celebrationQueue.add(
+    _PendingCelebration(
+      overlay: Overlay.of(context, rootOverlay: true),
       emoji: emoji,
       title: title,
       subtitle: subtitle,
@@ -32,10 +61,41 @@ void showCelebration(
       actionLabel: actionLabel,
       onAction: onAction,
       duration: duration,
-      onDismissed: () => entry.remove(),
     ),
   );
-  overlay.insert(entry);
+  _showNextCelebration();
+}
+
+/// Test only: a disposed overlay can leave the queue stuck between widget
+/// tests, so tests clear it explicitly.
+@visibleForTesting
+void resetCelebrationsForTest() {
+  _celebrationQueue.clear();
+  _celebrationShowing = false;
+}
+
+void _showNextCelebration() {
+  if (_celebrationShowing || _celebrationQueue.isEmpty) return;
+  _celebrationShowing = true;
+  final next = _celebrationQueue.removeAt(0);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _CelebrationOverlay(
+      emoji: next.emoji,
+      title: next.title,
+      subtitle: next.subtitle,
+      accent: next.accent,
+      actionLabel: next.actionLabel,
+      onAction: next.onAction,
+      duration: next.duration,
+      onDismissed: () {
+        entry.remove();
+        _celebrationShowing = false;
+        _showNextCelebration();
+      },
+    ),
+  );
+  next.overlay.insert(entry);
 }
 
 /// One confetti piece. Parameters are fixed at construction so the burst
@@ -92,7 +152,8 @@ class _ConfettiPainter extends CustomPainter {
     for (final p in particles) {
       final travel = progress * p.speed;
       final dx = math.cos(p.angle) * travel * size.width * 0.62;
-      final dy = math.sin(p.angle) * travel * size.height * 0.62 +
+      final dy =
+          math.sin(p.angle) * travel * size.height * 0.62 +
           travel * travel * size.height * 0.9;
       final pos = origin + Offset(dx, dy);
       final paint = Paint()

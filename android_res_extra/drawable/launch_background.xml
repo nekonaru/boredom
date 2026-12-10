@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#132140" />
+    <!-- Matches the app background so the handoff into Flutter does not
+         flash a different color. -->
+    <item android:drawable="#101015" />
 </layer-list>

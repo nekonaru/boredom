@@ -1,5 +1,21 @@
 # Changelog
 
+## v9.0.0
+
+Bahasa visual kini diukur, bukan hanya dipilih, dan celebration berbaris rapi alih-alih menumpuk.
+
+## Fitur baru
+
+- **Audit kontras.** Test menghitung rasio WCAG untuk setiap warna teks, surface, dan accent, lalu palette diperbaiki di titik yang gagal.
+- **Teks accent yang terbaca.** Teks berwarna accent kini memakai nada turunan yang mencapai 4.5:1, dan label tombol memilih yang lebih kuat antara hitam atau putih.
+- **Accent tema terang lebih pekat.** Di atas putih, warna brand digelapkan secukupnya agar tetap terlihat sebagai grafis.
+- **Antrean celebration.** Momen XP, level up, dan achievement diputar bergantian, bukan menumpuk dua kartu dan dua konfeti.
+
+## Peningkatan
+
+- **Orb hidup.** Hero bernapas pelan dan menekan saat disentuh, keduanya berhenti saat reduce motion.
+- **Splash senada.** Latar peluncuran Android memakai latar aplikasi, tanpa kilasan warna saat dibuka.
+
 ## v8.4.0
 
 Audit membuat aplikasi berperilaku lebih native seperti aplikasi Android dan memastikan setiap penulisan aman.

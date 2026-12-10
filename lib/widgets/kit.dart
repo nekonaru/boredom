@@ -127,7 +127,10 @@ class AppKit {
         onPressed: loading ? null : () => onPressed?.call(),
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? pal.accent,
-          foregroundColor: Colors.white,
+          // Computed, not hardcoded white: on a bright accent white fails.
+          foregroundColor: backgroundColor != null
+              ? Colors.white
+              : pal.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(rPill),
           ),
