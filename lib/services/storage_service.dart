@@ -194,8 +194,10 @@ class StorageService {
     try {
       final list = jsonDecode(raw) as List;
       return list
-          .map((e) => WishItem.fromJson(Map<String, dynamic>.from(e as Map)))
-          .where((w) => w.text.isNotEmpty)
+          .whereType<Map>()
+          .map((e) => WishItem.fromJson(Map<String, dynamic>.from(e)))
+          .where((w) => w.id.isNotEmpty && w.text.isNotEmpty)
+          .take(100)
           .toList();
     } catch (_) {
       return [];

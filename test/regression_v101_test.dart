@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:boredom/models/journal_entry.dart';
+import 'package:boredom/models/wish_item.dart';
 import 'package:boredom/providers/boredom_provider.dart';
 import 'package:boredom/services/storage_service.dart';
 
@@ -23,7 +24,12 @@ void main() {
   group('v10.1 journal tags', () {
     test('write stores tags and an edit without tags keeps them', () async {
       final p = await makeProvider();
-      await p.writeJournal('m1', 'note', JournalMood.great, tags: ['work', 'focus']);
+      await p.writeJournal(
+        'm1',
+        'note',
+        JournalMood.great,
+        tags: ['work', 'focus'],
+      );
       expect(p.journalFor('m1')?.tags, ['work', 'focus']);
 
       await p.writeJournal('m1', 'edited', JournalMood.okay);
@@ -43,6 +49,17 @@ void main() {
       expect(entry.tags, contains('work'));
       expect(entry.tags, isNot(contains('')));
       expect(entry.tags.every((t) => t.length <= 24), isTrue);
+    });
+
+    test('a hostile tags value yields no tags instead of throwing', () {
+      final entry = JournalEntry.fromJson({
+        'missionId': 'm',
+        'note': 'n',
+        'mood': 'great',
+        'writtenAt': DateTime(2026).toIso8601String(),
+        'tags': {'a': 1},
+      });
+      expect(entry.tags, isEmpty);
     });
 
     test('old entries without tags parse as empty', () {
@@ -123,18 +140,34 @@ void main() {
 
     test('hostile backup values are dropped safely', () async {
       final p = await makeProvider();
+      await p.writeJournal('m1', 'real', JournalMood.great);
       final data = jsonDecode(await p.exportBackup()) as Map<String, dynamic>;
       data['wishes'] = [
         {'text': 'ok', 'id': 'a'},
         {'text': '', 'id': 'b'},
+        {'text': 42, 'id': 7},
+        {'text': 'no id'},
         'not-a-map',
         42,
       ];
-      data['pinnedJournal'] = 'not-a-list';
+      // Junk, duplicates and ids with no matching reflection are dropped.
+      data['pinnedJournal'] = [
+        'm1',
+        42,
+        {'x': 1},
+        'unknown',
+        'm1',
+      ];
       final restored = await makeProvider();
       expect(await restored.importBackup(jsonEncode(data)), isTrue);
       expect(restored.wishes.map((w) => w.text), ['ok']);
-      expect(restored.pinnedJournalIds, isEmpty);
+      expect(restored.pinnedJournalIds, {'m1'});
+    });
+
+    test('a wish is capped at the model limit', () async {
+      final p = await makeProvider();
+      await p.addWish('x' * 500);
+      expect(p.wishes.single.text.length, WishItem.maxLength);
     });
   });
 }

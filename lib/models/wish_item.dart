@@ -19,11 +19,23 @@ class WishItem {
     'createdAt': createdAt.toIso8601String(),
   };
 
-  factory WishItem.fromJson(Map<String, dynamic> json) => WishItem(
-    id: json['id'] as String? ?? '',
-    text: (json['text'] as String? ?? '').trim(),
-    createdAt:
-        DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-        DateTime.fromMillisecondsSinceEpoch(0),
-  );
+  /// Longest accepted wish. Kept short because a wish becomes a mission title.
+  static const int maxLength = 120;
+
+  /// Type-safe on purpose: a hostile backup with a number where a string
+  /// belongs yields an empty field, and callers drop empty items, instead of
+  /// rejecting the whole restore.
+  factory WishItem.fromJson(Map<String, dynamic> json) {
+    final rawId = json['id'];
+    final rawText = json['text'];
+    final rawCreated = json['createdAt'];
+    final text = rawText is String ? rawText.trim() : '';
+    return WishItem(
+      id: rawId is String ? rawId : '',
+      text: text.length > maxLength ? text.substring(0, maxLength) : text,
+      createdAt:
+          DateTime.tryParse(rawCreated is String ? rawCreated : '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
 }

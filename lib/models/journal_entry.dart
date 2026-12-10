@@ -22,26 +22,34 @@ class JournalEntry {
   });
 
   Map<String, dynamic> toJson() => {
-        'missionId': missionId,
-        'note': note,
-        'mood': mood.name,
-        'writtenAt': writtenAt.toIso8601String(),
-        'tags': tags,
-      };
+    'missionId': missionId,
+    'note': note,
+    'mood': mood.name,
+    'writtenAt': writtenAt.toIso8601String(),
+    'tags': tags,
+  };
 
   factory JournalEntry.fromJson(Map<String, dynamic> json) => JournalEntry(
-        missionId: json['missionId'] as String? ?? '',
-        note: json['note'] as String? ?? '',
-        mood: JournalMood.values.firstWhere(
-          (m) => m.name == json['mood'],
-          orElse: () => JournalMood.okay,
-        ),
-        writtenAt: DateTime.tryParse(json['writtenAt'] as String? ?? '') ??
-            DateTime.fromMillisecondsSinceEpoch(0),
-        tags: ((json['tags'] as List?) ?? const [])
-            .map((e) => '$e'.trim().toLowerCase())
-            .where((e) => e.isNotEmpty && e.length <= 24)
-            .take(5)
-            .toList(),
-      );
+    missionId: json['missionId'] as String? ?? '',
+    note: json['note'] as String? ?? '',
+    mood: JournalMood.values.firstWhere(
+      (m) => m.name == json['mood'],
+      orElse: () => JournalMood.okay,
+    ),
+    writtenAt:
+        DateTime.tryParse(json['writtenAt'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    tags: parseTags(json['tags']),
+  );
+
+  /// Bounded and type-safe: a hostile backup with a map or number where the
+  /// tag list belongs yields no tags instead of rejecting the whole restore.
+  static List<String> parseTags(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .map((e) => '$e'.trim().toLowerCase())
+        .where((e) => e.isNotEmpty && e.length <= 24)
+        .take(5)
+        .toList();
+  }
 }

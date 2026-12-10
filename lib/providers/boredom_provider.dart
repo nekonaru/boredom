@@ -1157,11 +1157,17 @@ class BoredomProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How many reflections can be pinned at once.
+  static const int kMaxPinnedJournal = 50;
+
   /// Pins or unpins one reflection. Pinned entries stay on top.
   Future<void> togglePinnedJournal(String missionId) async {
-    pinnedJournalIds = pinnedJournalIds.contains(missionId)
-        ? ({...pinnedJournalIds}..remove(missionId))
-        : {...pinnedJournalIds, missionId};
+    if (pinnedJournalIds.contains(missionId)) {
+      pinnedJournalIds = {...pinnedJournalIds}..remove(missionId);
+    } else {
+      if (pinnedJournalIds.length >= kMaxPinnedJournal) return;
+      pinnedJournalIds = {...pinnedJournalIds, missionId};
+    }
     await StorageService.instance.savePinnedJournal(pinnedJournalIds);
     notifyListeners();
   }
@@ -1169,10 +1175,14 @@ class BoredomProvider extends ChangeNotifier {
   Future<void> addWish(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
+    // A wish becomes a mission title, so it is capped at the source.
+    final safe = trimmed.length > WishItem.maxLength
+        ? trimmed.substring(0, WishItem.maxLength)
+        : trimmed;
     wishes = [
       WishItem(
         id: 'wish_${DateTime.now().millisecondsSinceEpoch}',
-        text: trimmed,
+        text: safe,
         createdAt: DateTime.now(),
       ),
       ...wishes,
@@ -2268,16 +2278,23 @@ class BoredomProvider extends ChangeNotifier {
       pinnedAchievements = importedPinned;
       journal = importedJournal;
       // Hostile types are dropped instead of failing the whole restore.
+      // Pins must point at a real reflection and stay capped.
+      final journalIds = journal.map((e) => e.missionId).toSet();
       final pinnedRaw = data['pinnedJournal'];
       pinnedJournalIds = pinnedRaw is List
-          ? pinnedRaw.map((e) => '$e').toSet()
+          ? pinnedRaw
+                .map((e) => '$e')
+                .where(journalIds.contains)
+                .take(kMaxPinnedJournal)
+                .toSet()
           : <String>{};
       final wishesRaw = data['wishes'];
       wishes = wishesRaw is List
           ? wishesRaw
                 .whereType<Map>()
                 .map((e) => WishItem.fromJson(Map<String, dynamic>.from(e)))
-                .where((w) => w.text.isNotEmpty)
+                .where((w) => w.id.isNotEmpty && w.text.isNotEmpty)
+                .take(100)
                 .toList()
           : <WishItem>[];
       dislikedIds = importedDisliked;
