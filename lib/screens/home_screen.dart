@@ -9,6 +9,7 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/app_navigator.dart';
+import '../services/day_clock.dart';
 import '../services/internal_router.dart';
 import '../services/mission_pack_catalog.dart';
 import '../utils/app_theme.dart';
@@ -37,8 +38,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  Timer? _midnightTimer;
+class _HomeScreenState extends State<HomeScreen> {
   Timer? _pulseTimer;
   Timer? _undoTimer;
   DateTime? _undoUntil;
@@ -59,8 +59,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _scheduleMidnight();
+    DayClock.instance.addListener(_onDayChange);
     // Gentle pulse on the primary action so first-time users notice it.
     _pulseTimer = Timer(const Duration(milliseconds: 800), () {
       if (!mounted || context.motionReduced) return;
@@ -70,8 +69,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _midnightTimer?.cancel();
+    DayClock.instance.removeListener(_onDayChange);
     _pulseTimer?.cancel();
     _undoTimer?.cancel();
     super.dispose();
@@ -160,24 +158,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _scheduleMidnight() {
-    _midnightTimer?.cancel();
-    final now = DateTime.now();
-    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
-    final delay = nextMidnight.difference(now) + const Duration(seconds: 1);
-    _midnightTimer = Timer(delay, () {
-      if (!mounted) return;
-      context.read<BoredomProvider>().refreshIfDayChanged();
-      _scheduleMidnight();
-    });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _scheduleMidnight();
-      context.read<BoredomProvider>().refreshIfDayChanged();
-    }
+  /// The shared day clock owns the midnight timer and the resume check, so
+  /// Home does not need its own observer or timer.
+  void _onDayChange() {
+    if (mounted) context.read<BoredomProvider>().refreshIfDayChanged();
   }
 
   void _handleCompletion(

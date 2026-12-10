@@ -10,6 +10,7 @@ import '../providers/theme_provider.dart';
 import '../services/history_filter.dart';
 import '../services/mission_catalog.dart';
 import '../services/csv_export.dart';
+import '../services/day_clock.dart';
 import '../services/share_card.dart';
 import '../services/storage_service.dart';
 import '../utils/date_format.dart';
@@ -34,9 +35,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool _filtersOpen = false;
 
   @override
+  void initState() {
+    super.initState();
+    DayClock.instance.addListener(_onDayChange);
+  }
+
+  @override
   void dispose() {
+    DayClock.instance.removeListener(_onDayChange);
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Date windows are computed at build time, so a new day needs a rebuild.
+  void _onDayChange() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -102,358 +115,363 @@ class _HistoryScreenState extends State<HistoryScreen> {
         .toList();
 
     return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            sliver: SliverList.list(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.missionsTitle,
-                        style: TextStyle(
-                          color: pal.textPrimary,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+      // A readable column on tablets, same as Home.
+      child: AppKit.contentWidth(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              sliver: SliverList.list(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          s.missionsTitle,
+                          style: TextStyle(
+                            color: pal.textPrimary,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                    AccessibleIconButton(
-                      icon: Icons.menu_book_outlined,
-                      color: pal.textSecondary,
-                      tooltip: s.journalViewAll,
-                      onPressed: () => showJournalSheet(context),
-                    ),
-                    AccessibleIconButton(
-                      icon: Icons.file_download_outlined,
-                      color: pal.textSecondary,
-                      tooltip: s.backupExport,
-                      onPressed: () async {
-                        final csv = CsvExport.buildCsv(history, code: s.code);
-                        await ShareCard.shareText(csv);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const QuestChainSection(),
-                const SizedBox(height: 24),
-                const InboxSection(),
-                const SizedBox(height: 24),
-                Text(
-                  s.customTitle,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  s.customDesc,
-                  style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => _showAddCustomDialog(context, s),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(s.customAdd),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: pal.accent,
-                    side: BorderSide(color: pal.accent),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (customMissions.where((m) => !m.archived).isEmpty)
-                  Text(
-                    s.customEmpty,
-                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                  )
-                else
-                  ...customMissions
-                      .where((m) => !m.archived)
-                      .map(
-                        (m) => _CustomMissionTile(
-                          mission: m,
-                          onEdit: () =>
-                              _showEditCustomDialog(context, s, actions, m),
-                        ),
+                      AccessibleIconButton(
+                        icon: Icons.menu_book_outlined,
+                        color: pal.textSecondary,
+                        tooltip: s.journalViewAll,
+                        onPressed: () => showJournalSheet(context),
                       ),
-                if (customMissions.any((m) => m.archived)) ...[
-                  const SizedBox(height: 12),
+                      AccessibleIconButton(
+                        icon: Icons.file_download_outlined,
+                        color: pal.textSecondary,
+                        tooltip: s.backupExport,
+                        onPressed: () async {
+                          final csv = CsvExport.buildCsv(history, code: s.code);
+                          await ShareCard.shareText(csv);
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const QuestChainSection(),
+                  const SizedBox(height: 24),
+                  const InboxSection(),
+                  const SizedBox(height: 24),
                   Text(
-                    s.archivedTitle,
+                    s.customTitle,
                     style: TextStyle(
                       color: pal.textSecondary,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...customMissions
-                      .where((m) => m.archived)
-                      .map(
-                        (m) => _CustomMissionTile(
-                          mission: m,
-                          onEdit: () =>
-                              _showEditCustomDialog(context, s, actions, m),
-                        ),
-                      ),
-                ],
-                const SizedBox(height: 24),
-                Text(
-                  s.favoritesTitle,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (favoriteMissions.isEmpty)
                   Text(
-                    s.favoritesEmpty,
+                    s.customDesc,
                     style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                  )
-                else
-                  ...favoriteMissions.map(
-                    (m) => _FavoriteTile(
-                      mission: m,
-                      code: code,
-                      onUnfavorite: () => actions.toggleFavorite(m.id),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => _showAddCustomDialog(context, s),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(s.customAdd),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pal.accent,
+                      side: BorderSide(color: pal.accent),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
-                if (orphanFavorites.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
+                  if (customMissions.where((m) => !m.archived).isEmpty)
+                    Text(
+                      s.customEmpty,
+                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                    )
+                  else
+                    ...customMissions
+                        .where((m) => !m.archived)
+                        .map(
+                          (m) => _CustomMissionTile(
+                            mission: m,
+                            onEdit: () =>
+                                _showEditCustomDialog(context, s, actions, m),
+                          ),
+                        ),
+                  if (customMissions.any((m) => m.archived)) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      s.archivedTitle,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...customMissions
+                        .where((m) => m.archived)
+                        .map(
+                          (m) => _CustomMissionTile(
+                            mission: m,
+                            onEdit: () =>
+                                _showEditCustomDialog(context, s, actions, m),
+                          ),
+                        ),
+                  ],
+                  const SizedBox(height: 24),
                   Text(
-                    s.favoriteOrphans(orphanFavorites.length),
+                    s.favoritesTitle,
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (favoriteMissions.isEmpty)
+                    Text(
+                      s.favoritesEmpty,
+                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                    )
+                  else
+                    ...favoriteMissions.map(
+                      (m) => _FavoriteTile(
+                        mission: m,
+                        code: code,
+                        onUnfavorite: () => actions.toggleFavorite(m.id),
+                      ),
+                    ),
+                  if (orphanFavorites.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      s.favoriteOrphans(orphanFavorites.length),
+                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => actions.pruneOrphanFavorites(),
+                      icon: const Icon(
+                        Icons.cleaning_services_outlined,
+                        size: 16,
+                      ),
+                      label: Text(s.favoritePruneAction),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  Text(
+                    s.historyTitle,
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (v) => actions.setHistoryQuery(v),
+                    decoration: InputDecoration(
+                      hintText: s.searchHint,
+                      hintStyle: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: pal.textSecondary,
+                        size: 20,
+                      ),
+                      filled: true,
+                      fillColor: pal.surface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                    ),
+                    style: TextStyle(color: pal.textPrimary, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  // Filters stay collapsed by default so the list is not pushed
+                  // off screen by four rows of chips. The badge counts only the
+                  // values that differ from the default view.
+                  _FilterDisclosure(
+                    open: _filtersOpen,
+                    activeCount:
+                        (range == HistoryRange.all ? 0 : 1) +
+                        (outcome == HistoryFilter.all ? 0 : 1) +
+                        (sort == HistorySort.newestFirst ? 0 : 1),
+                    title: s.filterTitle,
+                    onToggle: () =>
+                        setState(() => _filtersOpen = !_filtersOpen),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 8),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final r in HistoryRange.values)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(s.historyRangeLabel(r)),
+                                    selected: range == r,
+                                    onSelected: (_) =>
+                                        actions.setHistoryRange(r),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final o in HistoryFilter.values)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(s.outcomeFilterLabel(o)),
+                                    selected: outcome == o,
+                                    onSelected: (_) =>
+                                        actions.setHistoryOutcome(o),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final order in HistorySort.values)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(s.historySortLabel(order)),
+                                    selected: sort == order,
+                                    onSelected: (_) =>
+                                        actions.setHistorySort(order),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => actions.clearHistoryFilters(),
+                            icon: const Icon(
+                              Icons.filter_alt_off_outlined,
+                              size: 16,
+                            ),
+                            label: Text(s.clearFilters),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Says out loud how many rows are stored versus how many
+                  // you have actually completed, so a capped list can never
+                  // be mistaken for the whole record.
+                  Text(
+                    s.historyCount(filtered.length, history.length),
                     style: TextStyle(color: pal.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () => actions.pruneOrphanFavorites(),
-                    icon: const Icon(
-                      Icons.cleaning_services_outlined,
-                      size: 16,
+                  if (history.length >= StorageService.kMaxHistoryEntries)
+                    Text(
+                      s.historyCapNotice(StorageService.kMaxHistoryEntries),
+                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
                     ),
-                    label: Text(s.favoritePruneAction),
-                  ),
+                  const SizedBox(height: 8),
                 ],
-                const SizedBox(height: 24),
-                Text(
-                  s.historyTitle,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _searchController,
-                  onChanged: (v) => actions.setHistoryQuery(v),
-                  decoration: InputDecoration(
-                    hintText: s.searchHint,
-                    hintStyle: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: pal.textSecondary,
-                      size: 20,
-                    ),
-                    filled: true,
-                    fillColor: pal.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                  ),
-                  style: TextStyle(color: pal.textPrimary, fontSize: 14),
-                ),
-                const SizedBox(height: 8),
-                // Filters stay collapsed by default so the list is not pushed
-                // off screen by four rows of chips. The badge counts only the
-                // values that differ from the default view.
-                _FilterDisclosure(
-                  open: _filtersOpen,
-                  activeCount:
-                      (range == HistoryRange.all ? 0 : 1) +
-                      (outcome == HistoryFilter.all ? 0 : 1) +
-                      (sort == HistorySort.newestFirst ? 0 : 1),
-                  title: s.filterTitle,
-                  onToggle: () => setState(() => _filtersOpen = !_filtersOpen),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final r in HistoryRange.values)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(s.historyRangeLabel(r)),
-                                  selected: range == r,
-                                  onSelected: (_) => actions.setHistoryRange(r),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final o in HistoryFilter.values)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(s.outcomeFilterLabel(o)),
-                                  selected: outcome == o,
-                                  onSelected: (_) =>
-                                      actions.setHistoryOutcome(o),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final order in HistorySort.values)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(s.historySortLabel(order)),
-                                  selected: sort == order,
-                                  onSelected: (_) =>
-                                      actions.setHistorySort(order),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () => actions.clearHistoryFilters(),
-                          icon: const Icon(
-                            Icons.filter_alt_off_outlined,
-                            size: 16,
-                          ),
-                          label: Text(s.clearFilters),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Says out loud how many rows are stored versus how many
-                // you have actually completed, so a capped list can never
-                // be mistaken for the whole record.
-                Text(
-                  s.historyCount(filtered.length, history.length),
-                  style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                if (history.length >= StorageService.kMaxHistoryEntries)
-                  Text(
-                    s.historyCapNotice(StorageService.kMaxHistoryEntries),
-                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                  ),
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
-          ),
-          if (filtered.isEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverToBoxAdapter(
-                child: AppKit.emptyState(
-                  context,
-                  emoji:
-                      HistoryFilters.isUnfiltered(
-                        query: query,
-                        range: range,
-                        outcome: outcome,
-                      )
-                      ? '🎲'
-                      : '🔍',
-                  title:
-                      HistoryFilters.isUnfiltered(
-                        query: query,
-                        range: range,
-                        outcome: outcome,
-                      )
-                      ? s.historyEmptyTitle
-                      : s.searchEmpty,
-                  subtitle:
-                      HistoryFilters.isUnfiltered(
-                        query: query,
-                        range: range,
-                        outcome: outcome,
-                      )
-                      ? s.historyEmpty
-                      : '',
-                  actionLabel: s.rollMissionShort,
-                  onAction: () async {
-                    actions.rollMission();
-                    if (context.mounted) await showMissionSheet(context);
-                    // The level-up toast belongs to this screen when the
-                    // completion happened here; clear it so Home cannot
-                    // replay it later.
-                    actions.clearLastXpGained();
-                    actions.clearLastUnlockedAchievements();
-                    actions.clearLastLevelUp();
+            if (filtered.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                sliver: SliverToBoxAdapter(
+                  child: AppKit.emptyState(
+                    context,
+                    emoji:
+                        HistoryFilters.isUnfiltered(
+                          query: query,
+                          range: range,
+                          outcome: outcome,
+                        )
+                        ? '🎲'
+                        : '🔍',
+                    title:
+                        HistoryFilters.isUnfiltered(
+                          query: query,
+                          range: range,
+                          outcome: outcome,
+                        )
+                        ? s.historyEmptyTitle
+                        : s.searchEmpty,
+                    subtitle:
+                        HistoryFilters.isUnfiltered(
+                          query: query,
+                          range: range,
+                          outcome: outcome,
+                        )
+                        ? s.historyEmpty
+                        : '',
+                    actionLabel: s.rollMissionShort,
+                    onAction: () async {
+                      actions.rollMission();
+                      if (context.mounted) await showMissionSheet(context);
+                      // The level-up toast belongs to this screen when the
+                      // completion happened here; clear it so Home cannot
+                      // replay it later.
+                      actions.clearLastXpGained();
+                      actions.clearLastUnlockedAchievements();
+                      actions.clearLastLevelUp();
+                    },
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                sliver: SliverList.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final entry = filtered[index];
+                    return _HistoryTile(
+                      entry: entry,
+                      code: code,
+                      catalog: catalogMap,
+                      journal: actions.journalFor(entry.missionId),
+                      s: s,
+                      onReplay: () async {
+                        final ok = await actions.replayMission(entry.missionId);
+                        if (!ok && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(s.replayBlocked)),
+                          );
+                          return;
+                        }
+                        if (context.mounted) await showMissionSheet(context);
+                      },
+                      onJournal: () => _showJournalSheet(context, s, entry),
+                    );
                   },
                 ),
               ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverList.builder(
-                itemCount: filtered.length,
-                itemBuilder: (context, index) {
-                  final entry = filtered[index];
-                  return _HistoryTile(
-                    entry: entry,
-                    code: code,
-                    catalog: catalogMap,
-                    journal: actions.journalFor(entry.missionId),
-                    s: s,
-                    onReplay: () async {
-                      final ok = await actions.replayMission(entry.missionId);
-                      if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(s.replayBlocked)),
-                        );
-                        return;
-                      }
-                      if (context.mounted) await showMissionSheet(context);
-                    },
-                    onJournal: () => _showJournalSheet(context, s, entry),
-                  );
-                },
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

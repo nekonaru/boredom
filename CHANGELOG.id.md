@@ -1,5 +1,18 @@
 # Changelog
 
+## v9.1.0
+
+Aplikasi kini berperilaku seperti aplikasi Android yang dipulihkan dengan baik: satu jam, satu tata letak, dan state yang bertahan dari kematian proses.
+
+## Fitur baru
+
+- **Restorasi tab.** Setelah Android mematikan proses, aplikasi terbuka kembali di tab terakhirmu.
+
+## Peningkatan
+
+- **Satu jam perubahan hari.** Satu timer tengah malam dan satu pengamat resume melayani Beranda, Riwayat, dan Statistik, jadi tidak ada layar yang menampilkan data kemarin.
+- **Lebar tablet di semua layar.** Riwayat, Statistik, Profil, Koleksi, dan Pencapaian kini memakai kolom terpusat yang nyaman dibaca seperti Beranda.
+
 ## v9.0.0
 
 Bahasa visual kini diukur, bukan hanya dipilih, dan celebration berbaris rapi alih-alih menumpuk.

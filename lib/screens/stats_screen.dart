@@ -5,6 +5,7 @@ import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/day_clock.dart';
 import '../services/share_card.dart';
 import '../services/history_calendar.dart';
 import '../widgets/streak_calendar_month.dart';
@@ -87,234 +88,243 @@ class StatsScreen extends StatelessWidget {
         ),
       );
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppKit.lg,
-          AppKit.md,
-          AppKit.lg,
-          AppKit.xxl,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return ListenableBuilder(
+      // Date-based sections must not keep showing yesterday.
+      listenable: DayClock.instance,
+      builder: (context, _) => SafeArea(
+        child: AppKit.contentWidth(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppKit.lg,
+              AppKit.md,
+              AppKit.lg,
+              AppKit.xxl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    s.statsTitle,
-                    style: TextStyle(
-                      color: pal.textPrimary,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.statsTitle,
+                        style: TextStyle(
+                          color: pal.textPrimary,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
+                    AccessibleIconButton(
+                      onPressed: () async {
+                        final box = context.findRenderObject() as RenderBox?;
+                        final origin = box == null
+                            ? null
+                            : box.localToGlobal(Offset.zero) & box.size;
+                        final top = sortedCategories.first;
+                        await ShareCard.shareMonthly(
+                          missions: progress.totalMissionsCompleted,
+                          xp: progress.totalXp,
+                          streak: progress.streakDays,
+                          topCategory: top.labelFor(s.code),
+                          code: s.code,
+                          accent: pal.accent,
+                          palette: pal,
+                          background: pal.background,
+                          origin: origin,
+                        );
+                      },
+                      icon: Icons.ios_share,
+                      color: pal.textSecondary,
+                      tooltip: s.shareMonthly,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mTotalMissions,
+                        value: '${progress.totalMissionsCompleted}',
+                        emoji: '🎯',
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mLongestStreak,
+                        value: s.days(progress.longestStreak),
+                        emoji: '🔥',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mTotalRerolls,
+                        value: '${progress.totalRerollsAllTime}',
+                        emoji: '🎲',
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mChaos,
+                        value: '${progress.chaosMissionsCompleted}',
+                        emoji: '☢️',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.md),
+                // Null means nothing has been tracked yet, which is different
+                // from a real 0 percent, so it renders as a dash.
+                Row(
+                  children: [
+                    Expanded(
+                      child: FollowThroughRing(
+                        rate: rate,
+                        label: s.mFollowThrough,
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mFollowThroughDesc,
+                        value: '$tracked',
+                        emoji: '📋',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mAvgXp,
+                        value: avgXp.toStringAsFixed(1),
+                        emoji: '⚡',
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: AppKit.metricCard(
+                        context,
+                        label: s.mBestDay,
+                        value: bestDay == null ? '-' : s.weekdayName(bestDay),
+                        emoji: '📅',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.weekTitle),
+                const SizedBox(height: AppKit.md),
+                RepaintBoundary(child: WeeklyChart(counts: weekCounts)),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.monthTitle),
+                const SizedBox(height: AppKit.md),
+                RepaintBoundary(child: MonthlyChart(counts: monthCounts)),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.streakCalendarTitle),
+                const SizedBox(height: AppKit.md),
+                _StreakCalendar(activeDays: activeDays),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.heatmapTitle),
+                const SizedBox(height: AppKit.md),
+                RepaintBoundary(child: ActivityHeatmap(counts: heatCounts)),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.historyCalendarTitle),
+                const SizedBox(height: AppKit.md),
+                StreakCalendarMonth(
+                  counts: HistoryCalendar.countsFor(
+                    history,
+                    DateTime.now(),
+                    code: s.code,
                   ),
+                  month: DateTime.now(),
                 ),
-                AccessibleIconButton(
-                  onPressed: () async {
-                    final box = context.findRenderObject() as RenderBox?;
-                    final origin = box == null
-                        ? null
-                        : box.localToGlobal(Offset.zero) & box.size;
-                    final top = sortedCategories.first;
-                    await ShareCard.shareMonthly(
-                      missions: progress.totalMissionsCompleted,
-                      xp: progress.totalXp,
-                      streak: progress.streakDays,
-                      topCategory: top.labelFor(s.code),
-                      code: s.code,
-                      accent: pal.accent,
-                      palette: pal,
-                      background: pal.background,
-                      origin: origin,
-                    );
-                  },
-                  icon: Icons.ios_share,
-                  color: pal.textSecondary,
-                  tooltip: s.shareMonthly,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppKit.xl),
-            Row(
-              children: [
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mTotalMissions,
-                    value: '${progress.totalMissionsCompleted}',
-                    emoji: '🎯',
-                  ),
-                ),
-                const SizedBox(width: AppKit.md),
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mLongestStreak,
-                    value: s.days(progress.longestStreak),
-                    emoji: '🔥',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppKit.md),
-            Row(
-              children: [
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mTotalRerolls,
-                    value: '${progress.totalRerollsAllTime}',
-                    emoji: '🎲',
-                  ),
-                ),
-                const SizedBox(width: AppKit.md),
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mChaos,
-                    value: '${progress.chaosMissionsCompleted}',
-                    emoji: '☢️',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppKit.md),
-            // Null means nothing has been tracked yet, which is different
-            // from a real 0 percent, so it renders as a dash.
-            Row(
-              children: [
-                Expanded(
-                  child: FollowThroughRing(rate: rate, label: s.mFollowThrough),
-                ),
-                const SizedBox(width: AppKit.md),
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mFollowThroughDesc,
-                    value: '$tracked',
-                    emoji: '📋',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppKit.md),
-            Row(
-              children: [
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mAvgXp,
-                    value: avgXp.toStringAsFixed(1),
-                    emoji: '⚡',
-                  ),
-                ),
-                const SizedBox(width: AppKit.md),
-                Expanded(
-                  child: AppKit.metricCard(
-                    context,
-                    label: s.mBestDay,
-                    value: bestDay == null ? '-' : s.weekdayName(bestDay),
-                    emoji: '📅',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.weekTitle),
-            const SizedBox(height: AppKit.md),
-            RepaintBoundary(child: WeeklyChart(counts: weekCounts)),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.monthTitle),
-            const SizedBox(height: AppKit.md),
-            RepaintBoundary(child: MonthlyChart(counts: monthCounts)),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.streakCalendarTitle),
-            const SizedBox(height: AppKit.md),
-            _StreakCalendar(activeDays: activeDays),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.heatmapTitle),
-            const SizedBox(height: AppKit.md),
-            RepaintBoundary(child: ActivityHeatmap(counts: heatCounts)),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.historyCalendarTitle),
-            const SizedBox(height: AppKit.md),
-            StreakCalendarMonth(
-              counts: HistoryCalendar.countsFor(
-                history,
-                DateTime.now(),
-                code: s.code,
-              ),
-              month: DateTime.now(),
-            ),
-            const SizedBox(height: AppKit.xl),
-            const BingoCardWidget(),
-            const SizedBox(height: AppKit.xl),
-            const CategoryMasteryCard(),
-            const SizedBox(height: AppKit.xl),
-            CategoryRadar(counts: categoryCounts),
-            const SizedBox(height: AppKit.md),
-            const PersonalBestsCard(),
-            const SizedBox(height: AppKit.md),
-            const MoodInsightCard(),
-            const SizedBox(height: AppKit.md),
-            const WrappedCard(),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.sectionHeader(context, s, title: s.xpPerCategoryTitle),
-            const SizedBox(height: AppKit.md),
-            if (progress.totalMissionsCompleted == 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppKit.xl),
-                child: Center(
-                  child: Text(
-                    s.statsEmpty,
-                    style: TextStyle(color: pal.textSecondary),
-                  ),
-                ),
-              )
-            else
-              ...sortedCategories.map((cat) {
-                final count = categoryCounts[cat.name] ?? 0;
-                final ratio = maxCount == 0 ? 0.0 : count / maxCount;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppKit.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: AppKit.xl),
+                const BingoCardWidget(),
+                const SizedBox(height: AppKit.xl),
+                const CategoryMasteryCard(),
+                const SizedBox(height: AppKit.xl),
+                CategoryRadar(counts: categoryCounts),
+                const SizedBox(height: AppKit.md),
+                const PersonalBestsCard(),
+                const SizedBox(height: AppKit.md),
+                const MoodInsightCard(),
+                const SizedBox(height: AppKit.md),
+                const WrappedCard(),
+                const SizedBox(height: AppKit.xxl),
+                AppKit.sectionHeader(context, s, title: s.xpPerCategoryTitle),
+                const SizedBox(height: AppKit.md),
+                if (progress.totalMissionsCompleted == 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppKit.xl),
+                    child: Center(
+                      child: Text(
+                        s.statsEmpty,
+                        style: TextStyle(color: pal.textSecondary),
+                      ),
+                    ),
+                  )
+                else
+                  ...sortedCategories.map((cat) {
+                    final count = categoryCounts[cat.name] ?? 0;
+                    final ratio = maxCount == 0 ? 0.0 : count / maxCount;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppKit.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            cat.labelFor(s.code),
-                            style: TextStyle(
-                              color: pal.textPrimary,
-                              fontSize: 13,
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                cat.labelFor(s.code),
+                                style: TextStyle(
+                                  color: pal.textPrimary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                '$count',
+                                style: TextStyle(
+                                  color: pal.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            '$count',
-                            style: TextStyle(
-                              color: pal.textSecondary,
-                              fontSize: 12,
+                          const SizedBox(height: AppKit.sm),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(AppKit.rSm),
+                            child: LinearProgressIndicator(
+                              value: ratio,
+                              minHeight: AppKit.md,
+                              backgroundColor: pal.emptyBar,
+                              valueColor: AlwaysStoppedAnimation(pal.accent),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppKit.sm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppKit.rSm),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: AppKit.md,
-                          backgroundColor: pal.emptyBar,
-                          valueColor: AlwaysStoppedAnimation(pal.accent),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-          ],
+                    );
+                  }),
+              ],
+            ),
+          ),
         ),
       ),
     );

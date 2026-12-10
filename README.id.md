@@ -75,7 +75,9 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Pengingat sesuai waktu** | Nudge harian menyesuaikan jam tayangnya, dalam bahasamu |
 | **Minggu bisa dibagikan** | Rekap mingguan dibagikan sebagai teks berisi hal nyata, misi, dan XP |
 | **Hero khas** | Beranda dipimpin satu aksi orb besar yang aksesibel |
-| **Tata letak tablet** | Konten tetap menjadi kolom yang nyaman dibaca di layar lebar |
+| **Tata letak tablet** | Konten tetap menjadi kolom yang nyaman dibaca di semua layar lebar |
+| **Restorasi tab** | Terbuka kembali di tab yang sama setelah Android memulai ulang aplikasi |
+| **Satu jam perubahan hari** | Satu timer menjaga semua layar tetap di tanggal hari ini |
 | **Chaos Mode** | Mengabaikan semua filter, membuka misi khusus chaos |
 | **Terima / reroll** | Terima misi untuk XP, reroll hingga 3x per hari plus token yang diperoleh |
 | **Quick wins** | Persempit hasil ke misi berdurasi 15 menit atau kurang |

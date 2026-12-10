@@ -57,202 +57,206 @@ class ProfileScreen extends StatelessWidget {
     final provider = context.read<BoredomProvider>();
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppKit.lg,
-          AppKit.md,
-          AppKit.lg,
-          AppKit.xxl,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              s.profileTitle,
-              style: TextStyle(
-                color: pal.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+      child: AppKit.contentWidth(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppKit.lg,
+            AppKit.md,
+            AppKit.lg,
+            AppKit.xxl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.profileTitle,
+                style: TextStyle(
+                  color: pal.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: AppKit.xl),
-            AppKit.card(
-              color: pal.surface,
-              padding: const EdgeInsets.all(AppKit.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  XpBar(progress: progress),
-                  const SizedBox(height: AppKit.md),
-                  _RankRow(progress: progress, code: s.code),
-                  const SizedBox(height: AppKit.lg),
-                  const Divider(height: 1, thickness: 1),
-                  const SizedBox(height: AppKit.lg),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _ProfileStat(
-                          emoji: '🎯',
-                          value: '${progress.totalMissionsCompleted}',
-                          label: s.missionsWord,
-                          color: pal.accent,
-                        ),
-                      ),
-                      Expanded(
-                        child: _ProfileStat(
-                          emoji: '🔥',
-                          value: s.days(progress.streakDays),
-                          label: s.mActiveStreak,
-                          color: pal.warning,
-                        ),
-                      ),
-                      Expanded(
-                        child: _ProfileStat(
-                          emoji: '⚡',
-                          value: '${progress.totalXp}',
-                          label: s.mTotalXp,
-                          color: pal.success,
-                        ),
-                      ),
-                      Expanded(
-                        child: _ProfileStat(
-                          emoji: '🎲',
-                          value: '$rerollsLeft/$kMaxRerollsPerDay',
-                          label: s.mRerollsToday,
-                          color: pal.accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppKit.lg),
-            AppKit.card(
-              color: pal.surface,
-              padding: const EdgeInsets.all(AppKit.lg),
-              child: Row(
-                children: [
-                  const Text('❄️', style: TextStyle(fontSize: 22)),
-                  const SizedBox(width: AppKit.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: AppKit.xl),
+              AppKit.card(
+                color: pal.surface,
+                padding: const EdgeInsets.all(AppKit.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    XpBar(progress: progress),
+                    const SizedBox(height: AppKit.md),
+                    _RankRow(progress: progress, code: s.code),
+                    const SizedBox(height: AppKit.lg),
+                    const Divider(height: 1, thickness: 1),
+                    const SizedBox(height: AppKit.lg),
+                    Row(
                       children: [
-                        Text(
-                          '${s.freezeTitle} · ${progress.freezeTokens}',
-                          style: TextStyle(
-                            color: pal.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                        Expanded(
+                          child: _ProfileStat(
+                            emoji: '🎯',
+                            value: '${progress.totalMissionsCompleted}',
+                            label: s.missionsWord,
+                            color: pal.accent,
                           ),
                         ),
-                        const SizedBox(height: AppKit.xs),
-                        Text(
-                          s.freezeDesc(progress.freezeTokens),
-                          style: TextStyle(
-                            color: pal.textSecondary,
-                            fontSize: 12,
-                            height: 1.4,
+                        Expanded(
+                          child: _ProfileStat(
+                            emoji: '🔥',
+                            value: s.days(progress.streakDays),
+                            label: s.mActiveStreak,
+                            color: pal.warning,
+                          ),
+                        ),
+                        Expanded(
+                          child: _ProfileStat(
+                            emoji: '⚡',
+                            value: '${progress.totalXp}',
+                            label: s.mTotalXp,
+                            color: pal.success,
+                          ),
+                        ),
+                        Expanded(
+                          child: _ProfileStat(
+                            emoji: '🎲',
+                            value: '$rerollsLeft/$kMaxRerollsPerDay',
+                            label: s.mRerollsToday,
+                            color: pal.accent,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppKit.xxl),
-            _AppearanceSection(
-              s: s,
-              pal: pal,
-              themeMode: themeMode,
-              fontScale: fontScale,
-              reduceMotion: reduceMotion,
-              accentIndex: accentIndex,
-              hapticsEnabled: hapticsEnabled,
-              provider: provider,
-            ),
-            const SizedBox(height: AppKit.xxl),
-            _LanguageSection(
-              s: s,
-              pal: pal,
-              isIndonesian: isIndonesian,
-              provider: provider,
-            ),
-            const SizedBox(height: AppKit.xxl),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const OnboardingScreen(popOnFinish: true),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.help_outline, size: 18),
-              label: Text(s.replayOnboarding),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: pal.accent,
-                side: BorderSide(color: pal.accent),
-                padding: const EdgeInsets.symmetric(vertical: AppKit.md),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppKit.rPill),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppKit.xxl),
-            _ReminderSection(
-              s: s,
-              pal: pal,
-              reminderEnabled: reminderEnabled,
-              reminderTime: reminderTime,
-              quietEnabled: context.select<BoredomProvider, bool>(
-                (p) => p.quietEnabled,
-              ),
-              quietStart: context.select<BoredomProvider, int>(
-                (p) => p.quietStart,
-              ),
-              quietEnd: context.select<BoredomProvider, int>((p) => p.quietEnd),
-              provider: provider,
-              onPickTime: () => _pickReminderTime(context, s, provider),
-              onPickQuiet: (start) =>
-                  _pickQuietTime(context, provider, start: start),
-            ),
-            const SizedBox(height: AppKit.xxl),
-            _DefaultsSection(s: s, pal: pal, provider: provider),
-            const SizedBox(height: AppKit.xxl),
-            _NavigationSection(s: s, pal: pal, provider: provider),
-            const SizedBox(height: AppKit.xxl),
-            _MutedSection(s: s, pal: pal, muted: muted, provider: provider),
-            const SizedBox(height: AppKit.xxl),
-            _CustomCategoriesSection(s: s, pal: pal, provider: provider),
-            const SizedBox(height: AppKit.xxl),
-            _BackupSection(
-              s: s,
-              pal: pal,
-              provider: provider,
-              onImport: () => _showImportDialog(context, s, provider),
-            ),
-            const SizedBox(height: AppKit.xxl),
-            _AboutSection(s: s, pal: pal),
-            const SizedBox(height: AppKit.xxl),
-            AppKit.outlineButton(
-              context: context,
-              label: s.resetBtn,
-              foregroundColor: pal.danger,
-              onPressed: () async => _confirmReset(context, s, provider),
-            ),
-            const SizedBox(height: AppKit.xxl),
-            Center(
-              child: Text(
-                '${s.versionFooter(kAppVersion)} · github.com/nekonaru/boredom',
-                style: TextStyle(
-                  color: pal.textSecondary.withValues(alpha: 0.6),
-                  fontSize: 11,
+              const SizedBox(height: AppKit.lg),
+              AppKit.card(
+                color: pal.surface,
+                padding: const EdgeInsets.all(AppKit.lg),
+                child: Row(
+                  children: [
+                    const Text('❄️', style: TextStyle(fontSize: 22)),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${s.freezeTitle} · ${progress.freezeTokens}',
+                            style: TextStyle(
+                              color: pal.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: AppKit.xs),
+                          Text(
+                            s.freezeDesc(progress.freezeTokens),
+                            style: TextStyle(
+                              color: pal.textSecondary,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppKit.xxl),
+              _AppearanceSection(
+                s: s,
+                pal: pal,
+                themeMode: themeMode,
+                fontScale: fontScale,
+                reduceMotion: reduceMotion,
+                accentIndex: accentIndex,
+                hapticsEnabled: hapticsEnabled,
+                provider: provider,
+              ),
+              const SizedBox(height: AppKit.xxl),
+              _LanguageSection(
+                s: s,
+                pal: pal,
+                isIndonesian: isIndonesian,
+                provider: provider,
+              ),
+              const SizedBox(height: AppKit.xxl),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OnboardingScreen(popOnFinish: true),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.help_outline, size: 18),
+                label: Text(s.replayOnboarding),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: pal.accent,
+                  side: BorderSide(color: pal.accent),
+                  padding: const EdgeInsets.symmetric(vertical: AppKit.md),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppKit.rPill),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppKit.xxl),
+              _ReminderSection(
+                s: s,
+                pal: pal,
+                reminderEnabled: reminderEnabled,
+                reminderTime: reminderTime,
+                quietEnabled: context.select<BoredomProvider, bool>(
+                  (p) => p.quietEnabled,
+                ),
+                quietStart: context.select<BoredomProvider, int>(
+                  (p) => p.quietStart,
+                ),
+                quietEnd: context.select<BoredomProvider, int>(
+                  (p) => p.quietEnd,
+                ),
+                provider: provider,
+                onPickTime: () => _pickReminderTime(context, s, provider),
+                onPickQuiet: (start) =>
+                    _pickQuietTime(context, provider, start: start),
+              ),
+              const SizedBox(height: AppKit.xxl),
+              _DefaultsSection(s: s, pal: pal, provider: provider),
+              const SizedBox(height: AppKit.xxl),
+              _NavigationSection(s: s, pal: pal, provider: provider),
+              const SizedBox(height: AppKit.xxl),
+              _MutedSection(s: s, pal: pal, muted: muted, provider: provider),
+              const SizedBox(height: AppKit.xxl),
+              _CustomCategoriesSection(s: s, pal: pal, provider: provider),
+              const SizedBox(height: AppKit.xxl),
+              _BackupSection(
+                s: s,
+                pal: pal,
+                provider: provider,
+                onImport: () => _showImportDialog(context, s, provider),
+              ),
+              const SizedBox(height: AppKit.xxl),
+              _AboutSection(s: s, pal: pal),
+              const SizedBox(height: AppKit.xxl),
+              AppKit.outlineButton(
+                context: context,
+                label: s.resetBtn,
+                foregroundColor: pal.danger,
+                onPressed: () async => _confirmReset(context, s, provider),
+              ),
+              const SizedBox(height: AppKit.xxl),
+              Center(
+                child: Text(
+                  '${s.versionFooter(kAppVersion)} · github.com/nekonaru/boredom',
+                  style: TextStyle(
+                    color: pal.textSecondary.withValues(alpha: 0.6),
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
