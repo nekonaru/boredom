@@ -9,7 +9,6 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/app_navigator.dart';
-import '../services/day_clock.dart';
 import '../services/internal_router.dart';
 import '../services/mission_pack_catalog.dart';
 import '../utils/app_theme.dart';
@@ -59,7 +58,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    DayClock.instance.addListener(_onDayChange);
     // Gentle pulse on the primary action so first-time users notice it.
     _pulseTimer = Timer(const Duration(milliseconds: 800), () {
       if (!mounted || context.motionReduced) return;
@@ -69,7 +67,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    DayClock.instance.removeListener(_onDayChange);
     _pulseTimer?.cancel();
     _undoTimer?.cancel();
     super.dispose();
@@ -158,11 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// The shared day clock owns the midnight timer and the resume check, so
-  /// Home does not need its own observer or timer.
-  void _onDayChange() {
-    if (mounted) context.read<BoredomProvider>().refreshIfDayChanged();
-  }
+
 
   void _handleCompletion(
     BuildContext context,

@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/app_navigator.dart';
+import '../services/day_clock.dart';
 import '../services/internal_router.dart';
 import 'home_screen.dart';
 import 'history_screen.dart';
@@ -48,6 +49,10 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
   @override
   void initState() {
     super.initState();
+    // The shell is always mounted, unlike Home, which may never be built
+    // after a restore onto another tab. One listener here keeps the day
+    // rollover working from any tab.
+    DayClock.instance.addListener(_onDayChange);
     AppNavigator.link.addListener(_onLink);
     // A notification tap on a cold start can publish a link before this
     // shell exists. Apply it once the first frame is ready.
@@ -60,8 +65,13 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
 
   @override
   void dispose() {
+    DayClock.instance.removeListener(_onDayChange);
     AppNavigator.link.removeListener(_onLink);
     super.dispose();
+  }
+
+  void _onDayChange() {
+    if (mounted) context.read<BoredomProvider>().refreshIfDayChanged();
   }
 
   void _onLink() {
