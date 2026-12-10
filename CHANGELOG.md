@@ -1,5 +1,21 @@
 # Changelog
 
+## v9.0.0
+
+The visual language is now measured, not just chosen, and celebrations line up instead of piling up.
+
+## New features
+
+- **Contrast audit.** A test computes WCAG ratios for every text color, surface and accent, and the palette is fixed where it failed.
+- **Readable accent text.** Text drawn in the accent color now uses a derived tone that reaches 4.5:1, and button labels pick the stronger of black or white.
+- **Lighter light theme accents.** On white the brand accent is darkened just enough to stay visible as a graphic.
+- **Celebration queue.** XP, level up and achievement moments play one after another instead of stacking two cards and two confetti bursts.
+
+## Improvements
+
+- **Living orb.** The hero breathes slowly and presses in under a finger, both disabled by reduce motion.
+- **Matched splash.** The Android launch background uses the app background, so there is no color flash on open.
+
 ## v8.4.0
 
 An audit pass makes the app behave more like a native Android app and keeps every write safe.

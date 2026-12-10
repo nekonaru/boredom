@@ -991,14 +991,60 @@ class _ResumeCard extends StatelessWidget {
 
 /// The one action a new user should take: a short mission chosen from a
 /// single check-in. Everything else on Home is secondary to this.
-class _MicroHero extends StatelessWidget {
+///
+/// The orb breathes slowly while idle and shrinks a little under a finger,
+/// both through the shared motion helper so reduce motion turns them off.
+class _MicroHero extends StatefulWidget {
   final VoidCallback onOpen;
   const _MicroHero({required this.onOpen});
+
+  @override
+  State<_MicroHero> createState() => _MicroHeroState();
+}
+
+class _MicroHeroState extends State<_MicroHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breathe;
+  bool _pressed = false;
+  bool _reduced = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Duration is set in didChangeDependencies, where reading motion
+    // settings is allowed.
+    _breathe = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = context.motionReduced;
+    if (reduced == _reduced) return;
+    _reduced = reduced;
+    if (reduced) {
+      _breathe.stop();
+      _breathe.value = 0;
+    } else {
+      _breathe.duration = AppKit.motion(
+        context,
+        const Duration(milliseconds: 2400),
+      );
+      _breathe.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _breathe.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
+    final scale = _pressed ? 0.97 : 1.0;
     // The signature moment of the app: one big orb, not another card.
     return RepaintBoundary(
       child: Column(
@@ -1011,51 +1057,61 @@ class _MicroHero extends StatelessWidget {
             label: s.microHeroTitle,
             excludeSemantics: true,
             child: GestureDetector(
-              onTap: onOpen,
-              child: Container(
-                width: 196,
-                height: 196,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      pal.accent,
-                      pal.accent.withValues(alpha: 0.55),
-                      pal.surface,
+              onTap: widget.onOpen,
+              onTapDown: (_) => setState(() => _pressed = true),
+              onTapUp: (_) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              child: AnimatedBuilder(
+                animation: _breathe,
+                builder: (context, child) {
+                  final breath = 1.0 + 0.02 * _breathe.value;
+                  return Transform.scale(scale: scale * breath, child: child);
+                },
+                child: Container(
+                  width: 196,
+                  height: 196,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        pal.accent,
+                        pal.accent.withValues(alpha: 0.55),
+                        pal.surface,
+                      ],
+                      stops: const [0.0, 0.72, 1.0],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: pal.accent.withValues(alpha: 0.35),
+                        blurRadius: 32,
+                        spreadRadius: 2,
+                      ),
                     ],
-                    stops: const [0.0, 0.72, 1.0],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: pal.accent.withValues(alpha: 0.35),
-                      blurRadius: 32,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('🎲', style: TextStyle(fontSize: 40)),
-                    const SizedBox(height: AppKit.xs),
-                    Text(
-                      s.microHeroTitle,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('🎲', style: TextStyle(fontSize: 40)),
+                      const SizedBox(height: AppKit.xs),
+                      Text(
+                        s.microHeroTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    Text(
-                      s.microHeroSubtitle,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: AppKit.fsCaption,
+                      Text(
+                        s.microHeroSubtitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: AppKit.fsCaption,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1065,7 +1121,7 @@ class _MicroHero extends StatelessWidget {
             context: context,
             label: s.microHeroButton,
             onPressed: () async {
-              onOpen();
+              widget.onOpen();
             },
           ),
         ],
