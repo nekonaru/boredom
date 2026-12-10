@@ -68,10 +68,12 @@ class _WishListSectionState extends State<WishListSection> {
               Expanded(
                 child: TextField(
                   controller: _controller,
+                  maxLength: WishItem.maxLength,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => add(),
                   decoration: InputDecoration(
                     hintText: s.wishHint,
+                    counterText: '',
                     isDense: true,
                     border: const OutlineInputBorder(),
                   ),
