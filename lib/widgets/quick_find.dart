@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
+import '../models/journal_entry.dart';
 import '../models/mission.dart';
+import '../models/saved_mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/mission_catalog.dart';
+import '../utils/date_format.dart';
 import '../widgets/kit.dart';
 import '../widgets/mission_sheet.dart';
 
@@ -13,11 +16,11 @@ import '../widgets/mission_sheet.dart';
 /// history. Opening a result either rolls that mission for review or shows
 /// the saved reflection, without leaving the current tab.
 Future<void> showQuickFind(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _QuickFindSheet(),
-    );
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  builder: (_) => const _QuickFindSheet(),
+);
 
 class _QuickFindSheet extends StatefulWidget {
   const _QuickFindSheet();
@@ -43,21 +46,53 @@ class _QuickFindSheetState extends State<_QuickFindSheet> {
     final query = _controller.text.trim().toLowerCase();
 
     final provider = context.read<BoredomProvider>();
-    final missions = MissionCatalog.all.where((m) {
-      if (query.isEmpty) return false;
-      final title = localizedTitle(en: m.title, id: m.titleId, code: code);
-      return title.toLowerCase().contains(query) ||
-          m.category.labelFor(code).toLowerCase().contains(query);
-    }).take(8).toList();
+    final missions = MissionCatalog.all
+        .where((m) {
+          if (query.isEmpty) return false;
+          final title = localizedTitle(en: m.title, id: m.titleId, code: code);
+          return title.toLowerCase().contains(query) ||
+              m.category.labelFor(code).toLowerCase().contains(query);
+        })
+        .take(8)
+        .toList();
 
     final history = context.select<BoredomProvider, List<CompletedMission>>(
       (p) => p.history,
     );
-    final matches = history.where((e) {
-      if (query.isEmpty) return false;
-      return e.title.toLowerCase().contains(query) ||
-          e.categoryLabel.toLowerCase().contains(query);
-    }).take(8).toList();
+    final matches = history
+        .where((e) {
+          if (query.isEmpty) return false;
+          return e.title.toLowerCase().contains(query) ||
+              e.categoryLabel.toLowerCase().contains(query);
+        })
+        .take(8)
+        .toList();
+
+    final journal = context.select<BoredomProvider, List<JournalEntry>>(
+      (p) => p.journal,
+    );
+    final journalMatches = journal
+        .where((e) => query.isNotEmpty && e.note.toLowerCase().contains(query))
+        .take(8)
+        .toList();
+
+    final saved = context.select<BoredomProvider, List<SavedMission>>(
+      (p) => p.savedMissions,
+    );
+    final savedMatches = saved
+        .where((entry) {
+          if (query.isEmpty) return false;
+          final mission = provider.missionById(entry.missionId);
+          if (mission == null) return false;
+          final title = localizedTitle(
+            en: mission.title,
+            id: mission.titleId,
+            code: code,
+          );
+          return title.toLowerCase().contains(query);
+        })
+        .take(8)
+        .toList();
 
     return SafeArea(
       child: Container(
@@ -66,7 +101,9 @@ class _QuickFindSheetState extends State<_QuickFindSheet> {
         ),
         decoration: BoxDecoration(
           color: pal.surfaceElevated,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppKit.rXl)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppKit.rXl),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppKit.lg),
@@ -106,23 +143,35 @@ class _QuickFindSheetState extends State<_QuickFindSheet> {
                         shrinkWrap: true,
                         children: [
                           if (missions.isNotEmpty)
-                            AppKit.sectionHeader(context, s,
-                                title: s.quickFindMissions),
+                            AppKit.sectionHeader(
+                              context,
+                              s,
+                              title: s.quickFindMissions,
+                            ),
                           ...missions.map(
                             (m) => ListTile(
                               dense: true,
-                              leading: Text(m.emoji,
-                                  style: const TextStyle(fontSize: 20)),
+                              leading: Text(
+                                m.emoji,
+                                style: const TextStyle(fontSize: 20),
+                              ),
                               title: Text(
                                 localizedTitle(
-                                    en: m.title, id: m.titleId, code: code),
+                                  en: m.title,
+                                  id: m.titleId,
+                                  code: code,
+                                ),
                                 style: TextStyle(
-                                    color: pal.textPrimary, fontSize: 13),
+                                  color: pal.textPrimary,
+                                  fontSize: 13,
+                                ),
                               ),
                               subtitle: Text(
                                 '+${m.baseXp} XP',
                                 style: TextStyle(
-                                    color: pal.textSecondary, fontSize: 11),
+                                  color: pal.textSecondary,
+                                  fontSize: 11,
+                                ),
                               ),
                               onTap: () async {
                                 final ok = await provider.replayMission(m.id);
@@ -134,26 +183,129 @@ class _QuickFindSheetState extends State<_QuickFindSheet> {
                             ),
                           ),
                           if (matches.isNotEmpty)
-                            AppKit.sectionHeader(context, s,
-                                title: s.quickFindHistory),
+                            AppKit.sectionHeader(
+                              context,
+                              s,
+                              title: s.quickFindHistory,
+                            ),
                           ...matches.map(
                             (e) => ListTile(
                               dense: true,
-                              leading: Text(e.emoji,
-                                  style: const TextStyle(fontSize: 20)),
+                              leading: Text(
+                                e.emoji,
+                                style: const TextStyle(fontSize: 20),
+                              ),
                               title: Text(
                                 e.title,
                                 style: TextStyle(
-                                    color: pal.textPrimary, fontSize: 13),
+                                  color: pal.textPrimary,
+                                  fontSize: 13,
+                                ),
                               ),
                               subtitle: Text(
                                 '+${e.xpEarned} XP',
                                 style: TextStyle(
-                                    color: pal.textSecondary, fontSize: 11),
+                                  color: pal.textSecondary,
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ),
-                          if (missions.isEmpty && matches.isEmpty)
+                          if (journalMatches.isNotEmpty)
+                            AppKit.sectionHeader(
+                              context,
+                              s,
+                              title: s.quickFindJournal,
+                            ),
+                          ...journalMatches.map(
+                            (e) => ListTile(
+                              dense: true,
+                              leading: const Text(
+                                '📝',
+                                style: TextStyle(fontSize: 18),
+                              ),
+                              title: Text(
+                                e.note,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: pal.textPrimary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              subtitle: Text(
+                                formatHistoryDate(e.writtenAt, code: code),
+                                style: TextStyle(
+                                  color: pal.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              onTap: () => showDialog<void>(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  title: Text(
+                                    formatHistoryDate(e.writtenAt, code: code),
+                                  ),
+                                  content: Text(e.note),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      child: Text(s.dialogCancel),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (savedMatches.isNotEmpty)
+                            AppKit.sectionHeader(
+                              context,
+                              s,
+                              title: s.quickFindSaved,
+                            ),
+                          ...savedMatches.map((entry) {
+                            final mission = provider.missionById(
+                              entry.missionId,
+                            )!;
+                            return ListTile(
+                              dense: true,
+                              leading: Text(
+                                mission.emoji,
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                              title: Text(
+                                localizedTitle(
+                                  en: mission.title,
+                                  id: mission.titleId,
+                                  code: code,
+                                ),
+                                style: TextStyle(
+                                  color: pal.textPrimary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '+${mission.baseXp} XP',
+                                style: TextStyle(
+                                  color: pal.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              onTap: () async {
+                                final started = await provider
+                                    .restoreSavedMission(entry.missionId);
+                                if (started != null && context.mounted) {
+                                  Navigator.of(context).pop();
+                                  await showMissionSheet(context);
+                                }
+                              },
+                            );
+                          }),
+                          if (missions.isEmpty &&
+                              matches.isEmpty &&
+                              journalMatches.isEmpty &&
+                              savedMatches.isEmpty)
                             Padding(
                               padding: const EdgeInsets.all(AppKit.xl),
                               child: Text(

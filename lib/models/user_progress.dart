@@ -144,8 +144,7 @@ class UserProgress {
       totalRerollsAllTime: totalRerollsAllTime ?? this.totalRerollsAllTime,
       chaosMissionsCompleted:
           chaosMissionsCompleted ?? this.chaosMissionsCompleted,
-      questChainsCompleted:
-          questChainsCompleted ?? this.questChainsCompleted,
+      questChainsCompleted: questChainsCompleted ?? this.questChainsCompleted,
       categoryCounts: categoryCounts ?? this.categoryCounts,
       appOpensToday: appOpensToday ?? this.appOpensToday,
       appOpensResetDate: appOpensResetDate ?? this.appOpensResetDate,
@@ -158,52 +157,52 @@ class UserProgress {
   }
 
   Map<String, dynamic> toJson() => {
-        'totalXp': totalXp,
-        'streakDays': streakDays,
-        'lastCompletedDate': lastCompletedDate?.toIso8601String(),
-        'rerollsUsedToday': rerollsUsedToday,
-        'rerollResetDate': rerollResetDate?.toIso8601String(),
-        'totalMissionsCompleted': totalMissionsCompleted,
-        'totalRerollsAllTime': totalRerollsAllTime,
-        'chaosMissionsCompleted': chaosMissionsCompleted,
-        'questChainsCompleted': questChainsCompleted,
-        'categoryCounts': categoryCounts,
-        'appOpensToday': appOpensToday,
-        'appOpensResetDate': appOpensResetDate?.toIso8601String(),
-        'longestStreak': longestStreak,
-        'freezeTokens': freezeTokens,
-        'freezeTokensEarned': freezeTokensEarned,
-        'missionsSaved': missionsSaved,
-        'rerollTokens': rerollTokens,
-      };
+    'totalXp': totalXp,
+    'streakDays': streakDays,
+    'lastCompletedDate': lastCompletedDate?.toIso8601String(),
+    'rerollsUsedToday': rerollsUsedToday,
+    'rerollResetDate': rerollResetDate?.toIso8601String(),
+    'totalMissionsCompleted': totalMissionsCompleted,
+    'totalRerollsAllTime': totalRerollsAllTime,
+    'chaosMissionsCompleted': chaosMissionsCompleted,
+    'questChainsCompleted': questChainsCompleted,
+    'categoryCounts': categoryCounts,
+    'appOpensToday': appOpensToday,
+    'appOpensResetDate': appOpensResetDate?.toIso8601String(),
+    'longestStreak': longestStreak,
+    'freezeTokens': freezeTokens,
+    'freezeTokensEarned': freezeTokensEarned,
+    'missionsSaved': missionsSaved,
+    'rerollTokens': rerollTokens,
+  };
 
   factory UserProgress.fromJson(Map<String, dynamic> json) => UserProgress(
-        totalXp: json['totalXp'] ?? 0,
-        streakDays: json['streakDays'] ?? 0,
-        lastCompletedDate: json['lastCompletedDate'] != null
-            ? DateTime.parse(json['lastCompletedDate'])
-            : null,
-        rerollsUsedToday: json['rerollsUsedToday'] ?? 0,
-        rerollResetDate: json['rerollResetDate'] != null
-            ? DateTime.parse(json['rerollResetDate'])
-            : null,
-        totalMissionsCompleted: json['totalMissionsCompleted'] ?? 0,
-        totalRerollsAllTime: json['totalRerollsAllTime'] ?? 0,
-        chaosMissionsCompleted: json['chaosMissionsCompleted'] ?? 0,
-        questChainsCompleted: json['questChainsCompleted'] ?? 0,
-        categoryCounts: json['categoryCounts'] != null
-            ? Map<String, int>.from(json['categoryCounts'])
-            : const {},
-        appOpensToday: json['appOpensToday'] ?? 0,
-        appOpensResetDate: json['appOpensResetDate'] != null
-            ? DateTime.parse(json['appOpensResetDate'])
-            : null,
-        longestStreak: json['longestStreak'] ?? 0,
-        freezeTokens: json['freezeTokens'] ?? 0,
-        freezeTokensEarned: json['freezeTokensEarned'] ?? 0,
-        missionsSaved: json['missionsSaved'] ?? 0,
-        rerollTokens: json['rerollTokens'] ?? 0,
-      );
+    totalXp: json['totalXp'] ?? 0,
+    streakDays: json['streakDays'] ?? 0,
+    lastCompletedDate: json['lastCompletedDate'] != null
+        ? DateTime.parse(json['lastCompletedDate'])
+        : null,
+    rerollsUsedToday: json['rerollsUsedToday'] ?? 0,
+    rerollResetDate: json['rerollResetDate'] != null
+        ? DateTime.parse(json['rerollResetDate'])
+        : null,
+    totalMissionsCompleted: json['totalMissionsCompleted'] ?? 0,
+    totalRerollsAllTime: json['totalRerollsAllTime'] ?? 0,
+    chaosMissionsCompleted: json['chaosMissionsCompleted'] ?? 0,
+    questChainsCompleted: json['questChainsCompleted'] ?? 0,
+    categoryCounts: json['categoryCounts'] != null
+        ? Map<String, int>.from(json['categoryCounts'])
+        : const {},
+    appOpensToday: json['appOpensToday'] ?? 0,
+    appOpensResetDate: json['appOpensResetDate'] != null
+        ? DateTime.parse(json['appOpensResetDate'])
+        : null,
+    longestStreak: json['longestStreak'] ?? 0,
+    freezeTokens: json['freezeTokens'] ?? 0,
+    freezeTokensEarned: json['freezeTokensEarned'] ?? 0,
+    missionsSaved: json['missionsSaved'] ?? 0,
+    rerollTokens: json['rerollTokens'] ?? 0,
+  );
 }
 
 /// Did the player actually carry out the mission?
@@ -240,6 +239,21 @@ enum MissionOutcome {
   bool get countsAsActivity => this != MissionOutcome.skipped;
 }
 
+/// How hard the mission felt, asked right after completion. Feeds the
+/// generator so a mission that was too hard is not pushed again blindly.
+enum DifficultyFeedback {
+  tooEasy,
+  justRight,
+  tooHard;
+
+  static DifficultyFeedback? parse(String? raw) {
+    for (final v in values) {
+      if (v.name == raw) return v;
+    }
+    return null;
+  }
+}
+
 /// One completed-mission history row.
 class CompletedMission {
   final String missionId;
@@ -256,6 +270,9 @@ class CompletedMission {
   /// check-in existed.
   final String? mood;
 
+  /// Null when the player did not rate the difficulty.
+  final DifficultyFeedback? difficulty;
+
   const CompletedMission({
     required this.missionId,
     required this.title,
@@ -265,18 +282,20 @@ class CompletedMission {
     required this.completedAt,
     this.outcome,
     this.mood,
+    this.difficulty,
   });
 
   Map<String, dynamic> toJson() => {
-        'missionId': missionId,
-        'title': title,
-        'emoji': emoji,
-        'categoryLabel': categoryLabel,
-        'xpEarned': xpEarned,
-        'completedAt': completedAt.toIso8601String(),
-        'outcome': outcome?.name,
-        'mood': mood,
-      };
+    'missionId': missionId,
+    'title': title,
+    'emoji': emoji,
+    'categoryLabel': categoryLabel,
+    'xpEarned': xpEarned,
+    'completedAt': completedAt.toIso8601String(),
+    'outcome': outcome?.name,
+    'mood': mood,
+    'difficulty': difficulty?.name,
+  };
 
   factory CompletedMission.fromJson(Map<String, dynamic> json) =>
       CompletedMission(
@@ -288,5 +307,6 @@ class CompletedMission {
         completedAt: DateTime.parse(json['completedAt']),
         outcome: MissionOutcome.parse(json['outcome']),
         mood: json['mood'] as String?,
+        difficulty: DifficultyFeedback.parse(json['difficulty'] as String?),
       );
 }

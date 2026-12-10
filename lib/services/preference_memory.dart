@@ -25,6 +25,23 @@ class PreferenceMemory {
         .toSet();
   }
 
+  /// Mission ids whose latest difficulty rating was too hard. Only the most
+  /// recent rating counts, so improving a mission brings it back.
+  static Set<String> tooHardIds(List<CompletedMission> history) {
+    // Oldest first so later rows overwrite earlier ones.
+    final ordered = [...history]
+      ..sort((a, b) => a.completedAt.compareTo(b.completedAt));
+    final latest = <String, DifficultyFeedback>{};
+    for (final entry in ordered) {
+      final rating = entry.difficulty;
+      if (rating != null) latest[entry.missionId] = rating;
+    }
+    return latest.entries
+        .where((e) => e.value == DifficultyFeedback.tooHard)
+        .map((e) => e.key)
+        .toSet();
+  }
+
   /// A short, honest summary of the record, or null below [minimum]
   /// non-skipped completions so the app never guesses from two data points.
   static PreferenceSummary? summarize(

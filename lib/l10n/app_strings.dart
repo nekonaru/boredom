@@ -269,6 +269,8 @@ class AppStrings {
   );
   String get quickFindMissions => _pick('Missions', 'Misi');
   String get quickFindHistory => _pick('History', 'Riwayat');
+  String get quickFindJournal => _pick('Reflections', 'Renungan');
+  String get quickFindSaved => _pick('Saved ideas', 'Ide tersimpan');
   String get quickFindNoResults =>
       _pick('Nothing matches that search', 'Tidak ada yang cocok');
   String get shareMonthly =>
@@ -401,6 +403,14 @@ class AppStrings {
     'Dua misi. Pilih yang benar-benar akan kamu lakukan.',
   );
   String get ratherPick => _pick('Do this one', 'Lakukan ini');
+  String get difficultyFeedbackTitle =>
+      _pick('How was it?', 'Bagaimana rasanya?');
+  String get tooEasy => _pick('Too easy', 'Terlalu mudah');
+  String get justRight => _pick('Just right', 'Pas');
+  String get tooHard => _pick('Too hard', 'Terlalu sulit');
+  String get achievementSearchHint =>
+      _pick('Search achievements', 'Cari pencapaian');
+  String get bingoLineDone => _pick('A line complete!', 'Satu garis penuh!');
 
   // v8.2: control over reminders and data safety.
   String get quietTitle => _pick('Quiet hours', 'Jam senyap');

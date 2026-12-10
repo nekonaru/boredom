@@ -846,6 +846,7 @@ class BoredomProvider extends ChangeNotifier {
                     ...recentMissionIds,
                     ...dislikedIds,
                     ...PreferenceMemory.heavilySkippedIds(history),
+                    ...PreferenceMemory.tooHardIds(history),
                   },
             categoryCounts: progress.categoryCounts,
             excludeCategories: mutedCategories,
@@ -971,6 +972,20 @@ class BoredomProvider extends ChangeNotifier {
   /// Deck that holds the session plan for the next hour.
   static const String kPlanDeckId = 'plan';
 
+  /// Difficulty rating picked in the mission sheet, attached to the next
+  /// completion and then cleared.
+  DifficultyFeedback? pendingDifficulty;
+
+  /// True when the last completion completed a new bingo line. Consumed by
+  /// Home for its own celebration, like [lastLevelUpTo].
+  bool lastBingoLine = false;
+  void clearLastBingoLine() => lastBingoLine = false;
+
+  void setPendingDifficulty(DifficultyFeedback? value) {
+    pendingDifficulty = value;
+    notifyListeners();
+  }
+
   /// Fills the Plan deck up to [size] short missions. Reuses saved missions
   /// and the normal generator guards, so nothing new is persisted beyond the
   /// deck entries the inbox already understands.
@@ -992,6 +1007,7 @@ class BoredomProvider extends ChangeNotifier {
           ...dislikedIds,
           ...taken,
           ...PreferenceMemory.heavilySkippedIds(history),
+          ...PreferenceMemory.tooHardIds(history),
         },
         categoryCounts: progress.categoryCounts,
         excludeCategories: mutedCategories,
@@ -1038,6 +1054,7 @@ class BoredomProvider extends ChangeNotifier {
       ...recentMissionIds,
       ...dislikedIds,
       ...PreferenceMemory.heavilySkippedIds(history),
+      ...PreferenceMemory.tooHardIds(history),
     };
     Mission pick(Set<String> skip) => MissionService.generate(
       MissionFilter(
@@ -1084,6 +1101,7 @@ class BoredomProvider extends ChangeNotifier {
         ...recentMissionIds,
         ...dislikedIds,
         ...PreferenceMemory.heavilySkippedIds(history),
+        ...PreferenceMemory.tooHardIds(history),
       },
       categoryCounts: progress.categoryCounts,
       excludeCategories: mutedCategories,
@@ -1563,11 +1581,18 @@ class BoredomProvider extends ChangeNotifier {
       completedAt: now,
       outcome: outcome,
       mood: moodBeforeRoll,
+      difficulty: pendingDifficulty,
     );
+    // The rating belongs to this completion only.
+    pendingDifficulty = null;
+    // Bingo is derived from history, so compare the line count around the
+    // append to know whether this completion filled one.
+    final bingoBefore = bingoCard.completedLines;
     // New list instance: `context.select((p) => p.history)` in HistoryScreen
     // compares with DeepCollectionEquality, which treats an in-place
     // mutation as unchanged and would skip the rebuild.
     history = _appendHistory(entry);
+    lastBingoLine = bingoCard.completedLines > bingoBefore;
     // Independent writes run concurrently.
     await Future.wait([
       StorageService.instance.saveProgress(progress),

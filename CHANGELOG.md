@@ -1,5 +1,16 @@
 # Changelog
 
+## v10.0.0
+
+Finding things and telling the app what worked both got easier.
+
+## New features
+
+- **Global search.** One box now searches missions, history, reflections and saved ideas, with each result group labelled and tappable.
+- **Achievement search.** Filter the achievement grid by title or description.
+- **Difficulty feedback.** Rate a mission as too easy, just right or too hard, and the rating rides your completion. Missions you rate too hard stop being pushed until you rate them better.
+- **Bingo line celebration.** Completing a bingo line now gets its own celebration.
+
 ## v9.2.0
 
 The app now proves it holds up at the largest text size Android allows, and short actions feel right in the hand.

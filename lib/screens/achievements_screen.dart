@@ -20,6 +20,7 @@ class AchievementsScreen extends StatefulWidget {
 
 class _AchievementsScreenState extends State<AchievementsScreen> {
   String _filter = 'all';
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +41,18 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     // Pinned and unlocked achievements lead the grid; the rest keep catalog
     // order. Recomputed per build from a stable catalog and stable id sets.
     const all = AchievementCatalog.all;
+    final query = _query.trim().toLowerCase();
     final visible = all.where((a) {
       final unlocked = unlockedIds.contains(a.id);
-      return _filter == 'all' ||
+      final stateOk =
+          _filter == 'all' ||
           (_filter == 'unlocked' && unlocked) ||
           (_filter == 'locked' && !unlocked);
+      if (!stateOk) return false;
+      if (query.isEmpty) return true;
+      final title = s.code == 'id' ? (a.titleId ?? a.title) : a.title;
+      return title.toLowerCase().contains(query) ||
+          a.description.toLowerCase().contains(query);
     }).toList();
     final ordered = <Achievement>[
       ...visible.where((a) => pinnedIds.contains(a.id)),
@@ -105,6 +113,30 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     labelLocked: s.achievementFilterLocked,
                     selectedFilter: _filter,
                     onFilterChanged: (value) => setState(() => _filter = value),
+                  ),
+                  const SizedBox(height: AppKit.sm),
+                  TextField(
+                    onChanged: (value) => setState(() => _query = value),
+                    style: TextStyle(color: pal.textPrimary, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: s.achievementSearchHint,
+                      hintStyle: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: 18,
+                        color: pal.textSecondary,
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: pal.surface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppKit.rMd),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppKit.lg),
                 ],

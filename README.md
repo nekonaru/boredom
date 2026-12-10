@@ -117,7 +117,10 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **History search** | Filter completed missions by title or category, then narrow by date (today, 7 days, 30 days, all) and by outcome |
 | **Journal reflections** | Add a private note and mood to a completed mission, carried in backups |
 | **Do it again** | Reopen a catalog mission from History without paying XP until you accept it again |
-| **Quick find** | Search missions and history from one sheet on Home |
+| **Quick find** | Search missions, history, reflections and saved ideas from one sheet on Home |
+| **Difficulty feedback** | Rate a mission after doing it, and missions rated too hard stop being pushed |
+| **Achievement search** | Filter the achievement grid by title or description |
+| **Bingo celebration** | Completing a bingo line gets its own celebration |
 | **Journal viewer** | Search and filter reflections by mood, read them newest first, edit or delete with confirmation, and see the linked mission |
 | **Persistent history filters** | Search, date range, outcome and sort survive tab switches and clear in one tap |
 | **Filtered deep links** | Internal links open History with a date, outcome or category filter already applied |

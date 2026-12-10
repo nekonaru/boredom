@@ -1,5 +1,16 @@
 # Changelog
 
+## v10.0.0
+
+Menemukan sesuatu dan memberi tahu aplikasi apa yang berhasil jadi lebih mudah.
+
+## Fitur baru
+
+- **Pencarian global.** Satu kotak kini mencari misi, riwayat, renungan, dan ide tersimpan, dengan tiap kelompok hasil berlabel dan bisa diketuk.
+- **Pencarian pencapaian.** Filter grid pencapaian berdasarkan judul atau deskripsi.
+- **Umpan balik kesulitan.** Nilai misi sebagai terlalu mudah, pas, atau terlalu sulit, dan nilai itu ikut tersimpan. Misi yang kamu nilai terlalu sulit berhenti ditawarkan sampai kamu menilainya lebih baik.
+- **Celebration garis bingo.** Menyelesaikan satu garis bingo kini punya perayaannya sendiri.
+
 ## v9.2.0
 
 Aplikasi kini terbukti tetap rapi di ukuran teks terbesar yang didukung Android, dan aksi singkat terasa pas di tangan.

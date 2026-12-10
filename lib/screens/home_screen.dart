@@ -155,8 +155,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-
   void _handleCompletion(
     BuildContext context,
     AppStrings s,
@@ -248,6 +246,17 @@ class _HomeScreenState extends State<HomeScreen> {
         duration: AppKit.motion(context, const Duration(milliseconds: 2000)),
       );
     }
+
+    if (provider.lastBingoLine) {
+      showCelebration(
+        context,
+        emoji: '🎯',
+        title: s.bingoTitle,
+        subtitle: s.bingoLineDone,
+        accent: pal.success,
+      );
+    }
+    provider.clearLastBingoLine();
 
     provider.clearLastXpGained();
     provider.clearLastUnlockedAchievements();
