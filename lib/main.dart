@@ -61,22 +61,30 @@ class BoredomApp extends StatelessWidget {
             final media = MediaQuery.of(context);
             final light = tp.isEffectivelyLight(media.platformBrightness);
             final pal = tp.paletteFor(media.platformBrightness);
+            // Respect the system font size AND the in-app choice instead of
+            // replacing one with the other. Clamped so a huge system scale
+            // cannot break the layout past what the app supports.
+            final effectiveScale = AppKit.effectiveTextScale(
+              media.textScaler.scale(1.0),
+              tp.fontScale,
+            );
             // Status and navigation bar icons follow the theme, so they stay
             // readable on light, dark and true black surfaces.
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
-                statusBarIconBrightness:
-                    light ? Brightness.dark : Brightness.light,
+                statusBarIconBrightness: light
+                    ? Brightness.dark
+                    : Brightness.light,
                 systemNavigationBarColor: pal.background,
-                systemNavigationBarIconBrightness:
-                    light ? Brightness.dark : Brightness.light,
+                systemNavigationBarIconBrightness: light
+                    ? Brightness.dark
+                    : Brightness.light,
               ),
               child: MediaQuery(
                 data: media.copyWith(
-                  textScaler: TextScaler.linear(tp.fontScale),
-                  disableAnimations:
-                      media.disableAnimations || tp.reduceMotion,
+                  textScaler: TextScaler.linear(effectiveScale),
+                  disableAnimations: media.disableAnimations || tp.reduceMotion,
                 ),
                 child: child ?? const SizedBox.shrink(),
               ),

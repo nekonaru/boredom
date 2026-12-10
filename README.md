@@ -163,6 +163,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Light and dark themes** | Dark by default, light mode plus 5 accent colors in Profile |
 | **Haptic feedback** | Tiny vibration on taps and completions, toggleable |
 | **Accessible controls** | Every icon button has a screen reader label and a 44x44 touch target, plus one-time hints |
+| **System font scale** | Follows the Android text size setting and multiplies it with the in-app choice |
+| **Predictive back** | The Android back gesture animates with the system |
 | **Complete localization** | All user-facing text follows the selected language, guarded by an automated audit |
 | **Design tokens** | Spacing, radius, typography and surface values come from one shared kit |
 | **Reduced motion coverage** | Every animation follows the reduce motion setting in Profile |

@@ -9,6 +9,7 @@ import '../widgets/journal_sheet.dart';
 import '../widgets/kit.dart';
 import '../widgets/streak_calendar_month.dart';
 import '../widgets/v53_sections.dart';
+import '../widgets/v81_sections.dart';
 
 /// Collection tab: saved decks, activity calendar, bingo, and reflections.
 class CollectionScreen extends StatelessWidget {
@@ -131,6 +132,10 @@ class CollectionScreen extends StatelessWidget {
               ),
               month: DateTime.now(),
             ),
+            const SizedBox(height: AppKit.xl),
+            // The daily question lives here too, not only on Home, so the
+            // collection is a complete place to reflect.
+            const DailyPromptCard(),
             const SizedBox(height: AppKit.xl),
             AppKit.sectionHeader(context, s, title: s.bingoTitle),
             const SizedBox(height: AppKit.md),

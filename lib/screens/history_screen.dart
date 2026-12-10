@@ -1210,9 +1210,12 @@ class _CustomMissionTile extends StatelessWidget {
             child: Text(s.dialogCancel),
           ),
           TextButton(
-            onPressed: () {
-              actions.deleteCustomMission(mission.id);
-              Navigator.of(context).pop();
+            onPressed: () async {
+              // Awaited: popping first could lose the delete if the app
+              // was killed while the write was still pending.
+              final navigator = Navigator.of(context);
+              await actions.deleteCustomMission(mission.id);
+              if (context.mounted) navigator.pop();
             },
             child: Text(s.deleteConfirm, style: TextStyle(color: pal.danger)),
           ),

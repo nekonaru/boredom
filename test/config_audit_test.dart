@@ -63,6 +63,7 @@ void main() {
       expect(text, contains('minSdk = 26'));
       expect(text, contains('targetSdk = 34'));
       expect(text, contains('android:allowBackup="false"'));
+      expect(text, contains('android:enableOnBackInvokedCallback="true"'));
     }
   });
 }

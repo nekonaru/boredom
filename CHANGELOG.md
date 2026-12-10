@@ -1,5 +1,18 @@
 # Changelog
 
+## v8.4.0
+
+An audit pass makes the app behave more like a native Android app and keeps every write safe.
+
+## Improvements
+
+- **System font size is respected.** The Android text scale now multiplies with the in-app choice instead of being replaced, clamped so the layout holds.
+- **Predictive back enabled.** The Android back gesture animates with the system, in both the debug and release manifests.
+- **Every action is awaited.** Completing onboarding, deleting a custom mission, abandoning a chain, resetting progress and changing font scale now finish their write before the UI moves on.
+- **Focus mode is complete.** It now shows the same step checklist as the mission sheet, so you can tick steps while focusing.
+- **Daily question in Collection.** The reflection prompt is reachable from both Home and the Collection tab.
+- **Fewer wasted rebuilds.** The journal sheet subscribes only to the journal and coachmark state it renders.
+
 ## v8.3.0
 
 Your categories get a personality and a shape you can actually see.

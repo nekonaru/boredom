@@ -412,9 +412,11 @@ class ProfileScreen extends StatelessWidget {
             child: Text(s.dialogCancel),
           ),
           TextButton(
-            onPressed: () {
-              provider.resetProgress();
-              Navigator.of(dialogContext).pop();
+            onPressed: () async {
+              // Awaited so the reset really lands before the dialog closes.
+              final navigator = Navigator.of(dialogContext);
+              await provider.resetProgress();
+              if (dialogContext.mounted) navigator.pop();
             },
             child: Text(s.resetConfirm, style: TextStyle(color: pal.danger)),
           ),
@@ -494,8 +496,10 @@ class _AppearanceSection extends StatelessWidget {
                   ButtonSegment(value: 1.15, label: Text(s.fontScaleLarge)),
                 ],
                 selected: {fontScale},
-                onSelectionChanged: (selected) {
-                  context.read<ThemeProvider>().setFontScale(selected.first);
+                onSelectionChanged: (selected) async {
+                  await context.read<ThemeProvider>().setFontScale(
+                    selected.first,
+                  );
                 },
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(

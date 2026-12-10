@@ -10,6 +10,7 @@ import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import 'accessible.dart';
 import 'kit.dart';
+import 'mission_steps.dart';
 
 /// Full-screen focus timer for the active mission. Returns the outcome when
 /// the mission was completed, or null when it was dismissed.
@@ -101,6 +102,7 @@ class _FocusSessionState extends State<FocusSession> {
     final instance = context.select<BoredomProvider, MissionInstance?>(
       (p) => p.currentMission,
     );
+    final provider = context.read<BoredomProvider>();
     final mission = instance?.mission;
     final progress = _total == 0 ? 0.0 : 1 - (_secondsLeft / _total);
     final done = _secondsLeft == 0;
@@ -220,6 +222,11 @@ class _FocusSessionState extends State<FocusSession> {
                               ),
                             ),
                           ],
+                          const SizedBox(height: AppKit.xl),
+                          // The same step checklist as the mission sheet, so
+                          // focus mode is a complete working surface, not a
+                          // timer bolted next to one.
+                          MissionSteps(provider: provider, s: s, pal: pal),
                         ],
                         const SizedBox(height: AppKit.lg),
                       ],
