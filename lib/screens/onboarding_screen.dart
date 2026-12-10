@@ -59,8 +59,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } finally {
       // Onboarding must always complete even if the notification plugin
       // throws, otherwise the user is trapped on the first run. Awaited so
-      // the flag really reaches storage before the app moves on.
-      await provider.completeOnboarding();
+      // the flag really reaches storage before the app moves on, and the
+      // await itself is guarded: a failed write must not skip the pop.
+      try {
+        await provider.completeOnboarding();
+      } catch (_) {
+        // The in-memory flag is already set; the next launch retries.
+      }
       if (widget.popOnFinish && navigator.canPop()) {
         navigator.pop();
       }
