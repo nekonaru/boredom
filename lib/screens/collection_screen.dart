@@ -10,6 +10,7 @@ import '../widgets/kit.dart';
 import '../widgets/streak_calendar_month.dart';
 import '../widgets/v53_sections.dart';
 import '../widgets/v81_sections.dart';
+import '../widgets/wish_list_section.dart';
 
 /// Collection tab: saved decks, activity calendar, bingo, and reflections.
 class CollectionScreen extends StatelessWidget {
@@ -143,6 +144,8 @@ class CollectionScreen extends StatelessWidget {
               const BingoCardWidget(),
               const SizedBox(height: AppKit.xl),
               const CategoryMasteryCard(),
+              const SizedBox(height: AppKit.xl),
+              const WishListSection(),
             ],
           ),
         ),

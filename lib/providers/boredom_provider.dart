@@ -11,6 +11,7 @@ import '../models/quest_chain.dart';
 import '../models/custom_mission.dart';
 import '../models/saved_mission.dart';
 import '../models/journal_entry.dart';
+import '../models/wish_item.dart';
 import '../services/mission_service.dart';
 import '../services/mission_catalog.dart';
 import '../services/mission_pack_catalog.dart';
@@ -148,6 +149,12 @@ class BoredomProvider extends ChangeNotifier {
       .toSet();
 
   List<JournalEntry> journal = [];
+
+  /// Reflections the user pinned so they stay at the top of the journal.
+  Set<String> pinnedJournalIds = {};
+
+  /// Things to try someday, convertible into custom missions.
+  List<WishItem> wishes = [];
 
   List<UnlockedAchievement> achievements = [];
   DailyChallengeState? dailyChallengeState;
@@ -296,6 +303,8 @@ class BoredomProvider extends ChangeNotifier {
       storage.loadQuietStart(),
       storage.loadQuietEnd(),
       storage.loadLastBackupAt(),
+      storage.loadPinnedJournal(),
+      storage.loadWishes(),
     ]);
     progress = results[0] as UserProgress;
     history = results[1] as List<CompletedMission>;
@@ -330,6 +339,8 @@ class BoredomProvider extends ChangeNotifier {
     quietStart = results[26] as int;
     quietEnd = results[27] as int;
     lastBackupAt = results[28] as DateTime?;
+    pinnedJournalIds = results[29] as Set<String>;
+    wishes = results[30] as List<WishItem>;
     if (loadedMood != null) {
       defaultMood = Mood.values.firstWhere(
         (m) => m.name == loadedMood,
@@ -1124,11 +1135,13 @@ class BoredomProvider extends ChangeNotifier {
   Future<void> writeJournal(
     String missionId,
     String note,
-    JournalMood mood,
-  ) async {
+    JournalMood mood, {
+    List<String>? tags,
+  }) async {
     // A write during startup would otherwise be overwritten by the load.
     await init();
     final trimmed = note.trim();
+    final existing = journalFor(missionId);
     journal = [
       ...journal.where((e) => e.missionId != missionId),
       JournalEntry(
@@ -1136,10 +1149,52 @@ class BoredomProvider extends ChangeNotifier {
         note: trimmed,
         mood: mood,
         writtenAt: DateTime.now(),
+        // Omitting tags on an edit keeps the ones already stored.
+        tags: tags ?? existing?.tags ?? const [],
       ),
     ];
     await StorageService.instance.saveJournal(journal);
     notifyListeners();
+  }
+
+  /// Pins or unpins one reflection. Pinned entries stay on top.
+  Future<void> togglePinnedJournal(String missionId) async {
+    pinnedJournalIds = pinnedJournalIds.contains(missionId)
+        ? ({...pinnedJournalIds}..remove(missionId))
+        : {...pinnedJournalIds, missionId};
+    await StorageService.instance.savePinnedJournal(pinnedJournalIds);
+    notifyListeners();
+  }
+
+  Future<void> addWish(String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    wishes = [
+      WishItem(
+        id: 'wish_${DateTime.now().millisecondsSinceEpoch}',
+        text: trimmed,
+        createdAt: DateTime.now(),
+      ),
+      ...wishes,
+    ].take(100).toList();
+    await StorageService.instance.saveWishes(wishes);
+    notifyListeners();
+  }
+
+  Future<void> removeWish(String id) async {
+    final next = wishes.where((w) => w.id != id).toList();
+    if (next.length == wishes.length) return;
+    wishes = next;
+    await StorageService.instance.saveWishes(wishes);
+    notifyListeners();
+  }
+
+  /// Turns a wish into a custom mission, then drops it from the list.
+  Future<void> wishToMission(String id) async {
+    final wish = wishes.where((w) => w.id == id).firstOrNull;
+    if (wish == null) return;
+    await addCustomMission(wish.text, wish.text, 20);
+    await removeWish(id);
   }
 
   /// Removes the journal entry for one mission. No-op when there is none,
@@ -2047,6 +2102,8 @@ class BoredomProvider extends ChangeNotifier {
       'favorites': favoriteIds.toList(),
       'pinnedAchievements': pinnedAchievements.toList(),
       'journal': journal.map((e) => e.toJson()).toList(),
+      'pinnedJournal': pinnedJournalIds.toList(),
+      'wishes': wishes.map((w) => w.toJson()).toList(),
       'disliked': dislikedIds.toList(),
       'saved': savedMissions.map((m) => m.toJson()).toList(),
       'mutedCategories': mutedCategories.toList(),
@@ -2210,6 +2267,19 @@ class BoredomProvider extends ChangeNotifier {
       favoriteIds = importedFavorites;
       pinnedAchievements = importedPinned;
       journal = importedJournal;
+      // Hostile types are dropped instead of failing the whole restore.
+      final pinnedRaw = data['pinnedJournal'];
+      pinnedJournalIds = pinnedRaw is List
+          ? pinnedRaw.map((e) => '$e').toSet()
+          : <String>{};
+      final wishesRaw = data['wishes'];
+      wishes = wishesRaw is List
+          ? wishesRaw
+                .whereType<Map>()
+                .map((e) => WishItem.fromJson(Map<String, dynamic>.from(e)))
+                .where((w) => w.text.isNotEmpty)
+                .toList()
+          : <WishItem>[];
       dislikedIds = importedDisliked;
       savedMissions = importedSaved;
       mutedCategories = importedMuted;
@@ -2230,6 +2300,8 @@ class BoredomProvider extends ChangeNotifier {
         storage.saveFavorites(favoriteIds),
         storage.savePinnedAchievements(pinnedAchievements),
         storage.saveJournal(journal),
+        storage.savePinnedJournal(pinnedJournalIds),
+        storage.saveWishes(wishes),
         storage.saveDisliked(dislikedIds),
         storage.saveSavedMissions(savedMissions),
         storage.saveMutedCategories(mutedCategories),
@@ -2616,10 +2688,14 @@ class BoredomProvider extends ChangeNotifier {
     favoriteIds = {};
     pinnedAchievements = {};
     journal = [];
+    pinnedJournalIds = {};
+    wishes = [];
     dislikedIds = {};
     mutedCategories = {};
     savedMissions = [];
     await StorageService.instance.saveJournal(journal);
+    await StorageService.instance.savePinnedJournal(pinnedJournalIds);
+    await StorageService.instance.saveWishes(wishes);
     // Clear transient completion state too, otherwise a "+XP" toast can
     // still fire (with a dead Undo) on the next Home interaction.
     lastXpGained = null;

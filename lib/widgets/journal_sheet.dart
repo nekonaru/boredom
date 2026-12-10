@@ -50,17 +50,28 @@ class _JournalSheetState extends State<_JournalSheet> {
     final seenCoachmarks = context.select<BoredomProvider, Set<String>>(
       (p) => p.seenCoachmarks,
     );
+    final pinned = context.select<BoredomProvider, Set<String>>(
+      (p) => p.pinnedJournalIds,
+    );
     final provider = context.read<BoredomProvider>();
     final query = _search.text.trim().toLowerCase();
     final entries =
         journal
             .where(
               (e) =>
-                  (query.isEmpty || e.note.toLowerCase().contains(query)) &&
+                  (query.isEmpty ||
+                      e.note.toLowerCase().contains(query) ||
+                      e.tags.any((t) => t.contains(query))) &&
                   (_mood == null || e.mood == _mood),
             )
             .toList()
-          ..sort((a, b) => b.writtenAt.compareTo(a.writtenAt));
+          // Pinned reflections stay on top, then newest first.
+          ..sort((a, b) {
+            final pa = pinned.contains(a.missionId);
+            final pb = pinned.contains(b.missionId);
+            if (pa != pb) return pa ? -1 : 1;
+            return b.writtenAt.compareTo(a.writtenAt);
+          });
 
     return AppKit.sheetShell(
       context,
@@ -140,6 +151,7 @@ class _JournalSheetState extends State<_JournalSheet> {
                     return _JournalCard(
                       entry: entry,
                       provider: provider,
+                      pinned: pinned.contains(entry.missionId),
                       missionTitle: entry.missionId.startsWith('prompt:')
                           // Answers to the daily question have no mission.
                           ? s.dailyPromptTitle
@@ -160,11 +172,13 @@ class _JournalCard extends StatelessWidget {
   const _JournalCard({
     required this.entry,
     required this.provider,
+    required this.pinned,
     required this.missionTitle,
   });
 
   final JournalEntry entry;
   final BoredomProvider provider;
+  final bool pinned;
   final String missionTitle;
 
   @override
@@ -207,6 +221,33 @@ class _JournalCard extends StatelessWidget {
             entry.note,
             style: TextStyle(color: pal.textPrimary, fontSize: AppKit.fsBody),
           ),
+          if (entry.tags.isNotEmpty) ...[
+            const SizedBox(height: AppKit.xs),
+            Wrap(
+              spacing: AppKit.xs,
+              runSpacing: AppKit.xs,
+              children: [
+                for (final tag in entry.tags)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: pal.accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppKit.rPill),
+                    ),
+                    child: Text(
+                      '#$tag',
+                      style: TextStyle(
+                        color: pal.accentText,
+                        fontSize: AppKit.fsCaption,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppKit.xs),
           Text(
             missionTitle,
@@ -218,6 +259,12 @@ class _JournalCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              AccessibleIconButton(
+                icon: pinned ? Icons.push_pin : Icons.push_pin_outlined,
+                tooltip: pinned ? s.unpinAchievement : s.pinAchievement,
+                color: pinned ? pal.accent : pal.textSecondary,
+                onPressed: () => provider.togglePinnedJournal(entry.missionId),
+              ),
               AccessibleIconButton(
                 icon: Icons.edit_outlined,
                 tooltip: s.journalEdit,
@@ -263,20 +310,30 @@ class _JournalEditSheet extends StatefulWidget {
 
 class _JournalEditSheetState extends State<_JournalEditSheet> {
   late final TextEditingController _controller;
+  late final TextEditingController _tags;
   late JournalMood _mood;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.entry.note);
+    _tags = TextEditingController(text: widget.entry.tags.join(', '));
     _mood = widget.entry.mood;
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _tags.dispose();
     super.dispose();
   }
+
+  List<String> get _parsedTags => _tags.text
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+      .where((t) => t.isNotEmpty && t.length <= 24)
+      .take(5)
+      .toList();
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +362,7 @@ class _JournalEditSheetState extends State<_JournalEditSheet> {
             ),
             const SizedBox(height: AppKit.md),
             TextField(
+              key: const Key('journalNoteField'),
               controller: _controller,
               maxLines: 4,
               decoration: InputDecoration(
@@ -324,6 +382,16 @@ class _JournalEditSheetState extends State<_JournalEditSheet> {
                     onSelected: (_) => setState(() => _mood = mood),
                   ),
               ],
+            ),
+            const SizedBox(height: AppKit.sm),
+            TextField(
+              key: const Key('journalTagsField'),
+              controller: _tags,
+              decoration: InputDecoration(
+                hintText: s.journalTagsHint,
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: AppKit.md),
             Row(
@@ -345,6 +413,7 @@ class _JournalEditSheetState extends State<_JournalEditSheet> {
                         widget.entry.missionId,
                         _controller.text,
                         _mood,
+                        tags: _parsedTags,
                       );
                       if (context.mounted) Navigator.of(context).pop();
                     },

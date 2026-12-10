@@ -1,5 +1,19 @@
 # Changelog
 
+## v10.1.0
+
+Your notes and your someday list now belong to you properly.
+
+## New features
+
+- **Journal tags.** Label a reflection with up to five tags, see them on the card, and search them.
+- **Pinned reflections.** Pin a reflection so it stays on top of your journal.
+- **Someday list.** Collect things you want to try in Collection, then turn any of them into a custom mission with one tap.
+
+## Improvements
+
+- **Everything travels.** Tags, pins and the someday list are included in backups, and old entries without them still load.
+
 ## v10.0.0
 
 Finding things and telling the app what worked both got easier.

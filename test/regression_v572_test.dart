@@ -165,7 +165,7 @@ void main() {
     await tester.tap(find.byTooltip(s.journalEdit));
     await tester.pumpAndSettle();
 
-    final editor = find.byType(TextField).last;
+    final editor = find.byKey(const Key('journalNoteField'));
     expect(
       tester.widget<TextField>(editor).controller?.text,
       'Before note',

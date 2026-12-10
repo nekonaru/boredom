@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_progress.dart';
+import '../models/wish_item.dart';
 import '../models/achievement.dart';
 import '../models/daily_challenge.dart';
 import '../models/quest_chain.dart';
@@ -23,6 +24,8 @@ class StorageService {
   static const _kFavorites = 'boredom_favorites';
   static const _kPinnedAchievements = 'boredom_pinned_achievements';
   static const _kJournal = 'boredom_journal';
+  static const _kPinnedJournal = 'boredom_pinned_journal';
+  static const _kWishes = 'boredom_wishes';
   static const _kUndoMinutes = 'boredom_undo_minutes';
   static const _kCoachmarks = 'boredom_coachmarks';
   static const _kShowCollectionTab = 'boredom_show_collection_tab';
@@ -171,6 +174,39 @@ class StorageService {
     await p.setStringList(
       _kJournal,
       entries.map((e) => jsonEncode(e.toJson())).toList(),
+    );
+  }
+
+  Future<Set<String>> loadPinnedJournal() async {
+    final p = await prefs;
+    return (p.getStringList(_kPinnedJournal) ?? []).toSet();
+  }
+
+  Future<void> savePinnedJournal(Set<String> ids) async {
+    final p = await prefs;
+    await p.setStringList(_kPinnedJournal, ids.toList());
+  }
+
+  Future<List<WishItem>> loadWishes() async {
+    final p = await prefs;
+    final raw = p.getString(_kWishes);
+    if (raw == null) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list
+          .map((e) => WishItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .where((w) => w.text.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveWishes(List<WishItem> wishes) async {
+    final p = await prefs;
+    await p.setString(
+      _kWishes,
+      jsonEncode(wishes.map((w) => w.toJson()).toList()),
     );
   }
 
