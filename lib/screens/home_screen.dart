@@ -1038,28 +1038,35 @@ class _MicroHeroState extends State<_MicroHero> {
                     ],
                   ),
                   alignment: Alignment.center,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('🎲', style: TextStyle(fontSize: 40)),
-                      const SizedBox(height: AppKit.xs),
-                      Text(
-                        s.microHeroTitle,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                  // The orb is a fixed graphic. Its text is decorative
+                  // because the same CTA exists as a fully scalable button
+                  // right below, so clamping here avoids an overflow at 2x
+                  // instead of growing the circle without bound.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('🎲', style: TextStyle(fontSize: 40)),
+                        const SizedBox(height: AppKit.xs),
+                        Text(
+                          s.microHeroTitle,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      Text(
-                        s.microHeroSubtitle,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: AppKit.fsCaption,
+                        Text(
+                          s.microHeroSubtitle,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: AppKit.fsCaption,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

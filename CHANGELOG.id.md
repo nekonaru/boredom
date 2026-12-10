@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.2.0
+
+Aplikasi kini terbukti tetap rapi di ukuran teks terbesar yang didukung Android, dan aksi singkat terasa pas di tangan.
+
+## Peningkatan
+
+- **Matriks skala teks.** Test otomatis merender Beranda dan Profil pada 1.0, 1.3, dan 2.0 dan gagal bila ada overflow, dan orb hero kini membatasi teks dekoratifnya alih-alih rusak.
+- **Kosakata haptic.** Memulai atau menjeda timer fokus memberi ketukan, sedangkan menyelesaikan misi atau sesi fokus memberi pulsa yang lebih kuat, semuanya mengikuti pengaturan haptic.
+
 ## v9.1.0
 
 Aplikasi kini berperilaku seperti aplikasi Android yang dipulihkan dengan baik: satu jam, satu tata letak, dan state yang bertahan dari kematian proses.
