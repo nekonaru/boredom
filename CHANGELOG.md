@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.2.0
+
+The app now proves it holds up at the largest text size Android allows, and short actions feel right in the hand.
+
+## Improvements
+
+- **Text scale matrix.** Automated tests render Home and Profile at 1.0, 1.3 and 2.0 and fail on any overflow, and the hero orb now clamps its decorative text instead of breaking.
+- **Haptic vocabulary.** Starting or pausing a focus timer taps, while finishing a mission or focus session gives the stronger accept pulse, all honouring the haptics setting.
+
 ## v9.1.0
 
 The app now behaves like a well-restored Android app: one clock, one layout, and state that survives death.

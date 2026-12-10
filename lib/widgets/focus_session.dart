@@ -8,6 +8,7 @@ import '../models/mission.dart';
 import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
+import '../utils/feedback.dart';
 import 'accessible.dart';
 import 'kit.dart';
 import 'mission_steps.dart';
@@ -59,6 +60,7 @@ class _FocusSessionState extends State<FocusSession> {
   }
 
   void _toggle() {
+    haptic(context, HapticKind.tap);
     if (_running) {
       _timer?.cancel();
       setState(() => _running = false);
@@ -82,6 +84,7 @@ class _FocusSessionState extends State<FocusSession> {
 
   Future<void> _finish() async {
     if (_submitting) return;
+    haptic(context, HapticKind.accept);
     setState(() => _submitting = true);
     final provider = context.read<BoredomProvider>();
     final navigator = Navigator.of(context);

@@ -10,6 +10,7 @@ import '../models/user_progress.dart';
 import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/app_theme.dart';
+import '../utils/feedback.dart';
 import 'kit.dart';
 
 /// Opens the 60-second flow: a one-tap check-in, one short mission, an
@@ -101,6 +102,7 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
     // Same guard as the mission sheet: a double tap must not complete twice
     // or pop twice.
     if (_submitting) return;
+    haptic(context, HapticKind.accept);
     setState(() => _submitting = true);
     final provider = context.read<BoredomProvider>();
     await provider.completeMission(MissionOutcome.done);
