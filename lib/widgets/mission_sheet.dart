@@ -428,6 +428,37 @@ class _MissionSheetState extends State<MissionSheet> {
                       ],
                     ),
                     const SizedBox(height: AppKit.md),
+                    // Optional difficulty rating: it rides along with the
+                    // next completion and teaches the generator which
+                    // missions are too hard, without a required step.
+                    Text(
+                      s.difficultyFeedbackTitle,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: AppKit.fsCaption,
+                      ),
+                    ),
+                    const SizedBox(height: AppKit.xs),
+                    Wrap(
+                      spacing: AppKit.sm,
+                      children: [
+                        for (final option in [
+                          (DifficultyFeedback.tooEasy, s.tooEasy),
+                          (DifficultyFeedback.justRight, s.justRight),
+                          (DifficultyFeedback.tooHard, s.tooHard),
+                        ])
+                          ChoiceChip(
+                            label: Text(option.$2),
+                            selected: provider.pendingDifficulty == option.$1,
+                            onSelected: (_) => provider.setPendingDifficulty(
+                              provider.pendingDifficulty == option.$1
+                                  ? null
+                                  : option.$1,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppKit.md),
                     // Outcome tracking. One extra row, no extra tap: the primary
                     // button above is still "Done", and these record the honest
                     // answer without a follow-up dialog that could be dismissed

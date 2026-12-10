@@ -118,7 +118,10 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Pencarian riwayat** | Filter misi yang selesai berdasarkan judul atau kategori, lalu persempit berdasarkan tanggal (hari ini, 7 hari, 30 hari, semua) dan hasil |
 | **Renungan misi** | Tambahkan catatan dan mood pribadi ke misi selesai, ikut tersimpan dalam cadangan |
 | **Lakukan lagi** | Buka kembali misi katalog dari Riwayat tanpa langsung memberi XP sebelum diterima lagi |
-| **Pencarian cepat** | Cari misi dan riwayat dari satu sheet di Beranda |
+| **Pencarian cepat** | Cari misi, riwayat, renungan, dan ide tersimpan dari satu sheet di Beranda |
+| **Umpan balik kesulitan** | Nilai misi setelah dikerjakan, dan misi yang dinilai terlalu sulit berhenti ditawarkan |
+| **Pencarian pencapaian** | Filter grid pencapaian berdasarkan judul atau deskripsi |
+| **Celebration bingo** | Menyelesaikan satu garis bingo punya perayaannya sendiri |
 | **Penampil jurnal** | Cari dan filter renungan berdasarkan mood, baca terbaru lebih dulu, ubah atau hapus dengan konfirmasi, dan lihat misi terkait |
 | **Filter riwayat persisten** | Pencarian, rentang tanggal, hasil, dan urutan bertahan saat pindah tab dan bisa dikosongkan sekali ketuk |
 | **Deep link berfilter** | Tautan internal membuka Riwayat dengan filter tanggal, hasil, atau kategori sudah terpasang |
