@@ -70,6 +70,11 @@ class AppKit {
   static Curve get easeOut => Curves.easeOutCubic;
   static Curve get easeInOut => Curves.easeInOutCubic;
 
+  /// Combines the system font scale with the in-app preference. Clamped so a
+  /// huge system scale cannot push the layout past what the app supports.
+  static double effectiveTextScale(double system, double inApp) =>
+      (system * inApp).clamp(0.85, 2.0);
+
   /// Short m:ss label for a remaining time, used by the undo chip. Guards
   /// against a negative or absurd duration from a wrong device clock.
   static String countdownLabel(Duration left) {

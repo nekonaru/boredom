@@ -1,5 +1,18 @@
 # Changelog
 
+## v8.4.0
+
+Audit membuat aplikasi berperilaku lebih native seperti aplikasi Android dan memastikan setiap penulisan aman.
+
+## Peningkatan
+
+- **Ukuran font sistem dihormati.** Skala teks Android kini dikalikan dengan pilihan di aplikasi, bukan menggantikannya, dengan batas agar tata letak tetap aman.
+- **Predictive back aktif.** Gestur back Android beranimasi mengikuti sistem, di manifest debug maupun rilis.
+- **Setiap aksi ditunggu.** Menyelesaikan onboarding, menghapus misi buatan, meninggalkan chain, mereset progres, dan mengubah skala font kini menuntaskan penulisan sebelum UI berpindah.
+- **Mode fokus lengkap.** Kini menampilkan checklist langkah yang sama dengan mission sheet, jadi langkah bisa dicentang saat fokus.
+- **Pertanyaan harian di Koleksi.** Prompt renungan bisa diakses dari Beranda dan tab Koleksi.
+- **Rebuild lebih hemat.** Journal sheet hanya berlangganan ke jurnal dan state coachmark yang benar-benar dirender.
+
 ## v8.3.0
 
 Kategorimu mendapat kepribadian dan bentuk yang benar-benar terlihat.

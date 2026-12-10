@@ -164,6 +164,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Tema terang dan gelap** | Gelap secara default, mode terang plus 5 warna aksen di Profile |
 | **Umpan balik haptic** | Getaran kecil saat mengetuk dan menyelesaikan misi, bisa dimatikan |
 | **Kontrol aksesibel** | Setiap tombol ikon punya label pembaca layar dan area sentuh 44x44, serta petunjuk sekali pakai |
+| **Skala font sistem** | Mengikuti pengaturan ukuran teks Android dan mengalikannya dengan pilihan di aplikasi |
+| **Predictive back** | Gestur back Android beranimasi mengikuti sistem |
 | **Lokalisasi lengkap** | Semua teks mengikuti bahasa yang dipilih, dijaga audit otomatis |
 | **Token desain** | Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit bersama |
 | **Kurangi animasi menyeluruh** | Setiap animasi mengikuti pengaturan kurangi animasi di Profile |

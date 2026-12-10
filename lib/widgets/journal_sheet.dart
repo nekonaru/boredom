@@ -42,8 +42,15 @@ class _JournalSheetState extends State<_JournalSheet> {
   Widget build(BuildContext context) {
     final s = context.str;
     final pal = context.palette;
-    final provider = context.watch<BoredomProvider>();
-    final journal = provider.journal;
+    // Subscribe only to what this sheet renders. A full watch rebuilt the
+    // whole list on every unrelated provider change.
+    final journal = context.select<BoredomProvider, List<JournalEntry>>(
+      (p) => p.journal,
+    );
+    final seenCoachmarks = context.select<BoredomProvider, Set<String>>(
+      (p) => p.seenCoachmarks,
+    );
+    final provider = context.read<BoredomProvider>();
     final query = _search.text.trim().toLowerCase();
     final entries =
         journal
@@ -72,7 +79,7 @@ class _JournalSheetState extends State<_JournalSheet> {
               id: 'journal',
               message: s.coachmarkJournal,
               enabled: true,
-              seen: provider.seenCoachmarks,
+              seen: seenCoachmarks,
               onSeen: (id) => provider.markCoachmarkSeen(id),
               child: Text(
                 s.journalTitle,

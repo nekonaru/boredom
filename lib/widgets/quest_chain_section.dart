@@ -46,7 +46,11 @@ class QuestChainSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  localizedTitle(en: chain.title, id: chain.titleId, code: code),
+                  localizedTitle(
+                    en: chain.title,
+                    id: chain.titleId,
+                    code: code,
+                  ),
                   style: TextStyle(
                     color: pal.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -56,7 +60,10 @@ class QuestChainSection extends StatelessWidget {
               ),
               Text(
                 s.stepOf(stepIndex + 1, chain.steps.length),
-                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+                style: TextStyle(
+                  color: pal.textSecondary,
+                  fontSize: AppKit.fsCaption,
+                ),
               ),
             ],
           ),
@@ -71,10 +78,13 @@ class QuestChainSection extends StatelessWidget {
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(
                       begin: 0,
-                      end: (chain.steps.length - stepIndex) / chain.steps.length,
+                      end:
+                          (chain.steps.length - stepIndex) / chain.steps.length,
                     ),
                     duration: AppKit.motion(
-                        context, const Duration(milliseconds: 450)),
+                      context,
+                      const Duration(milliseconds: 450),
+                    ),
                     curve: AppKit.easeOut,
                     builder: (context, hp, _) => LinearProgressIndicator(
                       value: hp,
@@ -99,12 +109,24 @@ class QuestChainSection extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             localizedTitle(en: step.title, id: step.titleId, code: code),
-            style: TextStyle(color: pal.textPrimary, fontWeight: FontWeight.w600, fontSize: 14),
+            style: TextStyle(
+              color: pal.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
-            localizedTitle(en: step.description, id: step.descriptionId, code: code),
-            style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsBody, height: 1.4),
+            localizedTitle(
+              en: step.description,
+              id: step.descriptionId,
+              code: code,
+            ),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: AppKit.fsBody,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -115,7 +137,9 @@ class QuestChainSection extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: pal.danger,
                     side: BorderSide(color: pal.danger),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppKit.rMd)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppKit.rMd),
+                    ),
                   ),
                   child: Text(s.chainCancel),
                 ),
@@ -135,7 +159,11 @@ class QuestChainSection extends StatelessWidget {
                         SnackBar(
                           content: Text(
                             s.chainComplete(
-                              localizedTitle(en: chain.title, id: chain.titleId, code: code),
+                              localizedTitle(
+                                en: chain.title,
+                                id: chain.titleId,
+                                code: code,
+                              ),
                               chain.rewardXp,
                             ),
                           ),
@@ -147,7 +175,9 @@ class QuestChainSection extends StatelessWidget {
                                   onPressed: () async {
                                     final ok = await provider.undoLastAction();
                                     if (context.mounted && ok) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(content: Text(s.undoDone)),
                                       );
                                     }
@@ -157,9 +187,9 @@ class QuestChainSection extends StatelessWidget {
                         ),
                       );
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.chainStepNext)),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(s.chainStepNext)));
                     }
                     _showAchievementSnackbars(context, s, unlocked);
                   },
@@ -180,13 +210,20 @@ class QuestChainSection extends StatelessWidget {
       builder: (_) => AlertDialog(
         backgroundColor: pal.surfaceElevated,
         title: Text(s.abandonTitle, style: TextStyle(color: pal.textPrimary)),
-        content: Text(s.abandonBody, style: TextStyle(color: pal.textSecondary)),
+        content: Text(
+          s.abandonBody,
+          style: TextStyle(color: pal.textSecondary),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(s.abandonKeep)),
           TextButton(
-            onPressed: () {
-              context.read<BoredomProvider>().abandonChain();
-              Navigator.of(context).pop();
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(s.abandonKeep),
+          ),
+          TextButton(
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await context.read<BoredomProvider>().abandonChain();
+              if (context.mounted) navigator.pop();
             },
             child: Text(s.abandonConfirm, style: TextStyle(color: pal.danger)),
           ),
@@ -238,7 +275,11 @@ class _NoActiveChain extends StatelessWidget {
         children: [
           Text(
             '🧩 ${s.chainsTitle}',
-            style: TextStyle(color: pal.textPrimary, fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(
+              color: pal.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
@@ -267,16 +308,27 @@ class _NoActiveChain extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              localizedTitle(en: chain.title, id: chain.titleId, code: code),
+                              localizedTitle(
+                                en: chain.title,
+                                id: chain.titleId,
+                                code: code,
+                              ),
                               style: TextStyle(
-                                color: pal.textPrimary, fontWeight: FontWeight.w600, fontSize: AppKit.fsBody),
+                                color: pal.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: AppKit.fsBody,
+                              ),
                             ),
                             Text(
-                                s.chainStepsReward(
-                                  chain.steps.length,
-                                  chain.rewardXp,
-                                ),
-                                style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption)),
+                              s.chainStepsReward(
+                                chain.steps.length,
+                                chain.rewardXp,
+                              ),
+                              style: TextStyle(
+                                color: pal.textSecondary,
+                                fontSize: AppKit.fsCaption,
+                              ),
+                            ),
                           ],
                         ),
                       ),
