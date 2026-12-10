@@ -1002,43 +1002,8 @@ class _MicroHero extends StatefulWidget {
   State<_MicroHero> createState() => _MicroHeroState();
 }
 
-class _MicroHeroState extends State<_MicroHero>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breathe;
+class _MicroHeroState extends State<_MicroHero> {
   bool _pressed = false;
-  bool _reduced = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Duration is set in didChangeDependencies, where reading motion
-    // settings is allowed.
-    _breathe = AnimationController(vsync: this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduced = context.motionReduced;
-    if (reduced == _reduced) return;
-    _reduced = reduced;
-    if (reduced) {
-      _breathe.stop();
-      _breathe.value = 0;
-    } else {
-      _breathe.duration = AppKit.motion(
-        context,
-        const Duration(milliseconds: 2400),
-      );
-      _breathe.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breathe.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1061,10 +1026,17 @@ class _MicroHeroState extends State<_MicroHero>
               onTapDown: (_) => setState(() => _pressed = true),
               onTapUp: (_) => setState(() => _pressed = false),
               onTapCancel: () => setState(() => _pressed = false),
-              child: AnimatedBuilder(
-                animation: _breathe,
-                builder: (context, child) {
-                  final breath = 1.0 + 0.02 * _breathe.value;
+              // One finite breath on arrival. A repeating ticker would never
+              // settle and would keep burning frames while Home is idle.
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: AppKit.motion(
+                  context,
+                  const Duration(milliseconds: 2400),
+                ),
+                curve: Curves.easeInOut,
+                builder: (context, t, child) {
+                  final breath = 1.0 + 0.02 * (t < 0.5 ? t * 2 : (1 - t) * 2);
                   return Transform.scale(scale: scale * breath, child: child);
                 },
                 child: Container(
