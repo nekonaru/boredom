@@ -1,5 +1,19 @@
 # Changelog
 
+## v10.1.0
+
+Catatan dan daftar impianmu kini benar-benar milikmu.
+
+## Fitur baru
+
+- **Tag jurnal.** Beri label pada renungan dengan hingga lima tag, lihat di kartu, dan cari berdasarkan tag.
+- **Renungan disematkan.** Sematkan renungan agar tetap di atas jurnalmu.
+- **Daftar suatu hari.** Kumpulkan hal yang ingin dicoba di Koleksi, lalu ubah salah satunya menjadi misi buatan dengan satu ketuk.
+
+## Peningkatan
+
+- **Semua ikut tersimpan.** Tag, sematan, dan daftar impian masuk ke cadangan, dan entri lama tanpa data itu tetap termuat.
+
 ## v10.0.0
 
 Menemukan sesuatu dan memberi tahu aplikasi apa yang berhasil jadi lebih mudah.

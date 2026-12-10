@@ -9,11 +9,16 @@ class JournalEntry {
   final JournalMood mood;
   final DateTime writtenAt;
 
+  /// Free-form labels, capped and trimmed at parse time. Empty for entries
+  /// written before tags existed.
+  final List<String> tags;
+
   const JournalEntry({
     required this.missionId,
     required this.note,
     required this.mood,
     required this.writtenAt,
+    this.tags = const [],
   });
 
   Map<String, dynamic> toJson() => {
@@ -21,6 +26,7 @@ class JournalEntry {
         'note': note,
         'mood': mood.name,
         'writtenAt': writtenAt.toIso8601String(),
+        'tags': tags,
       };
 
   factory JournalEntry.fromJson(Map<String, dynamic> json) => JournalEntry(
@@ -32,5 +38,10 @@ class JournalEntry {
         ),
         writtenAt: DateTime.tryParse(json['writtenAt'] as String? ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
+        tags: ((json['tags'] as List?) ?? const [])
+            .map((e) => '$e'.trim().toLowerCase())
+            .where((e) => e.isNotEmpty && e.length <= 24)
+            .take(5)
+            .toList(),
       );
 }

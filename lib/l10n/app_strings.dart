@@ -529,6 +529,17 @@ class AppStrings {
   // v5.7: deeper reflection, history and collection.
   String get journalSearchHint =>
       _pick('Search reflections...', 'Cari renungan...');
+  String get journalTagsHint =>
+      _pick('Tags, comma separated', 'Tag, pisahkan dengan koma');
+  String get wishTitle => _pick('Want to try', 'Ingin dicoba');
+  String get wishDesc => _pick(
+    'A someday list. Turn one into a mission when you are ready.',
+    'Daftar suatu hari. Ubah jadi misi saat siap.',
+  );
+  String get wishHint =>
+      _pick('Something you want to try', 'Sesuatu yang ingin kamu coba');
+  String get wishEmpty => _pick('Nothing here yet.', 'Belum ada apa-apa.');
+  String get wishMakeMission => _pick('Make a mission', 'Jadikan misi');
   String get journalDeleteTitle =>
       _pick('Delete this reflection?', 'Hapus renungan ini?');
   String get journalDeleteDesc =>

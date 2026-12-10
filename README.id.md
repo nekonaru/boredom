@@ -122,7 +122,8 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Umpan balik kesulitan** | Nilai misi setelah dikerjakan, dan misi yang dinilai terlalu sulit berhenti ditawarkan |
 | **Pencarian pencapaian** | Filter grid pencapaian berdasarkan judul atau deskripsi |
 | **Celebration bingo** | Menyelesaikan satu garis bingo punya perayaannya sendiri |
-| **Penampil jurnal** | Cari dan filter renungan berdasarkan mood, baca terbaru lebih dulu, ubah atau hapus dengan konfirmasi, dan lihat misi terkait |
+| **Penampil jurnal** | Cari dan filter renungan berdasarkan mood atau tag, baca terbaru lebih dulu, ubah atau hapus dengan konfirmasi, sematkan favoritmu, dan lihat misi terkait |
+| **Daftar suatu hari** | Kumpulkan hal yang ingin dicoba di Koleksi dan ubah salah satunya menjadi misi buatan |
 | **Filter riwayat persisten** | Pencarian, rentang tanggal, hasil, dan urutan bertahan saat pindah tab dan bisa dikosongkan sekali ketuk |
 | **Deep link berfilter** | Tautan internal membuka Riwayat dengan filter tanggal, hasil, atau kategori sudah terpasang |
 | **Progres penguasaan** | Baris penguasaan kategori menunjukkan progres ke level berikutnya dan membuka riwayat terfilter saat diketuk |

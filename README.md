@@ -121,7 +121,8 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Difficulty feedback** | Rate a mission after doing it, and missions rated too hard stop being pushed |
 | **Achievement search** | Filter the achievement grid by title or description |
 | **Bingo celebration** | Completing a bingo line gets its own celebration |
-| **Journal viewer** | Search and filter reflections by mood, read them newest first, edit or delete with confirmation, and see the linked mission |
+| **Journal viewer** | Search and filter reflections by mood or tag, read them newest first, edit or delete with confirmation, pin your favourites, and see the linked mission |
+| **Someday list** | Collect things you want to try in Collection and turn one into a custom mission |
 | **Persistent history filters** | Search, date range, outcome and sort survive tab switches and clear in one tap |
 | **Filtered deep links** | Internal links open History with a date, outcome or category filter already applied |
 | **Mastery progress** | Category mastery rows show progress to the next level and open filtered history on tap |
