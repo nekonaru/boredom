@@ -6,6 +6,7 @@ import 'providers/boredom_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
 import 'l10n/app_strings.dart';
+import 'services/day_clock.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/root_shell.dart';
 import 'utils/app_theme.dart';
@@ -24,6 +25,8 @@ Future<void> main() async {
     ThemeProvider.instance.load(),
     boredom.init(),
   ]);
+  // One midnight timer and one resume observer for the whole app.
+  DayClock.instance.start();
   runApp(BoredomApp(boredom: boredom));
 }
 
@@ -49,6 +52,8 @@ class BoredomApp extends StatelessWidget {
       child: Consumer2<LanguageProvider, ThemeProvider>(
         builder: (context, lang, tp, _) => MaterialApp(
           title: 'Boredom',
+          // Lets Android restore the shell state after process death.
+          restorationScopeId: 'boredom',
           debugShowCheckedModeBanner: false,
           theme: buildBoredomTheme(light: true, accent: tp.accent),
           darkTheme: buildBoredomTheme(

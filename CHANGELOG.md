@@ -1,5 +1,18 @@
 # Changelog
 
+## v9.1.0
+
+The app now behaves like a well-restored Android app: one clock, one layout, and state that survives death.
+
+## New features
+
+- **Tab restoration.** After Android kills the process, the app reopens on the tab you were on.
+
+## Improvements
+
+- **One day clock.** A single midnight timer and resume observer feed Home, History and Stats, so no screen shows yesterday's data.
+- **Tablet width everywhere.** History, Stats, Profile, Collection and Achievements now share the readable centered column that Home already had.
+
 ## v9.0.0
 
 The visual language is now measured, not just chosen, and celebrations line up instead of piling up.

@@ -24,9 +24,26 @@ class RootShell extends StatefulWidget {
   State<RootShell> createState() => _RootShellState();
 }
 
-class _RootShellState extends State<RootShell> {
+class _RootShellState extends State<RootShell> with RestorationMixin {
   int _index = 0;
   bool _forward = true;
+
+  /// Survives Android process death, so the app reopens on the same tab.
+  late final RestorableInt _restoredIndex = RestorableInt(0);
+
+  @override
+  String? get restorationId => 'root_shell';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_restoredIndex, 'tab_index');
+    _index = _restoredIndex.value;
+  }
+
+  void _setIndex(int value) {
+    _index = value;
+    _restoredIndex.value = value;
+  }
 
   @override
   void initState() {
@@ -78,7 +95,7 @@ class _RootShellState extends State<RootShell> {
     }
     setState(() {
       _forward = destination > _index;
-      _index = destination;
+      _setIndex(destination);
     });
   }
 
@@ -109,11 +126,14 @@ class _RootShellState extends State<RootShell> {
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() {
           _forward = i > _index;
-          _index = i;
+          _setIndex(i);
         }),
         backgroundColor: pal.surface,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        animationDuration: AppKit.motion(context, const Duration(milliseconds: 200)),
+        animationDuration: AppKit.motion(
+          context,
+          const Duration(milliseconds: 200),
+        ),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
