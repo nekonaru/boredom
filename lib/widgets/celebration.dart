@@ -76,6 +76,13 @@ void resetCelebrationsForTest() {
 
 void _showNextCelebration() {
   if (_celebrationShowing || _celebrationQueue.isEmpty) return;
+  // A queued overlay can be gone by the time its turn comes (for example an
+  // app teardown between two celebrations), so drop dead entries.
+  while (_celebrationQueue.isNotEmpty &&
+      !_celebrationQueue.first.overlay.mounted) {
+    _celebrationQueue.removeAt(0);
+  }
+  if (_celebrationQueue.isEmpty) return;
   _celebrationShowing = true;
   final next = _celebrationQueue.removeAt(0);
   late final OverlayEntry entry;
@@ -88,8 +95,13 @@ void _showNextCelebration() {
       actionLabel: next.actionLabel,
       onAction: next.onAction,
       duration: next.duration,
+      // Exactly one of these runs per overlay: completion or teardown.
       onDismissed: () {
         entry.remove();
+        _celebrationShowing = false;
+        _showNextCelebration();
+      },
+      onAbandoned: () {
         _celebrationShowing = false;
         _showNextCelebration();
       },
@@ -190,6 +202,10 @@ class _CelebrationOverlay extends StatefulWidget {
   final Duration duration;
   final VoidCallback onDismissed;
 
+  /// Runs when the overlay is torn down without finishing, so the queue
+  /// cannot stay stuck forever.
+  final VoidCallback onAbandoned;
+
   const _CelebrationOverlay({
     required this.emoji,
     required this.title,
@@ -199,6 +215,7 @@ class _CelebrationOverlay extends StatefulWidget {
     this.onAction,
     required this.duration,
     required this.onDismissed,
+    required this.onAbandoned,
   });
 
   @override
@@ -212,6 +229,15 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
   late final Animation<double> _cardOpacity;
   late final List<_Particle> _particles;
   bool _started = false;
+  bool _finished = false;
+
+  /// Single exit path. The action button and the animation completion can
+  /// race, and removal must happen exactly once.
+  void _finish() {
+    if (_finished) return;
+    _finished = true;
+    widget.onDismissed();
+  }
 
   @override
   void initState() {
@@ -240,12 +266,13 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
     );
     _controller.forward();
     _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) widget.onDismissed();
+      if (status == AnimationStatus.completed) _finish();
     });
   }
 
   @override
   void dispose() {
+    if (!_finished) widget.onAbandoned();
     if (_started) _controller.dispose();
     super.dispose();
   }
@@ -343,7 +370,7 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
             TextButton(
               onPressed: () {
                 widget.onAction?.call();
-                widget.onDismissed();
+                _finish();
               },
               style: TextButton.styleFrom(
                 foregroundColor: accent,
