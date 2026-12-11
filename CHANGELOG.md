@@ -1,5 +1,18 @@
 # Changelog
 
+## v11.1.0
+
+The calm layout spreads to the rest of the app.
+
+## New features
+
+- **Shared disclosure.** One component folds a long tail of content into a single row, in place, with an animated expand.
+
+## Improvements
+
+- **Stats is shorter.** Bingo, mastery, radar, bests, mood insight and Wrapped now live under one More stats row instead of six stacked cards.
+- **Profile is shorter.** Navigation, muted categories and custom categories fold into More settings, while backup, about and reset stay visible.
+
 ## v11.0.0
 
 Home is redesigned to be calm: the same features, far less noise.

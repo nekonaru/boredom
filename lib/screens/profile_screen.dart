@@ -224,11 +224,22 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: AppKit.xxl),
               _DefaultsSection(s: s, pal: pal, provider: provider),
               const SizedBox(height: AppKit.xxl),
-              _NavigationSection(s: s, pal: pal, provider: provider),
-              const SizedBox(height: AppKit.xxl),
-              _MutedSection(s: s, pal: pal, muted: muted, provider: provider),
-              const SizedBox(height: AppKit.xxl),
-              _CustomCategoriesSection(s: s, pal: pal, provider: provider),
+              AppDisclosure(
+                title: s.moreSettings,
+                icon: Icons.settings_outlined,
+                children: [
+                  _NavigationSection(s: s, pal: pal, provider: provider),
+                  const SizedBox(height: AppKit.lg),
+                  _MutedSection(
+                    s: s,
+                    pal: pal,
+                    muted: muted,
+                    provider: provider,
+                  ),
+                  const SizedBox(height: AppKit.lg),
+                  _CustomCategoriesSection(s: s, pal: pal, provider: provider),
+                ],
+              ),
               const SizedBox(height: AppKit.xxl),
               _BackupSection(
                 s: s,
