@@ -99,7 +99,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         child: Text(
                           '$unlockedCount/${all.length}',
                           style: TextStyle(
-                            color: pal.accent,
+                            color: pal.accentText,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),

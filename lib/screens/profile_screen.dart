@@ -96,7 +96,7 @@ class ProfileScreen extends StatelessWidget {
                             emoji: '🎯',
                             value: '${progress.totalMissionsCompleted}',
                             label: s.missionsWord,
-                            color: pal.accent,
+                            color: pal.accentText,
                           ),
                         ),
                         Expanded(
@@ -120,7 +120,7 @@ class ProfileScreen extends StatelessWidget {
                             emoji: '🎲',
                             value: '$rerollsLeft/$kMaxRerollsPerDay',
                             label: s.mRerollsToday,
-                            color: pal.accent,
+                            color: pal.accentText,
                           ),
                         ),
                       ],
@@ -1449,7 +1449,7 @@ class _ThemeChip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? pal.accent : pal.textSecondary,
+              color: selected ? pal.accentText : pal.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),

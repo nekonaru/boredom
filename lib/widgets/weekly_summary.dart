@@ -81,7 +81,7 @@ class WeeklySummaryStrip extends StatelessWidget {
                 emoji: '🎯',
                 value: '${summary.missions}',
                 label: s.missionsWord,
-                color: pal.accent,
+                color: pal.accentText,
               ),
               const SizedBox(width: 18),
               _Metric(

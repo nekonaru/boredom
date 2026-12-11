@@ -811,7 +811,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: AppKit.xs),
                           Text(
                             s.rerollTokenBalance(rerollTokens),
-                            style: TextStyle(color: pal.accent, fontSize: 11),
+                            style: TextStyle(color: pal.accentText, fontSize: 11),
                           ),
                         ],
                       ],

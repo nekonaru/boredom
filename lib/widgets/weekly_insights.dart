@@ -111,7 +111,7 @@ class _InsightTile extends StatelessWidget {
                         }
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: pal.accent,
+                        foregroundColor: pal.accentText,
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(44, 32),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

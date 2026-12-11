@@ -112,7 +112,7 @@ class RitualCard extends StatelessWidget {
           Text(
             '+$s.ritualBonusValue',
             style: TextStyle(
-              color: done ? pal.success : pal.accent,
+              color: done ? pal.success : pal.accentText,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -188,7 +188,7 @@ class BingoCardWidget extends StatelessWidget {
                   cell.category,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: cell.marked ? pal.accent : pal.textSecondary,
+                    color: cell.marked ? pal.accentText : pal.textSecondary,
                     fontSize: AppKit.fsCaption,
                     fontWeight: cell.marked
                         ? FontWeight.bold
@@ -301,7 +301,7 @@ class CategoryMasteryCard extends StatelessWidget {
                   Text(
                     'Lv.$level · ${s.masteryTitle(level)}',
                     style: TextStyle(
-                      color: pal.accent,
+                      color: pal.accentText,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
