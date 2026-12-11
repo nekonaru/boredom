@@ -6,8 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:boredom/providers/boredom_provider.dart';
 import 'package:boredom/providers/language_provider.dart';
 import 'package:boredom/providers/theme_provider.dart';
+import 'package:boredom/screens/achievements_screen.dart';
+import 'package:boredom/screens/collection_screen.dart';
 import 'package:boredom/screens/home_screen.dart';
 import 'package:boredom/screens/profile_screen.dart';
+import 'package:boredom/screens/stats_screen.dart';
 import 'package:boredom/services/storage_service.dart';
 
 /// Layout survives the largest text scale Android allows (2.0).
@@ -62,6 +65,35 @@ void main() {
       await pumpScaled(
         tester,
         const Scaffold(body: ProfileScreen()),
+        scale: scale,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Stats has no overflow at text scale $scale', (tester) async {
+      await pumpScaled(
+        tester,
+        const Scaffold(body: StatsScreen()),
+        scale: scale,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Collection has no overflow at text scale $scale',
+        (tester) async {
+      await pumpScaled(
+        tester,
+        const Scaffold(body: CollectionScreen()),
+        scale: scale,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Achievements has no overflow at text scale $scale',
+        (tester) async {
+      await pumpScaled(
+        tester,
+        const Scaffold(body: AchievementsScreen()),
         scale: scale,
       );
       expect(tester.takeException(), isNull);

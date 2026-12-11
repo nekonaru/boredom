@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.2.0
+
+Gelombang desain ulang ditutup dengan jaring pengaman lebih luas dan bobot mati yang dibuang.
+
+## Peningkatan
+
+- **Matriks skala teks mencakup lima layar.** Beranda, Profil, Statistik, Koleksi, dan Pencapaian kini diuji pada 1.0, 1.3, dan 2.0, dan overflow header pencapaian yang ditemukan sudah diperbaiki.
+- **Kode gerak mati dihapus.** Tiga helper animasi yang tidak terpakai dan widget-nya dihapus, menjaga kit tetap ringan.
+
 ## v11.1.0
 
 Tata letak tenang menyebar ke seluruh aplikasi.

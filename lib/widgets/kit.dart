@@ -625,21 +625,6 @@ class AppKit {
 
   // ---------------- Animations ----------------
 
-  /// Cross-fades between pages so tab switches feel smooth instead of
-  /// abrupt. Wraps the page body; each page must have a unique [key].
-  static Widget pageFadeTransition({
-    required Widget child,
-    required Key key,
-    required Duration duration,
-  }) {
-    return AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: easeOut,
-      switchOutCurve: easeInOut,
-      child: KeyedSubtree(key: key, child: child),
-    );
-  }
-
   /// Directional slide + fade for tab switches. Moving right advances the
   /// tab, moving left goes back, so the direction matches the gesture.
   static Widget pageDirectionalTransition({
@@ -666,32 +651,6 @@ class AppKit {
     );
   }
 
-  /// Fade + slide up entrance for cards and list items.
-  /// [delay] staggers multiple items so they enter one after another.
-  static Widget fadeSlideIn({required Widget child, required Duration delay}) {
-    return _FadeSlideIn(delay: delay, child: child);
-  }
-
-  /// Subtle pulse used on the primary action to invite a tap without
-  /// shouting. Controlled by [pulse] so callers can turn it off.
-  static Widget pulseWrapper({
-    required Widget child,
-    required bool pulse,
-    Duration duration = const Duration(seconds: 2),
-  }) {
-    return AnimatedContainer(
-      duration: duration,
-      curve: Curves.easeInOut,
-      transform: (() {
-        final m = Matrix4.identity();
-        final s = pulse ? 1.02 : 1.0;
-        m[0] = s;
-        m[5] = s;
-        return m;
-      })(),
-      child: child,
-    );
-  }
 }
 
 /// Self-contained disclosure: a row header that expands its children in
@@ -809,56 +768,6 @@ class _ShimmerState extends State<_Shimmer>
           child: const SizedBox.expand(),
         );
       },
-    );
-  }
-}
-
-/// Mount-time entrance with an optional stagger. Transform and opacity only,
-/// and reduced motion collapses to a short fade with no movement.
-class _FadeSlideIn extends StatefulWidget {
-  final Duration delay;
-  final Widget child;
-  const _FadeSlideIn({required this.delay, required this.child});
-
-  @override
-  State<_FadeSlideIn> createState() => _FadeSlideInState();
-}
-
-class _FadeSlideInState extends State<_FadeSlideIn> {
-  bool _visible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _schedule();
-  }
-
-  @override
-  void didUpdateWidget(covariant _FadeSlideIn oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.delay != widget.delay) _schedule();
-  }
-
-  void _schedule() {
-    _visible = false;
-    Future<void>.delayed(widget.delay).then((_) {
-      if (mounted) setState(() => _visible = true);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduce = context.motionReduced;
-    return AnimatedOpacity(
-      opacity: _visible ? 1 : 0,
-      duration: AppKit.motion(context, AppKit.motionSlow),
-      curve: AppKit.easeOut,
-      child: AnimatedSlide(
-        offset: _visible || reduce ? Offset.zero : const Offset(0, 0.04),
-        duration: AppKit.motion(context, AppKit.motionSlow),
-        curve: AppKit.easeOut,
-        child: widget.child,
-      ),
     );
   }
 }
