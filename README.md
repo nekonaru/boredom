@@ -74,6 +74,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Timely reminders** | The daily nudge matches the hour it fires at, in your language |
 | **Shareable week** | Share the weekly recap as text with real things, missions and XP |
 | **Signature hero** | Home leads with one large accessible orb action |
+| **Zone layout** | Home groups content into compact rows that expand one at a time, so every feature is one tap away without a wall of cards |
 | **Tablet layout** | Content stays a readable column on every screen, on wide displays |
 | **Tab restoration** | Reopens on the same tab after Android restarts the app |
 | **One day clock** | A single timer keeps every screen on today's date |

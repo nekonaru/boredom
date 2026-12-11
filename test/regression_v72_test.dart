@@ -52,7 +52,9 @@ void main() {
       await tester.pump();
 
       expect(find.text('Silver'), findsOneWidget);
-      expect(find.textContaining('XP to the next rank'), findsOneWidget);
+      // The identity row carries streak and completion counts compactly.
+      expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     });
 
     testWidgets('an active mission can be resumed from Home', (tester) async {

@@ -441,6 +441,103 @@ class AppKit {
     );
   }
 
+  /// A titled group of rows on one surface. This is the calm replacement for
+  /// a stack of separately bordered cards: one header, one container, many
+  /// compact rows.
+  static Widget zone({
+    required BuildContext context,
+    required String title,
+    required List<Widget> children,
+  }) {
+    final pal = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: sm, bottom: sm),
+          child: Text(
+            title.toUpperCase(),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: fsCaption,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: pal.surface,
+            borderRadius: BorderRadius.circular(rLg),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(rLg),
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      color: pal.emptyBar.withValues(alpha: 0.6),
+                    ),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One row inside [zone]: a thin icon, a title, an optional subtitle and a
+  /// trailing widget. The whole row is tappable when [onTap] is set.
+  static Widget row({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    final pal = context.palette;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: lg, vertical: md),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: pal.textSecondary),
+          const SizedBox(width: md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontSize: fsBody,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: fsCaption,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    return InkWell(onTap: onTap, child: content);
+  }
+
   /// Empty state with an optional action so a blank screen always offers a
   /// next step instead of only explaining why it is empty.
   static Widget emptyState(

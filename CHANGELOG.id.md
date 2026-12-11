@@ -1,5 +1,21 @@
 # Changelog
 
+## v11.0.0
+
+Beranda didesain ulang agar tenang: fiturnya sama, kebisingannya jauh berkurang.
+
+## Fitur baru
+
+- **Tata letak zona.** Beranda mengelompokkan isinya ke zona Hari ini dan Progres berisi baris ringkas, dan membuka satu baris saja setiap kali.
+- **Baris identitas.** Peringkat, streak, jumlah selesai, dan token dalam satu baris tenang, bukan chip header plus kartu statistik.
+- **Komponen zona bersama.** `AppKit.zone` dan `AppKit.row` memberi semua layar permukaan pengelompokan yang sama.
+
+## Peningkatan
+
+- **Kartu yang bersaing berkurang.** Tantangan harian, ritual, weekly challenge, prompt, rekap minggu, rencana, kenangan, dan insight kini berupa baris yang bisa dibuka inline.
+- **Hero lebih tenang.** Bayangan orb lebih lembut dan pulse berulang dihapus, jadi gerak terjadi sekali, bukan terus-menerus.
+- **Tidak ada yang dihapus.** Semua fitur tetap terjangkau dengan membuka barisnya.
+
 ## v10.1.0
 
 Catatan dan daftar impianmu kini benar-benar milikmu.
