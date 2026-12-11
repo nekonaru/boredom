@@ -694,6 +694,73 @@ class AppKit {
   }
 }
 
+/// Self-contained disclosure: a row header that expands its children in
+/// place. Stateful on its own, so a screen can stay stateless while its
+/// long tail becomes collapsible.
+class AppDisclosure extends StatefulWidget {
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final List<Widget> children;
+  final bool initiallyOpen;
+
+  const AppDisclosure({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.children,
+    this.subtitle,
+    this.initiallyOpen = false,
+  });
+
+  @override
+  State<AppDisclosure> createState() => _AppDisclosureState();
+}
+
+class _AppDisclosureState extends State<AppDisclosure> {
+  late bool _open = widget.initiallyOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.palette;
+    return Column(
+      children: [
+        AppKit.row(
+          context: context,
+          icon: widget.icon,
+          title: widget.title,
+          subtitle: widget.subtitle,
+          onTap: () => setState(() => _open = !_open),
+          trailing: AnimatedRotation(
+            turns: _open ? 0.5 : 0,
+            duration: AppKit.motion(context, AppKit.motionFast),
+            child: Icon(Icons.expand_more, size: 20, color: pal.textSecondary),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppKit.motion(context),
+          curve: AppKit.easeOut,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppKit.lg,
+                    0,
+                    AppKit.lg,
+                    AppKit.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: widget.children,
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+}
+
 /// Lightweight shimmer for skeleton placeholders. Uses a single controller
 /// and transform/opacity only, so it stays cheap while data loads.
 class _Shimmer extends StatefulWidget {

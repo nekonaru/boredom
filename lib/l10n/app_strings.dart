@@ -412,6 +412,8 @@ class AppStrings {
       _pick('Search achievements', 'Cari pencapaian');
   String get bingoLineDone => _pick('A line complete!', 'Satu garis penuh!');
   String get todayZone => _pick('Today', 'Hari ini');
+  String get moreStats => _pick('More stats', 'Statistik lainnya');
+  String get moreSettings => _pick('More settings', 'Pengaturan lainnya');
   String get progressZone => _pick('Progress', 'Progres');
   String get dailyChallengeRow => _pick('Daily challenge', 'Tantangan harian');
 

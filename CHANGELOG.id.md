@@ -1,5 +1,18 @@
 # Changelog
 
+## v11.1.0
+
+Tata letak tenang menyebar ke seluruh aplikasi.
+
+## Fitur baru
+
+- **Disclosure bersama.** Satu komponen melipat ekor konten yang panjang menjadi satu baris, di tempat, dengan buka-tutup beranimasi.
+
+## Peningkatan
+
+- **Statistik lebih pendek.** Bingo, penguasaan, radar, rekor, insight mood, dan Wrapped kini di bawah satu baris Statistik lainnya, bukan enam kartu bertumpuk.
+- **Profil lebih pendek.** Navigasi, kategori yang dibisukan, dan kategori buatan terlipat ke Pengaturan lainnya, sementara cadangan, tentang, dan reset tetap terlihat.
+
 ## v11.0.0
 
 Beranda didesain ulang agar tenang: fiturnya sama, kebisingannya jauh berkurang.
