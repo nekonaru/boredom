@@ -76,6 +76,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Signature hero** | Home leads with one large accessible orb action |
 | **Zone layout** | Home groups content into compact rows that expand one at a time, so every feature is one tap away without a wall of cards |
 | **Progressive disclosure** | Long screens fold their advanced sections behind one expandable row |
+| **Readable accent text** | Text in the brand accent uses a tone that meets contrast, while fills keep the brand color |
 | **Tablet layout** | Content stays a readable column on every screen, on wide displays |
 | **Tab restoration** | Reopens on the same tab after Android restarts the app |
 | **One day clock** | A single timer keeps every screen on today's date |

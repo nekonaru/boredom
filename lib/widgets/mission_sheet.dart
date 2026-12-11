@@ -323,7 +323,7 @@ class _MissionSheetState extends State<MissionSheet> {
                           memoryLine,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: pal.accent,
+                            color: pal.accentText,
                             fontSize: AppKit.fsCaption,
                             fontWeight: FontWeight.w600,
                           ),

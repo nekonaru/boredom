@@ -406,7 +406,7 @@ class AppKit {
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? pal.accent : pal.textSecondary,
+                  color: selected ? pal.accentText : pal.textSecondary,
                   fontSize: fsBody,
                   fontWeight: FontWeight.w600,
                 ),

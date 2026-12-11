@@ -22,7 +22,7 @@ class XpBar extends StatelessWidget {
           child: Text(
             'LV.${progress.level}',
             style: TextStyle(
-              color: pal.accent,
+              color: pal.accentText,
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),

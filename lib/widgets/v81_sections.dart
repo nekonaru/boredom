@@ -392,7 +392,7 @@ class _WrappedSheet extends StatelessWidget {
               Text(
                 s.wrappedRealThings(real),
                 style: TextStyle(
-                  color: pal.accent,
+                  color: pal.accentText,
                   fontSize: AppKit.fsTitle,
                   fontWeight: FontWeight.w900,
                 ),

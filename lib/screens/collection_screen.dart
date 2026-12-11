@@ -84,7 +84,7 @@ class CollectionScreen extends StatelessWidget {
                               Text(
                                 '${provider.savedInDeck(id).length}',
                                 style: TextStyle(
-                                  color: pal.accent,
+                                  color: pal.accentText,
                                   fontSize: AppKit.fsBody,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -139,11 +139,22 @@ class CollectionScreen extends StatelessWidget {
               // collection is a complete place to reflect.
               const DailyPromptCard(),
               const SizedBox(height: AppKit.xl),
-              AppKit.sectionHeader(context, s, title: s.bingoTitle),
-              const SizedBox(height: AppKit.md),
-              const BingoCardWidget(),
-              const SizedBox(height: AppKit.xl),
-              const CategoryMasteryCard(),
+              AppKit.zone(
+                context: context,
+                title: s.moreCollection,
+                children: [
+                  AppDisclosure(
+                    title: s.bingoTitle,
+                    icon: Icons.grid_view_outlined,
+                    children: const [BingoCardWidget()],
+                  ),
+                  AppDisclosure(
+                    title: s.categoryMasteryTitle,
+                    icon: Icons.military_tech_outlined,
+                    children: const [CategoryMasteryCard()],
+                  ),
+                ],
+              ),
               const SizedBox(height: AppKit.xl),
               const WishListSection(),
             ],

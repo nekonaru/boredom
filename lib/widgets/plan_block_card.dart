@@ -57,7 +57,7 @@ class PlanBlockCard extends StatelessWidget {
           else ...[
             Text(
               s.planReady(saved.length),
-              style: TextStyle(color: pal.accent, fontSize: AppKit.fsCaption),
+              style: TextStyle(color: pal.accentText, fontSize: AppKit.fsCaption),
             ),
             const SizedBox(height: AppKit.sm),
             for (final entry in saved)

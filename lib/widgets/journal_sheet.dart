@@ -197,7 +197,7 @@ class _JournalCard extends StatelessWidget {
                 text: TextSpan(
                   text: _moodLabel(s, entry.mood),
                   style: TextStyle(
-                    color: pal.accent,
+                    color: pal.accentText,
                     fontSize: AppKit.fsCaption,
                     fontWeight: FontWeight.bold,
                   ),

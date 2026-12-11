@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.3.0
+
+Gelombang desain ulang selesai: layar terakhir ikut tata letak tenang dan semua teks accent terbaca.
+
+## Peningkatan
+
+- **Koleksi ikut zona.** Bingo dan penguasaan kategori kini di bawah satu baris Koleksi lainnya, bukan kartu terpisah.
+- **Teks accent yang terbaca.** Teks berwarna accent brand kini memakai nada turunan yang memenuhi kontras 4.5:1 di semua tema, sementara fill, ikon, dan border tetap memakai warna brand asli. Sembilan belas titik teks diperbarui.
+
 ## v11.2.0
 
 Gelombang desain ulang ditutup dengan jaring pengaman lebih luas dan bobot mati yang dibuang.

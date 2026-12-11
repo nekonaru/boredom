@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.3.0
+
+The redesign wave is finished: the last screens join the calm layout and every accent text is readable.
+
+## Improvements
+
+- **Collection joins the zones.** Bingo and category mastery now live under one More collection row instead of standing as separate cards.
+- **Readable accent text.** Text drawn in the brand accent now uses a derived tone that meets 4.5:1 contrast in every theme, while fills, icons and borders keep the original brand color. Nineteen text spots were updated.
+
 ## v11.2.0
 
 The redesign wave closes with a wider safety net and less dead weight.

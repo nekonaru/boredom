@@ -63,7 +63,7 @@ class StreakCalendarMonth extends StatelessWidget {
             Text(
               '$day',
               style: TextStyle(
-                color: active ? pal.accent : pal.textSecondary,
+                color: active ? pal.accentText : pal.textSecondary,
                 fontSize: 11,
                 fontWeight: active ? FontWeight.bold : FontWeight.normal,
               ),

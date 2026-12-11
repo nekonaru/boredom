@@ -420,7 +420,7 @@ class _CalendarCell extends StatelessWidget {
         child: Text(
           '${day.day}',
           style: TextStyle(
-            color: isActive ? pal.accent : pal.textSecondary,
+            color: isActive ? pal.accentText : pal.textSecondary,
             fontSize: 11,
             fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
           ),
