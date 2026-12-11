@@ -411,6 +411,9 @@ class AppStrings {
   String get achievementSearchHint =>
       _pick('Search achievements', 'Cari pencapaian');
   String get bingoLineDone => _pick('A line complete!', 'Satu garis penuh!');
+  String get todayZone => _pick('Today', 'Hari ini');
+  String get progressZone => _pick('Progress', 'Progres');
+  String get dailyChallengeRow => _pick('Daily challenge', 'Tantangan harian');
 
   // v8.2: control over reminders and data safety.
   String get quietTitle => _pick('Quiet hours', 'Jam senyap');

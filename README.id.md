@@ -75,6 +75,7 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Pengingat sesuai waktu** | Nudge harian menyesuaikan jam tayangnya, dalam bahasamu |
 | **Minggu bisa dibagikan** | Rekap mingguan dibagikan sebagai teks berisi hal nyata, misi, dan XP |
 | **Hero khas** | Beranda dipimpin satu aksi orb besar yang aksesibel |
+| **Tata letak zona** | Beranda mengelompokkan isi ke baris ringkas yang dibuka satu per satu, jadi semua fitur satu ketukan tanpa dinding kartu |
 | **Tata letak tablet** | Konten tetap menjadi kolom yang nyaman dibaca di semua layar lebar |
 | **Restorasi tab** | Terbuka kembali di tab yang sama setelah Android memulai ulang aplikasi |
 | **Satu jam perubahan hari** | Satu timer menjaga semua layar tetap di tanggal hari ini |

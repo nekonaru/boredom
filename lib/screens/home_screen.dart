@@ -10,6 +10,7 @@ import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/app_navigator.dart';
 import '../services/internal_router.dart';
+import '../services/memory_service.dart';
 import '../services/mission_pack_catalog.dart';
 import '../utils/app_theme.dart';
 import '../utils/feedback.dart';
@@ -38,12 +39,59 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Timer? _pulseTimer;
   Timer? _undoTimer;
   DateTime? _undoUntil;
-  bool _pulsePrimary = false;
   bool _filtersOpen = false;
   bool _showAdvanced = false;
+
+  /// Only one zone row is open at a time, so the screen never grows into a
+  /// wall again.
+  String? _openRow;
+
+  /// One compact zone row that expands to the existing widget inline.
+  Widget _expandable({
+    required BuildContext context,
+    required String id,
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required Widget child,
+  }) {
+    final pal = context.palette;
+    final open = _openRow == id;
+    return Column(
+      children: [
+        AppKit.row(
+          context: context,
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          onTap: () => setState(() => _openRow = open ? null : id),
+          trailing: AnimatedRotation(
+            turns: open ? 0.5 : 0,
+            duration: AppKit.motion(context, AppKit.motionFast),
+            child: Icon(Icons.expand_more, size: 20, color: pal.textSecondary),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppKit.motion(context),
+          curve: AppKit.easeOut,
+          alignment: Alignment.topCenter,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppKit.lg,
+                    0,
+                    AppKit.lg,
+                    AppKit.lg,
+                  ),
+                  child: child,
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
 
   Future<void> _openMicroAction(
     BuildContext context,
@@ -56,18 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    // Gentle pulse on the primary action so first-time users notice it.
-    _pulseTimer = Timer(const Duration(milliseconds: 800), () {
-      if (!mounted || context.motionReduced) return;
-      setState(() => _pulsePrimary = true);
-    });
-  }
-
   @override
   void dispose() {
-    _pulseTimer?.cancel();
     _undoTimer?.cancel();
     super.dispose();
   }
@@ -321,6 +359,10 @@ class _HomeScreenState extends State<HomeScreen> {
       (p) => p.lastBackupAt,
     );
     final actions = context.read<BoredomProvider>();
+    final onThisDayVisible = MemoryService.onThisDay(
+      actions.history,
+      DateTime.now(),
+    ).isNotEmpty;
 
     return SafeArea(
       child: Center(
@@ -357,29 +399,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       tooltip: s.quickFindTitle,
                       onPressed: () => showQuickFind(context),
                     ),
-                    if (progress.streakDays > 0)
-                      AppKit.card(
-                        color: pal.warning.withValues(alpha: 0.15),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppKit.sm,
-                          vertical: AppKit.xs,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('🔥', style: TextStyle(fontSize: 12)),
-                            const SizedBox(width: 4),
-                            Text(
-                              s.streak(progress.streakDays),
-                              style: TextStyle(
-                                color: pal.warning,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: AppKit.xl),
@@ -413,7 +432,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
 
                 // Identity before mechanics: who you are in the app right now.
-                _RankLine(progress: progress, s: s, pal: pal),
+                _RankLine(
+                  progress: progress,
+                  freezeTokens: freezeTokens,
+                  s: s,
+                  pal: pal,
+                ),
                 const SizedBox(height: AppKit.md),
 
                 // A mission left active across tabs is one tap away, not lost.
@@ -448,40 +472,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: AppKit.md),
-
-                // Quick-stats row: streak, freeze tokens, this week - combined
-                // into one card so the screen doesn't feel like a wall of data.
-                AppKit.card(
-                  color: pal.surface,
-                  padding: const EdgeInsets.all(AppKit.lg),
-                  child: Row(
-                    children: [
-                      _QuickStat(
-                        emoji: '🔥',
-                        value: '${progress.streakDays}',
-                        label: s.days(progress.streakDays),
-                        color: pal.warning,
-                      ),
-                      const SizedBox(width: AppKit.lg),
-                      if (freezeTokens > 0) ...[
-                        _QuickStat(
-                          emoji: '❄️',
-                          value: '$freezeTokens',
-                          label: s.freezeTokens,
-                          color: pal.success,
-                        ),
-                        const SizedBox(width: AppKit.lg),
-                      ],
-                      _QuickStat(
-                        emoji: '🎯',
-                        value: '${progress.totalMissionsCompleted}',
-                        label: s.missionsWord,
-                        color: pal.accent,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppKit.lg),
 
                 // Streak-at-risk warning. Hidden for new users on purpose:
                 // guilt is the fastest way to lose a first-week user.
@@ -519,22 +509,42 @@ class _HomeScreenState extends State<HomeScreen> {
                 // chips only. Everything else appears after a few real wins or
                 // when they ask for it.
                 if (!isNewUser || _showAdvanced) ...[
-                  // Daily challenge - prominent, right under the stats.
-                  RepaintBoundary(child: const DailyChallengeCard()),
-                  const SizedBox(height: AppKit.xl),
-
-                  // Weekly summary strip.
-                  RepaintBoundary(child: const WeeklySummaryStrip()),
-                  const SizedBox(height: AppKit.md),
-                  const RitualCard(),
-                  const SizedBox(height: AppKit.md),
-                  const OnThisDayCard(),
-                  const SizedBox(height: AppKit.md),
-                  const DailyPromptCard(),
-                  const SizedBox(height: AppKit.md),
-                  const WeeklyChallengeCard(),
-                  const SizedBox(height: AppKit.md),
-                  const PlanBlockCard(),
+                  AppKit.zone(
+                    context: context,
+                    title: s.todayZone,
+                    children: [
+                      _expandable(
+                        context: context,
+                        id: 'challenge',
+                        icon: Icons.bolt_outlined,
+                        title: s.dailyChallengeRow,
+                        child: RepaintBoundary(
+                          child: const DailyChallengeCard(),
+                        ),
+                      ),
+                      _expandable(
+                        context: context,
+                        id: 'ritual',
+                        icon: Icons.auto_awesome_outlined,
+                        title: s.ritualTitle,
+                        child: const RitualCard(),
+                      ),
+                      _expandable(
+                        context: context,
+                        id: 'weekly',
+                        icon: Icons.calendar_view_week_outlined,
+                        title: s.weeklyChallengeTitle,
+                        child: const WeeklyChallengeCard(),
+                      ),
+                      _expandable(
+                        context: context,
+                        id: 'prompt',
+                        icon: Icons.edit_note_outlined,
+                        title: s.dailyPromptTitle,
+                        child: const DailyPromptCard(),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppKit.xl),
 
                   // Filters - collapsed into one expandable card so the screen
@@ -769,26 +779,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: AppKit.xl),
 
-                  // Primary action - pulsed so it invites a tap.
-                  AppKit.pulseWrapper(
-                    pulse: _pulsePrimary,
-                    duration: context.motionReduced
-                        ? Duration.zero
-                        : const Duration(seconds: 2),
-                    child: AppKit.primaryButton(
-                      context: context,
-                      label:
-                          '${chaosMode ? '☢️ ' : '🎲 '}${chaosMode ? s.chaosButton : s.boredButton}',
-                      backgroundColor: chaosMode ? pal.danger : null,
-                      onPressed: () async {
-                        buzzIfEnabled(context);
-                        actions.rollMission();
-                        if (!context.mounted) return;
-                        await showMissionSheet(context);
-                        if (!context.mounted) return;
-                        _handleCompletion(context, s, actions);
-                      },
-                    ),
+                  // Primary action. One accent, no pulse: the hero above is
+                  // already the invitation.
+                  AppKit.primaryButton(
+                    context: context,
+                    label:
+                        '${chaosMode ? '☢️ ' : '🎲 '}${chaosMode ? s.chaosButton : s.boredButton}',
+                    backgroundColor: chaosMode ? pal.danger : null,
+                    onPressed: () async {
+                      buzzIfEnabled(context);
+                      actions.rollMission();
+                      if (!context.mounted) return;
+                      await showMissionSheet(context);
+                      if (!context.mounted) return;
+                      _handleCompletion(context, s, actions);
+                    },
                   ),
                   _undoChip(context, s, actions),
                   const SizedBox(height: AppKit.sm),
@@ -814,9 +819,43 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: AppKit.lg),
 
-                  // Weekly insights - shown only when there is enough history,
-                  // and placed at the bottom so it never crowds the primary action.
-                  RepaintBoundary(child: const WeeklyInsights()),
+                  AppKit.zone(
+                    context: context,
+                    title: s.progressZone,
+                    children: [
+                      _expandable(
+                        context: context,
+                        id: 'week',
+                        icon: Icons.insights_outlined,
+                        title: s.weeklySummary,
+                        child: RepaintBoundary(
+                          child: const WeeklySummaryStrip(),
+                        ),
+                      ),
+                      _expandable(
+                        context: context,
+                        id: 'plan',
+                        icon: Icons.checklist_outlined,
+                        title: s.planTitle,
+                        child: const PlanBlockCard(),
+                      ),
+                      if (onThisDayVisible)
+                        _expandable(
+                          context: context,
+                          id: 'memory',
+                          icon: Icons.history_toggle_off,
+                          title: s.onThisDayTitle,
+                          child: const OnThisDayCard(),
+                        ),
+                      _expandable(
+                        context: context,
+                        id: 'insights',
+                        icon: Icons.psychology_outlined,
+                        title: s.insightsTitle,
+                        child: const WeeklyInsights(),
+                      ),
+                    ],
+                  ),
                 ] else
                   Center(
                     child: TextButton.icon(
@@ -875,18 +914,39 @@ class _BackupAgeBanner extends StatelessWidget {
   }
 }
 
-/// Compact identity line: current rank and the distance to the next one.
+/// Compact identity line: rank, streak, missions and tokens in one quiet row
+/// instead of a separate stats card and header chip.
 class _RankLine extends StatelessWidget {
   final UserProgress progress;
+  final int freezeTokens;
   final AppStrings s;
   final AppPalette pal;
 
-  const _RankLine({required this.progress, required this.s, required this.pal});
+  const _RankLine({
+    required this.progress,
+    required this.freezeTokens,
+    required this.s,
+    required this.pal,
+  });
 
   @override
   Widget build(BuildContext context) {
     final tier = BoredomRanks.forXp(progress.totalXp);
-    final next = BoredomRanks.xpToNext(progress.totalXp);
+    Widget dot(IconData icon, String value, Color color) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 3),
+        Text(
+          value,
+          style: TextStyle(
+            color: pal.textSecondary,
+            fontSize: AppKit.fsCaption,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
     return Row(
       children: [
         Text(tier.emoji, style: const TextStyle(fontSize: 16)),
@@ -899,18 +959,21 @@ class _RankLine extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        if (next != null) ...[
+        const Spacer(),
+        dot(
+          Icons.local_fire_department_outlined,
+          '${progress.streakDays}',
+          pal.warning,
+        ),
+        const SizedBox(width: AppKit.sm),
+        dot(
+          Icons.check_circle_outline,
+          '${progress.totalMissionsCompleted}',
+          pal.textSecondary,
+        ),
+        if (freezeTokens > 0) ...[
           const SizedBox(width: AppKit.sm),
-          Expanded(
-            child: Text(
-              s.xpToNextRank(next),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: pal.textSecondary,
-                fontSize: AppKit.fsCaption,
-              ),
-            ),
-          ),
+          dot(Icons.ac_unit, '$freezeTokens', pal.textSecondary),
         ],
       ],
     );
@@ -1091,52 +1154,6 @@ class _MicroHeroState extends State<_MicroHero> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _QuickStat extends StatelessWidget {
-  final String emoji;
-  final String value;
-  final String label;
-  final Color color;
-
-  const _QuickStat({
-    required this.emoji,
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 6),
-            Text(
-              value,
-              style: TextStyle(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
     );
   }
 }

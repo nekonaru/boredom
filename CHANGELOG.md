@@ -1,5 +1,21 @@
 # Changelog
 
+## v11.0.0
+
+Home is redesigned to be calm: the same features, far less noise.
+
+## New features
+
+- **Zone layout.** Home groups its content into Today and Progress zones made of compact rows, and expands one row at a time.
+- **Identity row.** Rank, streak, completions and tokens share one quiet line instead of a header chip plus a stats card.
+- **Shared zone components.** `AppKit.zone` and `AppKit.row` give every screen the same grouping surface.
+
+## Improvements
+
+- **Fewer competing cards.** Daily challenge, ritual, weekly challenge, prompt, week summary, plan, memories and insights are now rows that expand inline.
+- **Calmer hero.** The orb shadow is softer and the repeating pulse is gone, so motion happens once, not forever.
+- **Nothing removed.** Every feature stays reachable by expanding its row.
+
 ## v10.1.0
 
 Your notes and your someday list now belong to you properly.
