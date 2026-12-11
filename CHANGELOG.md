@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.2.0
+
+The redesign wave closes with a wider safety net and less dead weight.
+
+## Improvements
+
+- **Text scale matrix covers five screens.** Home, Profile, Stats, Collection and Achievements are now tested at 1.0, 1.3 and 2.0, and the achievement header overflow it found is fixed.
+- **Dead motion code removed.** Three unused animation helpers and their widget were deleted, keeping the kit lean.
+
 ## v11.1.0
 
 The calm layout spreads to the rest of the app.

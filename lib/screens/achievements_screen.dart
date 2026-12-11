@@ -76,12 +76,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        s.achievementsTitle,
-                        style: TextStyle(
-                          color: pal.textPrimary,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          s.achievementsTitle,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: pal.textPrimary,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       Container(
