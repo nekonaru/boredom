@@ -947,19 +947,42 @@ class _RankLine extends StatelessWidget {
         ),
       ],
     );
+    final next = BoredomRanks.xpToNext(progress.totalXp);
     return Row(
       children: [
         Text(tier.emoji, style: const TextStyle(fontSize: 16)),
         const SizedBox(width: AppKit.xs),
-        Text(
-          BoredomRanks.title(progress.totalXp, code: s.code),
-          style: TextStyle(
-            color: pal.textPrimary,
-            fontSize: AppKit.fsBody,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  BoredomRanks.title(progress.totalXp, code: s.code),
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontSize: AppKit.fsBody,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (next != null) ...[
+                const SizedBox(width: AppKit.sm),
+                Flexible(
+                  child: Text(
+                    s.xpToNextRank(next),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: AppKit.fsCaption,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: AppKit.sm),
         dot(
           Icons.local_fire_department_outlined,
           '${progress.streakDays}',

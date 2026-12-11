@@ -43,8 +43,9 @@ void main() {
   }
 
   group('v7.2 identity', () {
-    testWidgets('rank line shows the current tier and the distance',
-        (tester) async {
+    testWidgets('rank line shows the current tier and the distance', (
+      tester,
+    ) async {
       final provider = await pumpHome(tester);
       provider.progress = provider.progress.copyWith(totalXp: 600);
       // Direct field writes do not notify, so nudge the UI with a real setter.
@@ -52,6 +53,8 @@ void main() {
       await tester.pump();
 
       expect(find.text('Silver'), findsOneWidget);
+      // Rank progress is still stated, just more compactly.
+      expect(find.textContaining('XP to the next rank'), findsOneWidget);
       // The identity row carries streak and completion counts compactly.
       expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
@@ -93,7 +96,10 @@ void main() {
       final id = AppStrings('id');
       expect(s.weeklyShareText(3, 5, 120), contains('3'));
       expect(s.weeklyShareText(3, 5, 120), contains('120'));
-      expect(s.weeklyShareText(3, 5, 120), isNot(id.weeklyShareText(3, 5, 120)));
+      expect(
+        s.weeklyShareText(3, 5, 120),
+        isNot(id.weeklyShareText(3, 5, 120)),
+      );
     });
   });
 }
