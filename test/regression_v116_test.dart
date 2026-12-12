@@ -17,6 +17,15 @@ void main() {
   });
   tearDown(() => LanguageProvider.instance.setLocale(const Locale('en')));
 
+  test('radar labels are localized, with a raw fallback', () {
+    final en = CategoryRadar.displayLabel('creative', 'en');
+    final id = CategoryRadar.displayLabel('creative', 'id');
+    expect(en, isNotEmpty);
+    expect(en, isNot('creative'));
+    expect(id, isNot(en));
+    expect(CategoryRadar.displayLabel('unknown_key', 'en'), 'unknown_key');
+  });
+
   testWidgets('the radar states its shape for screen readers', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
@@ -37,7 +46,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel(RegExp('Category shape: .*creative 5')),
+      find.bySemanticsLabel(RegExp('Category shape: .*Creative 5')),
       findsOneWidget,
     );
     semantics.dispose();
