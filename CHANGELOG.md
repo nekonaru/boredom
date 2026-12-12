@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.7.0
+
+History joins the calm layout and the localization guard gets stricter.
+
+## Improvements
+
+- **History is calmer.** Favorites and custom missions now fold into disclosure rows, so the screen opens on the mission list instead of a long wall.
+- **Stricter localization audit.** The test now also catches direct `Text('literal')` calls, the blind spot that once hid a hardcoded English line. The codebase passes it with no offenders.
+
 ## v11.6.0
 
 The painted charts now speak, and the last hardcoded English line is gone.
