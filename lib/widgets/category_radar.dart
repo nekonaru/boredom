@@ -41,42 +41,50 @@ class CategoryRadar extends StatelessWidget {
     final pal = context.palette;
     final values = valuesFor(counts);
     if (values.every((v) => v == 0)) return const SizedBox.shrink();
-    return AppKit.card(
-      color: pal.surface,
-      padding: const EdgeInsets.all(AppKit.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            s.radarTitle,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: AppKit.fsSubtitle,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            s.radarDesc,
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: AppKit.fsCaption,
-            ),
-          ),
-          const SizedBox(height: AppKit.md),
-          SizedBox(
-            height: 220,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _RadarPainter(
-                values: values,
-                labels: labelsFor(counts),
-                accent: pal.accent,
-                grid: pal.emptyBar,
-                text: pal.textSecondary,
+    // A painter is invisible to screen readers, so the shape is also stated
+    // as text with the real counts.
+    final sorted = counts.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final summary = sorted.take(6).map((e) => '${e.key} ${e.value}').join(', ');
+    return Semantics(
+      label: '${s.radarTitle}: $summary',
+      child: AppKit.card(
+        color: pal.surface,
+        padding: const EdgeInsets.all(AppKit.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.radarTitle,
+              style: TextStyle(
+                color: pal.textPrimary,
+                fontSize: AppKit.fsSubtitle,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-        ],
+            Text(
+              s.radarDesc,
+              style: TextStyle(
+                color: pal.textSecondary,
+                fontSize: AppKit.fsCaption,
+              ),
+            ),
+            const SizedBox(height: AppKit.md),
+            SizedBox(
+              height: 220,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _RadarPainter(
+                  values: values,
+                  labels: labelsFor(counts),
+                  accent: pal.accent,
+                  grid: pal.emptyBar,
+                  text: pal.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

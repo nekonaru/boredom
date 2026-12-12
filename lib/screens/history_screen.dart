@@ -1266,55 +1266,58 @@ class _FilterDisclosure extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: onToggle,
-          borderRadius: BorderRadius.circular(AppKit.rSm),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppKit.xs),
-            child: Row(
-              children: [
-                Icon(Icons.tune, size: 18, color: pal.textSecondary),
-                const SizedBox(width: AppKit.sm),
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: AppKit.fsBody,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (activeCount > 0) ...[
+        Semantics(
+          expanded: open,
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(AppKit.rSm),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppKit.xs),
+              child: Row(
+                children: [
+                  Icon(Icons.tune, size: 18, color: pal.textSecondary),
                   const SizedBox(width: AppKit.sm),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: AppKit.fsBody,
+                      fontWeight: FontWeight.bold,
                     ),
-                    decoration: BoxDecoration(
-                      color: pal.accent,
-                      borderRadius: BorderRadius.circular(AppKit.rPill),
-                    ),
-                    child: Text(
-                      '$activeCount',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: AppKit.fsCaption,
-                        fontWeight: FontWeight.bold,
+                  ),
+                  if (activeCount > 0) ...[
+                    const SizedBox(width: AppKit.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
                       ),
+                      decoration: BoxDecoration(
+                        color: pal.accent,
+                        borderRadius: BorderRadius.circular(AppKit.rPill),
+                      ),
+                      child: Text(
+                        '$activeCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: AppKit.fsCaption,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: AppKit.motion(context, AppKit.motionFast),
+                    child: Icon(
+                      Icons.expand_more,
+                      size: 20,
+                      color: pal.textSecondary,
                     ),
                   ),
                 ],
-                const Spacer(),
-                AnimatedRotation(
-                  turns: open ? 0.5 : 0,
-                  duration: AppKit.motion(context, AppKit.motionFast),
-                  child: Icon(
-                    Icons.expand_more,
-                    size: 20,
-                    color: pal.textSecondary,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
