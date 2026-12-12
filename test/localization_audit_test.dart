@@ -27,6 +27,9 @@ void main() {
     r'(?:Text|label|tooltip|title|subtitle|hintText|labelText|semanticsLabel)'
     r"\s*:\s*(?:const\s*)?'([^']{4,})'",
   );
+  // Direct constructor calls were the blind spot: `Text('385 days of
+  // activity')` slipped past the slot pattern because there is no colon.
+  final directCall = RegExp(r"Text\(\s*(?:const\s*)?'([^']{4,})'");
   final multiWord = RegExp(r'[A-Za-z]{3} [A-Za-z]{3}');
 
   test('no hardcoded multi-word UI text outside the string table', () {
@@ -38,9 +41,10 @@ void main() {
       if (skipFiles.contains(name)) continue;
       final lines = entity.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
-        final match = uiSlot.firstMatch(lines[i]);
-        if (match == null) continue;
-        final literal = match.group(1)!;
+        final literal =
+            uiSlot.firstMatch(lines[i])?.group(1) ??
+            directCall.firstMatch(lines[i])?.group(1);
+        if (literal == null) continue;
         if (multiWord.hasMatch(literal)) {
           offenders.add('$name:${i + 1} $literal');
         }

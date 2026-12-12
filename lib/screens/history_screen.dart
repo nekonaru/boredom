@@ -157,108 +157,123 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 24),
                   const InboxSection(),
                   const SizedBox(height: 24),
-                  Text(
-                    s.customTitle,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    s.customDesc,
-                    style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => _showAddCustomDialog(context, s),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(s.customAdd),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: pal.accent,
-                      side: BorderSide(color: pal.accent),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                  AppDisclosure(
+                    title: s.customTitle,
+                    icon: Icons.edit_note_outlined,
+                    children: [
+                      Text(
+                        s.customDesc,
+                        style: TextStyle(
+                          color: pal.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (customMissions.where((m) => !m.archived).isEmpty)
-                    Text(
-                      s.customEmpty,
-                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                    )
-                  else
-                    ...customMissions
-                        .where((m) => !m.archived)
-                        .map(
-                          (m) => _CustomMissionTile(
-                            mission: m,
-                            onEdit: () =>
-                                _showEditCustomDialog(context, s, actions, m),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _showAddCustomDialog(context, s),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(s.customAdd),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: pal.accent,
+                          side: BorderSide(color: pal.accent),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                  if (customMissions.any((m) => m.archived)) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      s.archivedTitle,
-                      style: TextStyle(
-                        color: pal.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...customMissions
-                        .where((m) => m.archived)
-                        .map(
-                          (m) => _CustomMissionTile(
-                            mission: m,
-                            onEdit: () =>
-                                _showEditCustomDialog(context, s, actions, m),
+                      const SizedBox(height: 12),
+                      if (customMissions.where((m) => !m.archived).isEmpty)
+                        Text(
+                          s.customEmpty,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                          ),
+                        )
+                      else
+                        ...customMissions
+                            .where((m) => !m.archived)
+                            .map(
+                              (m) => _CustomMissionTile(
+                                mission: m,
+                                onEdit: () => _showEditCustomDialog(
+                                  context,
+                                  s,
+                                  actions,
+                                  m,
+                                ),
+                              ),
+                            ),
+                      if (customMissions.any((m) => m.archived)) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          s.archivedTitle,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                  ],
+                        const SizedBox(height: 8),
+                        ...customMissions
+                            .where((m) => m.archived)
+                            .map(
+                              (m) => _CustomMissionTile(
+                                mission: m,
+                                onEdit: () => _showEditCustomDialog(
+                                  context,
+                                  s,
+                                  actions,
+                                  m,
+                                ),
+                              ),
+                            ),
+                      ],
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                   const SizedBox(height: 24),
-                  Text(
-                    s.favoritesTitle,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  AppDisclosure(
+                    title: s.favoritesTitle,
+                    icon: Icons.favorite_border,
+                    children: [
+                      if (favoriteMissions.isEmpty)
+                        Text(
+                          s.favoritesEmpty,
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                          ),
+                        )
+                      else
+                        ...favoriteMissions.map(
+                          (m) => _FavoriteTile(
+                            mission: m,
+                            code: code,
+                            onUnfavorite: () => actions.toggleFavorite(m.id),
+                          ),
+                        ),
+                      if (orphanFavorites.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          s.favoriteOrphans(orphanFavorites.length),
+                          style: TextStyle(
+                            color: pal.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => actions.pruneOrphanFavorites(),
+                          icon: const Icon(
+                            Icons.cleaning_services_outlined,
+                            size: 16,
+                          ),
+                          label: Text(s.favoritePruneAction),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  if (favoriteMissions.isEmpty)
-                    Text(
-                      s.favoritesEmpty,
-                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                    )
-                  else
-                    ...favoriteMissions.map(
-                      (m) => _FavoriteTile(
-                        mission: m,
-                        code: code,
-                        onUnfavorite: () => actions.toggleFavorite(m.id),
-                      ),
-                    ),
-                  if (orphanFavorites.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      s.favoriteOrphans(orphanFavorites.length),
-                      style: TextStyle(color: pal.textSecondary, fontSize: 12),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => actions.pruneOrphanFavorites(),
-                      icon: const Icon(
-                        Icons.cleaning_services_outlined,
-                        size: 16,
-                      ),
-                      label: Text(s.favoritePruneAction),
-                    ),
-                  ],
                   const SizedBox(height: 24),
                   Text(
                     s.historyTitle,

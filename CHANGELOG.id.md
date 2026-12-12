@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.7.0
+
+Riwayat ikut tata letak tenang dan penjaga lokalisasi jadi lebih ketat.
+
+## Peningkatan
+
+- **Riwayat lebih tenang.** Favorit dan misi buatan kini terlipat ke baris disclosure, jadi layar terbuka pada daftar misi, bukan dinding panjang.
+- **Audit lokalisasi lebih ketat.** Test kini juga menangkap panggilan `Text('literal')` langsung, celah yang pernah menyembunyikan satu baris Inggris hardcoded. Codebase lulus tanpa pelanggaran.
+
 ## v11.6.0
 
 Grafik yang digambar kini bisa dibaca, dan baris Inggris hardcoded terakhir sudah hilang.
