@@ -61,16 +61,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final open = _openRow == id;
     return Column(
       children: [
-        AppKit.row(
-          context: context,
-          icon: icon,
-          title: title,
-          subtitle: subtitle,
-          onTap: () => setState(() => _openRow = open ? null : id),
-          trailing: AnimatedRotation(
-            turns: open ? 0.5 : 0,
-            duration: AppKit.motion(context, AppKit.motionFast),
-            child: Icon(Icons.expand_more, size: 20, color: pal.textSecondary),
+        Semantics(
+          expanded: open,
+          child: AppKit.row(
+            context: context,
+            icon: icon,
+            title: title,
+            subtitle: subtitle,
+            onTap: () => setState(() => _openRow = open ? null : id),
+            trailing: AnimatedRotation(
+              turns: open ? 0.5 : 0,
+              duration: AppKit.motion(context, AppKit.motionFast),
+              child: Icon(
+                Icons.expand_more,
+                size: 20,
+                color: pal.textSecondary,
+              ),
+            ),
           ),
         ),
         AnimatedSize(
@@ -176,12 +183,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Icon(Icons.undo, size: 16, color: pal.accent),
                   const SizedBox(width: AppKit.xs),
-                  Text(
-                    '${s.undoAction}  $label',
-                    style: TextStyle(
-                      color: pal.textPrimary,
-                      fontSize: AppKit.fsCaption,
-                      fontWeight: FontWeight.bold,
+                  // Flexible so a large text scale ellipsizes instead of
+                  // overflowing the pill.
+                  Flexible(
+                    child: Text(
+                      '${s.undoAction}  $label',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: pal.textPrimary,
+                        fontSize: AppKit.fsCaption,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -487,7 +499,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Text('⚠️', style: TextStyle(fontSize: 18)),
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 18,
+                          color: pal.warning,
+                        ),
                         const SizedBox(width: AppKit.md),
                         Expanded(
                           child: Text(
@@ -570,9 +586,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  const Text(
-                                    '⚙️',
-                                    style: TextStyle(fontSize: 18),
+                                  Icon(
+                                    Icons.tune,
+                                    size: 18,
+                                    color: pal.textSecondary,
                                   ),
                                   const SizedBox(width: AppKit.md),
                                   Expanded(
@@ -811,7 +828,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: AppKit.xs),
                           Text(
                             s.rerollTokenBalance(rerollTokens),
-                            style: TextStyle(color: pal.accentText, fontSize: 11),
+                            style: TextStyle(
+                              color: pal.accentText,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ],
@@ -896,7 +916,7 @@ class _BackupAgeBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text('💾', style: TextStyle(fontSize: 16)),
+          Icon(Icons.save_outlined, size: 16, color: pal.warning),
           const SizedBox(width: AppKit.sm),
           Expanded(
             child: Text(

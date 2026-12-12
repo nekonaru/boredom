@@ -650,7 +650,6 @@ class AppKit {
       child: KeyedSubtree(key: key, child: child),
     );
   }
-
 }
 
 /// Self-contained disclosure: a row header that expands its children in
@@ -684,16 +683,25 @@ class _AppDisclosureState extends State<AppDisclosure> {
     final pal = context.palette;
     return Column(
       children: [
-        AppKit.row(
-          context: context,
-          icon: widget.icon,
-          title: widget.title,
-          subtitle: widget.subtitle,
-          onTap: () => setState(() => _open = !_open),
-          trailing: AnimatedRotation(
-            turns: _open ? 0.5 : 0,
-            duration: AppKit.motion(context, AppKit.motionFast),
-            child: Icon(Icons.expand_more, size: 20, color: pal.textSecondary),
+        // Screen readers hear whether the row is expanded, not just that it
+        // is a button.
+        Semantics(
+          expanded: _open,
+          child: AppKit.row(
+            context: context,
+            icon: widget.icon,
+            title: widget.title,
+            subtitle: widget.subtitle,
+            onTap: () => setState(() => _open = !_open),
+            trailing: AnimatedRotation(
+              turns: _open ? 0.5 : 0,
+              duration: AppKit.motion(context, AppKit.motionFast),
+              child: Icon(
+                Icons.expand_more,
+                size: 20,
+                color: pal.textSecondary,
+              ),
+            ),
           ),
         ),
         AnimatedSize(

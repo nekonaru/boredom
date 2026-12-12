@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.4.0
+
+Sentuhan akhir kecil di atas desain ulang.
+
+## Peningkatan
+
+- **Status terbuka diumumkan.** Pembaca layar kini mendengar apakah baris disclosure terbuka atau tertutup.
+- **Chip undo tidak bisa overflow.** Pada ukuran teks sangat besar, labelnya terpotong dengan elipsis alih-alih merusak pill.
+- **Emoji di chrome berkurang.** Header filter, peringatan streak, dan banner cadangan memakai ikon Material, sementara isi misi tetap memakai emoji.
+- **Riwayat masuk matriks skala teks.** Lima layar plus Riwayat kini diperiksa pada 1.0, 1.3, dan 2.0.
+
 ## v11.3.0
 
 Gelombang desain ulang selesai: layar terakhir ikut tata letak tenang dan semua teks accent terbaca.

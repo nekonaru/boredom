@@ -8,6 +8,7 @@ import 'package:boredom/providers/language_provider.dart';
 import 'package:boredom/providers/theme_provider.dart';
 import 'package:boredom/screens/achievements_screen.dart';
 import 'package:boredom/screens/collection_screen.dart';
+import 'package:boredom/screens/history_screen.dart';
 import 'package:boredom/screens/home_screen.dart';
 import 'package:boredom/screens/profile_screen.dart';
 import 'package:boredom/screens/stats_screen.dart';
@@ -43,9 +44,9 @@ void main() {
         ],
         child: MaterialApp(
           builder: (context, appChild) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scale),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
             child: appChild!,
           ),
           home: child,
@@ -57,7 +58,11 @@ void main() {
 
   for (final scale in [1.0, 1.3, 2.0]) {
     testWidgets('Home has no overflow at text scale $scale', (tester) async {
-      await pumpScaled(tester, const Scaffold(body: HomeScreen()), scale: scale);
+      await pumpScaled(
+        tester,
+        const Scaffold(body: HomeScreen()),
+        scale: scale,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -79,8 +84,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Collection has no overflow at text scale $scale',
-        (tester) async {
+    testWidgets('Collection has no overflow at text scale $scale', (
+      tester,
+    ) async {
       await pumpScaled(
         tester,
         const Scaffold(body: CollectionScreen()),
@@ -89,11 +95,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Achievements has no overflow at text scale $scale',
-        (tester) async {
+    testWidgets('Achievements has no overflow at text scale $scale', (
+      tester,
+    ) async {
       await pumpScaled(
         tester,
         const Scaffold(body: AchievementsScreen()),
+        scale: scale,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('History has no overflow at text scale $scale', (tester) async {
+      await pumpScaled(
+        tester,
+        const Scaffold(body: HistoryScreen()),
         scale: scale,
       );
       expect(tester.takeException(), isNull);

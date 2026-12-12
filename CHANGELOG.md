@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.4.0
+
+Small finishing touches on top of the redesign.
+
+## Improvements
+
+- **Expanded state is announced.** Screen readers now hear whether a disclosure row is expanded or collapsed.
+- **Undo chip cannot overflow.** At very large text sizes its label ellipsizes instead of breaking the pill.
+- **Fewer emoji in chrome.** The filter header, streak warning and backup banner use Material icons, while mission content keeps its emoji.
+- **History joins the text scale matrix.** Five screens plus History are now checked at 1.0, 1.3 and 2.0.
+
 ## v11.3.0
 
 The redesign wave is finished: the last screens join the calm layout and every accent text is readable.
