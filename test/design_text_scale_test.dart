@@ -13,6 +13,7 @@ import 'package:boredom/screens/home_screen.dart';
 import 'package:boredom/screens/profile_screen.dart';
 import 'package:boredom/screens/stats_screen.dart';
 import 'package:boredom/services/storage_service.dart';
+import 'package:boredom/widgets/mission_sheet.dart';
 
 /// Layout survives the largest text scale Android allows (2.0).
 ///
@@ -28,9 +29,11 @@ void main() {
     WidgetTester tester,
     Widget child, {
     double scale = 2.0,
+    Future<void> Function(BoredomProvider)? prepare,
   }) async {
     final provider = BoredomProvider();
     await provider.init();
+    if (prepare != null) await prepare(provider);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -111,6 +114,20 @@ void main() {
         tester,
         const Scaffold(body: HistoryScreen()),
         scale: scale,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Mission sheet has no overflow at text scale $scale', (
+      tester,
+    ) async {
+      await pumpScaled(
+        tester,
+        const Scaffold(body: MissionSheet()),
+        scale: scale,
+        prepare: (provider) async {
+          provider.rollMission();
+        },
       );
       expect(tester.takeException(), isNull);
     });

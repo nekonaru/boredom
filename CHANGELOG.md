@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.5.0
+
+Accessibility and empty states get their last rough edges smoothed.
+
+## Improvements
+
+- **Section titles are headings.** Screen readers can now jump between sections instead of reading everything linearly.
+- **Native tab haptics.** Switching tabs gives a short selection click when haptics are on.
+- **Empty states offer a way out.** An empty journal opens the 60-second flow, and a filtered achievement grid clears the search and filter in one tap.
+- **Mission sheet joins the text scale matrix.** It is now tested at 1.0, 1.3 and 2.0 like the main screens.
+
 ## v11.4.0
 
 Small finishing touches on top of the redesign.

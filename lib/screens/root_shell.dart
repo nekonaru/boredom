@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
 import '../providers/boredom_provider.dart';
@@ -134,10 +135,17 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() {
-          _forward = i > _index;
-          _setIndex(i);
-        }),
+        onDestinationSelected: (i) {
+          // A short selection click makes tab changes feel native, and it
+          // honours the haptics setting like every other pulse.
+          if (_index != i && context.read<BoredomProvider>().hapticsEnabled) {
+            HapticFeedback.selectionClick();
+          }
+          setState(() {
+            _forward = i > _index;
+            _setIndex(i);
+          });
+        },
         backgroundColor: pal.surface,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         animationDuration: AppKit.motion(

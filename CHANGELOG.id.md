@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.5.0
+
+Aksesibilitas dan empty state mendapat sentuhan akhir.
+
+## Peningkatan
+
+- **Judul bagian adalah heading.** Pembaca layar kini bisa melompat antar bagian alih-alih membaca semuanya berurutan.
+- **Haptic tab native.** Berpindah tab memberi klik seleksi singkat saat haptic aktif.
+- **Empty state memberi jalan keluar.** Jurnal kosong membuka alur 60 detik, dan grid pencapaian yang terfilter membersihkan pencarian serta filter dengan satu ketuk.
+- **Mission sheet masuk matriks skala teks.** Kini diuji pada 1.0, 1.3, dan 2.0 seperti layar utama.
+
 ## v11.4.0
 
 Sentuhan akhir kecil di atas desain ulang.

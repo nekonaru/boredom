@@ -7,6 +7,7 @@ import '../providers/boredom_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/date_format.dart';
 import 'coachmark.dart';
+import 'micro_action_sheet.dart';
 import '../widgets/accessible.dart';
 import '../widgets/kit.dart';
 
@@ -139,6 +140,12 @@ class _JournalSheetState extends State<_JournalSheet> {
                 subtitle: journal.isEmpty
                     ? s.journalHint
                     : s.journalEmptySearch,
+                // An empty journal offers the next action instead of just
+                // explaining why it is empty.
+                actionLabel: journal.isEmpty ? s.microHeroButton : null,
+                onAction: journal.isEmpty
+                    ? () => showMicroActionSheet(context)
+                    : null,
               )
             else
               Flexible(
