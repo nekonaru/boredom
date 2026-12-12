@@ -176,7 +176,7 @@ There is also **Chaos Mode**, which ignores every filter so anything can come ou
 | **Measured contrast** | Every text color, surface and accent is checked against WCAG ratios by a test |
 | **Queued celebrations** | XP, level up and achievement moments play one after another |
 | **Predictive back** | The Android back gesture animates with the system |
-| **Large text checked** | Home, Profile, Stats, Collection, Achievements and History are tested at 1.0, 1.3 and 2.0 text scale for overflow |
+| **Large text checked** | Home, Profile, Stats, Collection, Achievements, History and the mission sheet are tested at 1.0, 1.3 and 2.0 text scale for overflow |
 | **Haptic vocabulary** | Distinct pulses for starting focus, finishing a mission and accepting an action |
 | **Complete localization** | All user-facing text follows the selected language, guarded by an automated audit |
 | **Design tokens** | Spacing, radius, typography and surface values come from one shared kit |

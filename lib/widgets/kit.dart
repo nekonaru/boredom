@@ -197,13 +197,18 @@ class AppKit {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            color: pal.textSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.4,
+        // Marked as a heading so screen reader users can jump between
+        // sections instead of reading everything linearly.
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.4,
+            ),
           ),
         ),
         if (subtitle != null) ...[

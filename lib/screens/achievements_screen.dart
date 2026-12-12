@@ -21,6 +21,13 @@ class AchievementsScreen extends StatefulWidget {
 class _AchievementsScreenState extends State<AchievementsScreen> {
   String _filter = 'all';
   String _query = '';
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +126,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   ),
                   const SizedBox(height: AppKit.sm),
                   TextField(
+                    controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
                     style: TextStyle(color: pal.textPrimary, fontSize: 14),
                     decoration: InputDecoration(
@@ -183,6 +191,24 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 }, childCount: ordered.length),
               ),
             ),
+            if (ordered.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppKit.lg),
+                sliver: SliverToBoxAdapter(
+                  child: AppKit.emptyState(
+                    context,
+                    emoji: '🔍',
+                    title: s.searchEmpty,
+                    subtitle: '',
+                    actionLabel: s.clearFilters,
+                    onAction: () => setState(() {
+                      _searchController.clear();
+                      _query = '';
+                      _filter = 'all';
+                    }),
+                  ),
+                ),
+              ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
                 AppKit.lg,

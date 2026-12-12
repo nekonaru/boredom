@@ -177,7 +177,7 @@ Ada juga **Chaos Mode**, yang mengabaikan semua filter sehingga apa pun bisa mun
 | **Kontras terukur** | Setiap warna teks, surface, dan accent diperiksa terhadap rasio WCAG lewat test |
 | **Celebration berantre** | Momen XP, level up, dan achievement diputar bergantian |
 | **Predictive back** | Gestur back Android beranimasi mengikuti sistem |
-| **Teks besar teruji** | Beranda, Profil, Statistik, Koleksi, Pencapaian, dan Riwayat diuji pada skala teks 1.0, 1.3, dan 2.0 untuk overflow |
+| **Teks besar teruji** | Beranda, Profil, Statistik, Koleksi, Pencapaian, Riwayat, dan mission sheet diuji pada skala teks 1.0, 1.3, dan 2.0 untuk overflow |
 | **Kosakata haptic** | Pulsa berbeda untuk memulai fokus, menyelesaikan misi, dan menerima aksi |
 | **Lokalisasi lengkap** | Semua teks mengikuti bahasa yang dipilih, dijaga audit otomatis |
 | **Token desain** | Spacing, radius, tipografi, dan nilai permukaan berasal dari satu kit bersama |
