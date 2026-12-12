@@ -276,16 +276,17 @@ Hasilnya ada di `build/app/outputs/flutter-apk/` (`app-arm64-v8a-release.apk` da
 
 ### Pertama kali dibuka
 
-1. Pilih mood, waktu luang, lokasi, dan energimu
-2. Ketuk **I'M BORED**
-3. Terima misinya lalu kerjakan, atau reroll (3x per hari)
+1. Baca janji satu barisnya, lalu lewati tiga langkah singkat: pilih mood dan tentukan apakah kamu mau pengingat harian
+2. Di Beranda, ketuk orb dan katakan perasaanmu: lelah, gelisah, atau ingin otak jalan
+3. Kerjakan misi pendek yang ditawarkan, lalu konfirmasi. Set filter lengkap muncul setelah beberapa kemenangan, atau langsung lewat Lainnya
 
 ### Penggunaan sehari-hari
 
-- Buka **Missions** untuk quest chain, misi kustom, favorit, dan riwayat yang bisa dicari
-- Cek **Daily Challenge** di Home untuk XP bonus
-- Pantau **Stats** untuk grafik mingguan dan rincian kategori
-- Ganti bahasa atau cadangkan datamu dari **Profile**
+- **Beranda** menyimpan aksi dan progres hari ini dalam dua zona tenang yang dibuka satu per satu
+- Buka **Missions** untuk quest chain, misi kustom, favorit, filter, dan riwayat yang bisa dicari
+- Cek **Stats** untuk grafik, bingo, penguasaan, radar, rekor pribadi, dan Wrapped
+- Pakai **Collection** untuk deck, pertanyaan harian, kalender, dan daftar impianmu
+- Ganti bahasa, atur jam senyap, atau cadangkan datamu dari **Profile**
 
 ---
 
@@ -307,33 +308,29 @@ boredom/
 │   ├── main.dart                 # entry point, provider, MaterialApp + locale
 │   ├── l10n/
 │   │   └── app_strings.dart      # tabel Inggris (sumber utama) + Indonesia
-│   ├── models/                   # Mission, UserProgress, Achievement, DailyChallenge,
-│   │                             # QuestChain, CustomMission
-│   ├── providers/                # BoredomProvider (state game), LanguageProvider
-│   │                             # ThemeProvider (gelap/terang, aksen)
-│   ├── screens/                  # Home, Missions, Stats, Achievements, Profile, shell
-│   │                             # onboarding (panduan saat pertama dibuka)
-│   ├── services/                 # katalog, generator, penyimpanan lokal,
-│   │                             # pengingat, kartu bagikan
-│   ├── utils/                    # tema, format tanggal ringan
-│   └── widgets/                  # selector chip, mission sheet, bar XP, grafik,
-│                                 # ringkasan mingguan, inbox, ...
-├── test/
-│   ├── widget_test.dart          # aplikasi menyala, onboarding di instalasi baru
-│   ├── user_progress_test.dart   # kurva level
-│   ├── mission_service_test.dart # fallback generator, filter, pengecualian
-│   ├── localization_test.dart    # cakupan string, kewarasan katalog
-│   ├── onboarding_test.dart      # flag onboarding tersimpan
-│   ├── stats_theme_test.dart     # statistik bulanan, palet, nama hari
-│   ├── events_test.dart          # XP akhir pekan, roll musiman, pembobotan
-│   └── v24_test.dart             # kategori dibisukan, XP milestone, rekap
+│   ├── models/                   # Mission, UserProgress, CompletedMission, Achievement,
+│   │                             # JournalEntry, SavedMission, WishItem, rank, pack
+│   ├── providers/                # BoredomProvider (state game), LanguageProvider,
+│   │                             # ThemeProvider (tema, aksen, gerak, skala font)
+│   ├── screens/                  # Home, History, Stats, Achievements, Profile,
+│   │                             # Collection, RootShell, Onboarding
+│   ├── services/                 # katalog, generator, penyimpanan, backup + validasi,
+│   │                             # pengingat, bingo, penguasaan, insight, jam hari, CSV
+│   ├── utils/                    # tema dan palet, format tanggal, haptic
+│   └── widgets/                  # kit desain, mission sheet, fokus, jurnal, grafik,
+│                                 # section per gelombang, kontrol aksesibel
+├── test/                         # suite unit dan widget: file regresi per versi,
+│                                 # audit desain (kontras, token, gerak, skala teks)
+│                                 # dan penguatan backup
 ├── assets/
 │   └── icon/                     # sumber ikon aplikasi (PNG master + mipmap launcher)
 ├── android_res_extra/            # ikon launcher + splash yang dimasukkan ke APK oleh CI
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: analyze + build APK saat push ke main/master
+│       ├── build-apk.yml         # CI: analyze + build APK saat push dan pull request
 │       └── release.yml           # rilis: tes + APK terpisah dilampirkan di setiap tag v*
+├── scripts/
+│   └── verify.sh                 # satu perintah: analyze, test, build APK rilis
 ├── pubspec.yaml
 ├── CHANGELOG.md                  # changelog (Inggris)
 ├── CHANGELOG.id.md               # changelog (Bahasa Indonesia)
@@ -357,7 +354,7 @@ boredom/
 
 ## Pengujian
 
-Unit test dan widget test mencakup kurva level, generator misi, dan lokalisasi.
+Unit test dan widget test mencakup kurva level, generator misi, lokalisasi, dan setiap gelombang fitur yang sudah rilis, plus audit desain untuk kontras, token, gerak, dan skala teks, serta penguatan backup terhadap input berbahaya.
 
 Verifikasi statis sebelum setiap push:
 
@@ -377,7 +374,7 @@ flutter test
 
 | Workflow | Fungsi |
 |----------|--------|
-| `build-apk.yml` | Analyze dan build APK saat push ke main/master |
+| `build-apk.yml` | Analyze dan build APK saat push dan pull request |
 | `release.yml` | Tes dan lampirkan APK terpisah di setiap tag `v*` |
 
 Ikon launcher dan splash dari `android_res_extra/` dimasukkan ke APK oleh CI.
