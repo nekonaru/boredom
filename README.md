@@ -275,16 +275,17 @@ The results are at `build/app/outputs/flutter-apk/` (`app-arm64-v8a-release.apk`
 
 ### First launch
 
-1. Pick your mood, free time, location, and energy
-2. Tap **I'M BORED**
-3. Accept the mission and do it, or reroll (3x per day)
+1. Read the one-line promise, then go through three short steps: pick a mood and decide whether you want the daily reminder
+2. On Home, tap the orb and say how you feel: tired, restless or curious
+3. Do the short mission it offers, then confirm. The full filter set appears after a few wins, or right away under More
 
 ### Everyday use
 
-- Open **Missions** for quest chains, your custom missions, favorites, and searchable history
-- Check the **Daily Challenge** on Home for bonus XP
-- Watch your **Stats** for the weekly chart and category breakdown
-- Switch language or back up your data from **Profile**
+- **Home** keeps today's actions and progress in two calm zones that expand one at a time
+- Open **Missions** for quest chains, custom missions, favorites, filters and searchable history
+- Check **Stats** for charts, bingo, mastery, the radar, personal bests and Wrapped
+- Use **Collection** for decks, the daily question, the calendar and your someday list
+- Switch language, set quiet hours or back up your data from **Profile**
 
 ---
 
@@ -306,33 +307,29 @@ boredom/
 │   ├── main.dart                 # entry point, providers, MaterialApp + locale
 │   ├── l10n/
 │   │   └── app_strings.dart      # English (source of truth) + Indonesian tables
-│   ├── models/                   # Mission, UserProgress, Achievement, DailyChallenge,
-│   │                             # QuestChain, CustomMission
-│   ├── providers/                # BoredomProvider (game state), LanguageProvider
-│   │                             # ThemeProvider (dark/light, accent)
-│   ├── screens/                  # Home, Missions, Stats, Achievements, Profile, shell
-│   │                             # onboarding (first-run walkthrough)
-│   ├── services/                 # catalogs, generator, local storage,
-│   │                             # reminders, share card
-│   ├── utils/                    # theme, lightweight date formatting
-│   └── widgets/                  # selector chips, mission sheet, XP bar, charts,
-│                                 # weekly summary, inbox, ...
-├── test/
-│   ├── widget_test.dart          # app boots, onboarding on fresh installs
-│   ├── user_progress_test.dart   # level curve
-│   ├── mission_service_test.dart # generator fallback, filters, exclusions
-│   ├── localization_test.dart    # string coverage, catalog sanity
-│   ├── onboarding_test.dart      # onboarding flag persists
-│   ├── stats_theme_test.dart     # monthly stats, palettes, weekday names
-│   ├── events_test.dart          # weekend XP, seasonal rolls, weighting
-│   └── v24_test.dart             # muted categories, milestone XP, recap
+│   ├── models/                   # Mission, UserProgress, CompletedMission, Achievement,
+│   │                             # JournalEntry, SavedMission, WishItem, ranks, packs
+│   ├── providers/                # BoredomProvider (game state), LanguageProvider,
+│   │                             # ThemeProvider (theme, accent, motion, font scale)
+│   ├── screens/                  # Home, History, Stats, Achievements, Profile,
+│   │                             # Collection, RootShell, Onboarding
+│   ├── services/                 # catalogs, generator, storage, backup + validation,
+│   │                             # reminders, bingo, mastery, insights, day clock, CSV
+│   ├── utils/                    # theme and palette, date formatting, haptics
+│   └── widgets/                  # design kit, mission sheet, focus, journal, charts,
+│                                 # per-wave sections, accessible controls
+├── test/                         # unit and widget suites: a regression file per
+│                                 # version, design audits (contrast, tokens, motion,
+│                                 # text scale) and backup hardening
 ├── assets/
 │   └── icon/                     # app icon (PNG master + launcher mipmap PNGs)
 ├── android_res_extra/            # launcher icon + splash drawn into the APK by CI
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: analyze + build APK on push to main/master
+│       ├── build-apk.yml         # CI: analyze + build APK on push and pull request
 │       └── release.yml           # release: test + split APKs attached to each v* tag
+├── scripts/
+│   └── verify.sh                 # one command: analyze, test, build release APKs
 ├── pubspec.yaml
 ├── CHANGELOG.md                  # changelog (English)
 ├── CHANGELOG.id.md               # changelog (Bahasa Indonesia)
@@ -356,7 +353,7 @@ boredom/
 
 ## Testing
 
-Unit and widget tests cover the level curve, the mission generator, and localization.
+Unit and widget tests cover the level curve, the mission generator, localization and every shipped feature wave, plus design audits for contrast, tokens, motion and text scale, and backup hardening against hostile input.
 
 Static verification before every push:
 
@@ -376,7 +373,7 @@ flutter test
 
 | Workflow | Purpose |
 |----------|---------|
-| `build-apk.yml` | Analyze and build APK on push to main/master |
+| `build-apk.yml` | Analyze and build APK on push and pull request |
 | `release.yml` | Test and attach split APKs to each `v*` tag |
 
 Launcher icon and splash from `android_res_extra/` are drawn into the APK by CI.
