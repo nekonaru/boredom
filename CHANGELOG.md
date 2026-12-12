@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.6.0
+
+The painted charts now speak, and the last hardcoded English line is gone.
+
+## Improvements
+
+- **Charts are readable by screen readers.** The category radar and the activity heatmap expose a text summary with the real numbers instead of being silent painters.
+- **Heatmap summary is localized.** The "365 days of activity" line now follows the selected language.
+- **Filter disclosure announces its state.** The History filter row reports expanded or collapsed like the other disclosures.
+
 ## v11.5.0
 
 Accessibility and empty states get their last rough edges smoothed.

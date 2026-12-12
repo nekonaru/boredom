@@ -415,6 +415,8 @@ class AppStrings {
   String get moreStats => _pick('More stats', 'Statistik lainnya');
   String get moreSettings => _pick('More settings', 'Pengaturan lainnya');
   String get moreCollection => _pick('More collection', 'Koleksi lainnya');
+  String get heatmapYearSummary =>
+      _pick('365 days of activity', '365 hari aktivitas');
   String get progressZone => _pick('Progress', 'Progres');
   String get dailyChallengeRow => _pick('Daily challenge', 'Tantangan harian');
 

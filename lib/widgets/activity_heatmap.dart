@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/kit.dart';
 
@@ -19,12 +20,15 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
   @override
   Widget build(BuildContext context) {
     final pal = context.palette;
+    final s = context.str;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final days = List<DateTime>.generate(365, (i) {
       return today.subtract(Duration(days: 364 - i));
     });
-    final selectedCount = _selected == null ? 0 : (widget.counts[_selected] ?? 0);
+    final selectedCount = _selected == null
+        ? 0
+        : (widget.counts[_selected] ?? 0);
 
     return AppKit.card(
       color: pal.surface,
@@ -43,15 +47,21 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
                 setState(() => _selected = days[i]);
               }
             },
-            child: AspectRatio(
-              aspectRatio: 2.1,
-              child: CustomPaint(
-                painter: _HeatmapPainter(
-                  days: days,
-                  counts: widget.counts,
-                  selected: _selected,
-                  active: pal.accent,
-                  empty: pal.emptyBar,
+            child: Semantics(
+              // A painter is invisible to screen readers, so state the
+              // year total as text too.
+              label:
+                  '${s.heatmapYearSummary}: ${widget.counts.values.fold<int>(0, (a, b) => a + b)}',
+              child: AspectRatio(
+                aspectRatio: 2.1,
+                child: CustomPaint(
+                  painter: _HeatmapPainter(
+                    days: days,
+                    counts: widget.counts,
+                    selected: _selected,
+                    active: pal.accent,
+                    empty: pal.emptyBar,
+                  ),
                 ),
               ),
             ),
@@ -59,7 +69,7 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
           const SizedBox(height: AppKit.sm),
           Text(
             _selected == null
-                ? '365 days of activity'
+                ? s.heatmapYearSummary
                 : '${_selected!.day}/${_selected!.month}: $selectedCount',
             style: TextStyle(color: pal.textSecondary, fontSize: 11),
           ),

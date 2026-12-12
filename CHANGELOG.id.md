@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.6.0
+
+Grafik yang digambar kini bisa dibaca, dan baris Inggris hardcoded terakhir sudah hilang.
+
+## Peningkatan
+
+- **Grafik terbaca pembaca layar.** Radar kategori dan heatmap aktivitas menampilkan ringkasan teks berisi angka asli, bukan painter yang diam.
+- **Ringkasan heatmap terlokalisasi.** Baris "365 hari aktivitas" kini mengikuti bahasa yang dipilih.
+- **Disclosure filter mengumumkan status.** Baris filter Riwayat melaporkan terbuka atau tertutup seperti disclosure lain.
+
 ## v11.5.0
 
 Aksesibilitas dan empty state mendapat sentuhan akhir.
