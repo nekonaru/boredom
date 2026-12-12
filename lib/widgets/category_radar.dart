@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
+import '../models/mission.dart';
 import '../providers/theme_provider.dart';
 import 'kit.dart';
 
@@ -35,6 +36,15 @@ class CategoryRadar extends StatelessWidget {
     return List<String>.generate(axes, (i) => i < top.length ? top[i] : '');
   }
 
+  /// Stored keys are enum names, so the display name follows the language
+  /// instead of leaking raw identifiers into the chart or the semantics.
+  static String displayLabel(String key, String code) {
+    for (final category in MissionCategory.values) {
+      if (category.name == key) return category.labelFor(code);
+    }
+    return key;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.str;
@@ -45,7 +55,10 @@ class CategoryRadar extends StatelessWidget {
     // as text with the real counts.
     final sorted = counts.entries.where((e) => e.value > 0).toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final summary = sorted.take(6).map((e) => '${e.key} ${e.value}').join(', ');
+    final summary = sorted
+        .take(6)
+        .map((e) => '${displayLabel(e.key, s.code)} ${e.value}')
+        .join(', ');
     return Semantics(
       label: '${s.radarTitle}: $summary',
       child: AppKit.card(
@@ -76,7 +89,9 @@ class CategoryRadar extends StatelessWidget {
               child: CustomPaint(
                 painter: _RadarPainter(
                   values: values,
-                  labels: labelsFor(counts),
+                  labels: labelsFor(counts)
+                      .map((l) => l.isEmpty ? l : displayLabel(l, s.code))
+                      .toList(),
                   accent: pal.accent,
                   grid: pal.emptyBar,
                   text: pal.textSecondary,
