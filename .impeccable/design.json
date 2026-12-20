@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "title": "Design System: Boredom",
+  "extensions": {
+    "colorMeta": {
+      "accent-default": {
+        "role": "primary",
+        "displayName": "Signature Violet",
+        "canonical": "#7C6CFF"
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#1B1B23"
+      },
+      "surface-elevated-dark": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#23232F"
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Rare hero numbers only." },
+      "headline": { "displayName": "Headline", "purpose": "Screen titles." },
+      "title": { "displayName": "Title", "purpose": "Card and sheet titles." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Section leads." },
+      "body": { "displayName": "Body", "purpose": "Mission text, rows, labels." },
+      "caption": { "displayName": "Caption", "purpose": "Metadata, counts, hints." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "motion-fast", "value": "150ms", "purpose": "Micro feedback and reduce-motion fallback." },
+      { "name": "motion-normal", "value": "250ms", "purpose": "Default transitions." },
+      { "name": "motion-slow", "value": "400ms", "purpose": "Entrances and sheets." },
+      { "name": "ease-out", "value": "cubic-bezier(0.215, 0.61, 0.355, 1)", "purpose": "Standard entrance curve (easeOutCubic)." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.645, 0.045, 0.355, 1)", "purpose": "Standard exit curve (easeInOutCubic)." }
+    ],
+    "breakpoints": [
+      { "name": "content-max", "value": "720px" }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "The Pocket Field Guide",
+    "overview": "Boredom is a small, private field guide you carry in your pocket. When you are bored, it does not feed you a stream. It asks one plain question, hands you one concrete thing to do in the real world, and records what you actually did. The interface should feel like a well-made notebook: quiet paper, one clear instruction per page, and a margin for your own notes.\n\nThe visual character follows from that. Surfaces are calm and flat, separated by tone rather than shadow. Type is compact and legible, never decorative. Color is scarce and meaningful: one accent marks the action you can take, semantic colors mark state, and everything else is text on a surface. Motion is a single deliberate beat, never ambient noise.\n\nThe app is fully offline and bilingual. It must read as trustworthy and personal, not as a productivity dashboard or a casino of rewards.",
+    "keyCharacteristics": [
+      "Flat, tonal surfaces with hairline borders instead of shadows.",
+      "One accent action per screen; semantic color only for state.",
+      "Compact typography with a clear 6-step scale.",
+      "Emoji belong to mission content and achievements, never to chrome.",
+      "Motion respects the system reduce-motion setting."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "A screen has one accent-colored call to action. Everything else is neutral text or a semantic state.", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "Cards separate by a 1px border at 8 to 10 percent opacity, never by a drop shadow.", "section": "colors" }
+    ],
+    "dos": [
+      "Do read every color from `context.palette` and every space from `AppKit`.",
+      "Do route every user-facing string through `AppStrings` and keep EN and ID in sync.",
+      "Do keep mission emoji and achievement emoji: they are content.",
+      "Do respect reduce motion by taking durations from `AppKit.motion`.",
+      "Do give icon-only controls a tooltip and a 44x44 touch target.",
+      "Do keep the first screen focused: one hero, then zones."
+    ],
+    "donts": [
+      "Don't use emoji as chrome icons. Use Material icons.",
+      "Don't hardcode a palette or an accent value in a widget.",
+      "Don't write a raw `Duration` outside `AppKit.motion`.",
+      "Don't stack cards inside cards. One surface per zone.",
+      "Don't add a glow, halo, or shadow to the hero or any other element.",
+      "Don't add a new tab for a feature that fits in a zone or sheet."
+    ]
+  }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.8.0
+
+Pass desain terhadap sistem desain proyek sendiri: chrome memakai ikon sungguhan dan kedalaman dibuat jujur.
+
+## Peningkatan
+
+- **Ikon Material menggantikan emoji chrome.** Kartu metrik Statistik, statistik dan pengaturan Profil, ringkasan mingguan, filter cepat Beranda, dan onboarding kini memakai ikon tipis yang konsisten. Emoji misi, pencapaian, tantangan, dan pack tetap, karena itu konten.
+- **Tanpa halo dekoratif.** Orb hero melepas glow tanpa offset, jadi kedalaman datang dari gradiennya saja.
+- **Sistem desain tertulis.** `DESIGN.md` kini mencatat palette, skala tipografi, spasi, bentuk, komponen, dan aturan di baliknya, agar pekerjaan berikutnya tetap on brand.
+
 ## v11.7.0
 
 Riwayat ikut tata letak tenang dan penjaga lokalisasi jadi lebih ketat.

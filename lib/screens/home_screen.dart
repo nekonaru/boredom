@@ -763,7 +763,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppKit.lg),
                             AppKit.toggleRow(
                               context,
-                              emoji: '⚡',
+                              icon: Icons.bolt,
                               title: s.quickWins,
                               subtitle: s.quickWinsDesc,
                               value: quickWins,
@@ -772,7 +772,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppKit.lg),
                             AppKit.toggleRow(
                               context,
-                              emoji: '❤️',
+                              icon: Icons.favorite_outline,
                               title: s.favoritesOnlyTitle,
                               subtitle: s.favoritesOnlyDesc,
                               value: favoritesOnly,
@@ -782,7 +782,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppKit.lg),
                             AppKit.toggleRow(
                               context,
-                              emoji: '☢️',
+                              icon: Icons.warning_amber_rounded,
                               title: s.chaosTitle,
                               subtitle: s.chaosDesc,
                               value: chaosMode,
@@ -1144,13 +1144,8 @@ class _MicroHeroState extends State<_MicroHero> {
                       ],
                       stops: const [0.0, 0.72, 1.0],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: pal.accent.withValues(alpha: 0.35),
-                        blurRadius: 32,
-                        spreadRadius: 2,
-                      ),
-                    ],
+                    // No glow: a zero-offset colored halo is decoration, and
+                    // the radial gradient already carries the depth.
                   ),
                   alignment: Alignment.center,
                   // The orb is a fixed graphic. Its text is decorative

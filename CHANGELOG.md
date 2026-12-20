@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.8.0
+
+A design pass against the project's own design system: chrome gets real icons and depth gets honest.
+
+## Improvements
+
+- **Material icons instead of chrome emoji.** Stats metric cards, Profile stats and settings, the weekly summary, Home quick filters and onboarding now use consistent thin icons. Mission, achievement, challenge and pack emoji stay, because they are content.
+- **No decorative halo.** The hero orb dropped its zero-offset glow, so depth comes from the gradient alone.
+- **A written design system.** `DESIGN.md` now records the palette, type scale, spacing, shapes, components and the rules behind them, so future work stays on brand.
+
 ## v11.7.0
 
 History joins the calm layout and the localization guard gets stricter.

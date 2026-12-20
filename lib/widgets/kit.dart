@@ -231,7 +231,7 @@ class AppKit {
     BuildContext context, {
     required String label,
     required String value,
-    required String emoji,
+    required IconData icon,
   }) {
     final pal = context.palette;
     return card(
@@ -239,7 +239,7 @@ class AppKit {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
+          Icon(icon, size: 18, color: pal.textSecondary),
           const SizedBox(height: sm),
           Text(
             value,
@@ -259,7 +259,7 @@ class AppKit {
   // ---------------- Toggle row (quick wins / chaos / haptics) ----------------
   static Widget toggleRow(
     BuildContext context, {
-    required String emoji,
+    required IconData icon,
     required String title,
     required String? subtitle,
     required bool value,
@@ -275,7 +275,7 @@ class AppKit {
           padding: const EdgeInsets.symmetric(horizontal: lg, vertical: md),
           child: Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
+              Icon(icon, size: 20, color: pal.textSecondary),
               const SizedBox(width: md),
               Expanded(
                 child: Column(
@@ -339,7 +339,13 @@ class AppKit {
     if (usedFreeze) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('❄️ ${s.freezeUsed}'),
+          content: Row(
+            children: [
+              const Icon(Icons.ac_unit, size: 16, color: Colors.white),
+              const SizedBox(width: sm),
+              Expanded(child: Text(s.freezeUsed)),
+            ],
+          ),
           backgroundColor: pal.accent,
         ),
       );
