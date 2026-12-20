@@ -331,6 +331,7 @@ boredom/
 ├── scripts/
 │   └── verify.sh                 # one command: analyze, test, build release APKs
 ├── pubspec.yaml
+├── DESIGN.md                     # design system: palette, type, spacing, components, rules
 ├── CHANGELOG.md                  # changelog (English)
 ├── CHANGELOG.id.md               # changelog (Bahasa Indonesia)
 ├── LICENSE

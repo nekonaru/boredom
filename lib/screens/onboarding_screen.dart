@@ -320,7 +320,7 @@ class _OnboardingReminderStep extends StatelessWidget {
         color: pal.surface,
         child: AppKit.toggleRow(
           context,
-          emoji: '🔔',
+          icon: Icons.notifications_outlined,
           title: s.onbRemindToggle,
           subtitle: null,
           value: value,

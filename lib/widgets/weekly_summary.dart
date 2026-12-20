@@ -78,21 +78,21 @@ class WeeklySummaryStrip extends StatelessWidget {
           Row(
             children: [
               _Metric(
-                emoji: '🎯',
+                icon: Icons.gps_fixed,
                 value: '${summary.missions}',
                 label: s.missionsWord,
                 color: pal.accentText,
               ),
               const SizedBox(width: 18),
               _Metric(
-                emoji: '⚡',
+                icon: Icons.bolt,
                 value: '+${summary.xp}',
                 label: 'XP',
                 color: pal.success,
               ),
               const SizedBox(width: 18),
               _Metric(
-                emoji: '🔥',
+                icon: Icons.local_fire_department_outlined,
                 value: '$streak',
                 label: s.days(streak),
                 color: pal.warning,
@@ -115,12 +115,12 @@ class WeeklySummaryStrip extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String value;
   final String label;
   final Color color;
   const _Metric({
-    required this.emoji,
+    required this.icon,
     required this.value,
     required this.label,
     required this.color,
@@ -133,13 +133,23 @@ class _Metric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$emoji $value',
-            style: TextStyle(
-              color: color,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 2),
           Text(

@@ -93,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _ProfileStat(
-                            emoji: '🎯',
+                            icon: Icons.gps_fixed,
                             value: '${progress.totalMissionsCompleted}',
                             label: s.missionsWord,
                             color: pal.accentText,
@@ -101,7 +101,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         Expanded(
                           child: _ProfileStat(
-                            emoji: '🔥',
+                            icon: Icons.local_fire_department_outlined,
                             value: s.days(progress.streakDays),
                             label: s.mActiveStreak,
                             color: pal.warning,
@@ -109,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         Expanded(
                           child: _ProfileStat(
-                            emoji: '⚡',
+                            icon: Icons.bolt,
                             value: '${progress.totalXp}',
                             label: s.mTotalXp,
                             color: pal.success,
@@ -117,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         Expanded(
                           child: _ProfileStat(
-                            emoji: '🎲',
+                            icon: Icons.casino_outlined,
                             value: '$rerollsLeft/$kMaxRerollsPerDay',
                             label: s.mRerollsToday,
                             color: pal.accentText,
@@ -134,7 +134,7 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(AppKit.lg),
                 child: Row(
                   children: [
-                    const Text('❄️', style: TextStyle(fontSize: 22)),
+                    Icon(Icons.ac_unit, size: 22, color: pal.accentText),
                     const SizedBox(width: AppKit.md),
                     Expanded(
                       child: Column(
@@ -524,7 +524,7 @@ class _AppearanceSection extends StatelessWidget {
               const SizedBox(height: AppKit.lg),
               AppKit.toggleRow(
                 context,
-                emoji: '🎞️',
+                icon: Icons.motion_photos_off,
                 title: s.reduceMotionTitle,
                 subtitle: s.reduceMotionDesc,
                 value: reduceMotion,
@@ -580,7 +580,7 @@ class _AppearanceSection extends StatelessWidget {
               const SizedBox(height: AppKit.lg),
               AppKit.toggleRow(
                 context,
-                emoji: '📳',
+                icon: Icons.vibration,
                 title: s.hapticsTitle,
                 subtitle: s.hapticsDesc,
                 value: hapticsEnabled,
@@ -623,7 +623,7 @@ class _LanguageSection extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Text('🌍', style: TextStyle(fontSize: 20)),
+              Icon(Icons.translate, size: 20, color: pal.textSecondary),
               const SizedBox(width: AppKit.md),
               Expanded(
                 child: Text(
@@ -1041,7 +1041,7 @@ class _NavigationSection extends StatelessWidget {
         const SizedBox(height: AppKit.lg),
         AppKit.toggleRow(
           context,
-          emoji: '🗂️',
+          icon: Icons.collections_bookmark_outlined,
           title: s.showCollectionTabTitle,
           subtitle: s.showCollectionTabDesc,
           value: collection,
@@ -1323,13 +1323,13 @@ class _AboutSection extends StatelessWidget {
 
 /// Compact inline stat used inside the hero card.
 class _ProfileStat extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String value;
   final String label;
   final Color color;
 
   const _ProfileStat({
-    required this.emoji,
+    required this.icon,
     required this.value,
     required this.label,
     required this.color,
@@ -1342,7 +1342,7 @@ class _ProfileStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 14)),
+        Icon(icon, size: 14, color: color),
         const SizedBox(height: AppKit.xs),
         Text(
           value,
