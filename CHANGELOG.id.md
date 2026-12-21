@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.9.0
+
+Emoji dekoratif terakhir di chrome menjadi ikon, dan pembaca layar berhenti mengumumkan dekorasi.
+
+## Peningkatan
+
+- **Quest chain, insight mood, dan Wrapped memakai ikon Material.** Emoji chrome yang tersisa hilang; emoji misi dan pencapaian tetap.
+- **Emoji dekoratif disembunyikan dari pembaca layar.** Empty state dan celebration hanya mengumumkan teksnya, bukan ilustrasinya.
+
 ## v11.8.0
 
 Pass desain terhadap sistem desain proyek sendiri: chrome memakai ikon sungguhan dan kedalaman dibuat jujur.

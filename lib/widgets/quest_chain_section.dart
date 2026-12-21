@@ -70,7 +70,11 @@ class QuestChainSection extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Text('👾', style: const TextStyle(fontSize: AppKit.fsTitle)),
+              Icon(
+                Icons.route_outlined,
+                size: AppKit.fsTitle,
+                color: pal.accentText,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: ClipRRect(
