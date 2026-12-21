@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.9.0
+
+The last decorative emoji in chrome become icons, and screen readers stop announcing decoration.
+
+## Improvements
+
+- **Quest chain, mood insight and Wrapped use Material icons.** The remaining chrome emoji are gone; mission and achievement emoji stay.
+- **Decorative emoji are hidden from screen readers.** Empty states and celebrations announce their text only, not the illustration.
+
 ## v11.8.0
 
 A design pass against the project's own design system: chrome gets real icons and depth gets honest.

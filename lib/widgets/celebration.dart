@@ -341,7 +341,10 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(widget.emoji, style: const TextStyle(fontSize: 52)),
+          // Decorative: the title and subtitle are the announcement.
+          ExcludeSemantics(
+            child: Text(widget.emoji, style: const TextStyle(fontSize: 52)),
+          ),
           const SizedBox(height: 12),
           Text(
             widget.title,

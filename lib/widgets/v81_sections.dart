@@ -268,7 +268,7 @@ class MoodInsightCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppKit.lg),
       child: Row(
         children: [
-          const Text('💛', style: TextStyle(fontSize: 22)),
+          Icon(Icons.favorite, size: 22, color: pal.warning),
           const SizedBox(width: AppKit.md),
           Expanded(
             child: Column(
@@ -311,7 +311,7 @@ class WrappedCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppKit.lg),
       child: Row(
         children: [
-          const Text('🎁', style: TextStyle(fontSize: 24)),
+          Icon(Icons.redeem, size: 24, color: pal.accentText),
           const SizedBox(width: AppKit.md),
           Expanded(
             child: Text(

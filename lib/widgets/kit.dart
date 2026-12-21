@@ -566,7 +566,11 @@ class AppKit {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 40)),
+          // The emoji is an illustration; the title and subtitle carry the
+          // meaning, so screen readers should not announce it.
+          ExcludeSemantics(
+            child: Text(emoji, style: const TextStyle(fontSize: 40)),
+          ),
           const SizedBox(height: md),
           Text(
             title,
