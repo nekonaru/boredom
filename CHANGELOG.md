@@ -17,6 +17,7 @@ A full visual redesign: the field guide becomes an editorial field journal, with
 - **One editorial voice.** Page headers, section labels with an accent tick and rule, zones, rows, chips, empty states and sheets now share the same visual grammar.
 - **Flatter secondary cards.** Quest chains, the weekly summary, weekly insights, the daily challenge and the achievement grid now use hairline-separated rows and editorial labels instead of nested cards.
 - **Readable status messages.** Snackbars with a semantic fill pick a black or white label from the fill, so a green success message stays legible.
+- **Share cards in the new voice.** The mission and monthly share images now use the display face, palette-aware text in every theme, and a measured layout that cannot overlap on long titles.
 - **Smoother tabs.** Switching tabs keeps each tab alive, so scroll positions survive, and the incoming tab fades and slides in instead of remounting the whole stack.
 - **Motion that feels physical.** Strong ease-out curves, press-scale feedback on filled buttons, an animated XP track and a fading hero entrance, all still routed through the reduce-motion setting.
 - **Redesigned onboarding.** A stamped illustration card, an editorial title, segmented progress and the shared primary button.
