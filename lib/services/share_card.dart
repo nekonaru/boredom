@@ -211,6 +211,7 @@ class ShareCard {
       fontSize: 34,
       color: pal.textSecondary,
       letterSpacing: 0.5,
+      maxWidth: _width - 240,
     );
 
     final picture = recorder.endRecording();
@@ -280,9 +281,10 @@ class ShareCard {
     _text(
       canvas,
       'streak: $streak   |   $topCategory',
-      const Offset(x, 770),
+      const Offset(x, 752),
       fontSize: 34,
       color: pal.textSecondary,
+      maxWidth: _width - 240,
     );
 
     _footerRule(canvas, pal, accent);
@@ -291,9 +293,10 @@ class ShareCard {
       code == 'id'
           ? 'Buku lapangan saku, sepenuhnya offline'
           : 'A pocket field guide, fully offline',
-      const Offset(x, 900),
+      const Offset(x, 892),
       fontSize: 32,
       color: pal.textSecondary,
+      maxWidth: _width - 240,
     );
 
     final picture = recorder.endRecording();
