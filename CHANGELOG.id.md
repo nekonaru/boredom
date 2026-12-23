@@ -15,6 +15,8 @@ Redesain visual menyeluruh: field guide menjadi jurnal lapangan editorial, denga
 - **Palet lebih hangat dan dalam.** Ink, paper, dan raised paper disetel ulang di mode gelap, terang, dan hitam pekat, dan garis rambut diwarnai dari tinta agar tetap terlihat di mode terang.
 - **Bahasa bentuk lebih lembut.** Semua radius naik satu tingkat, dari chip sampai sheet, dan kartu terbaca sebagai lembar kertas, bukan kotak abu-abu datar.
 - **Satu suara editorial.** Header halaman, label bagian dengan garis aksen, zone, baris, chip, empty state, dan sheet kini memakai tata bahasa visual yang sama.
+- **Kartu sekunder lebih datar.** Quest chain, ringkasan mingguan, insight mingguan, tantangan harian, dan grid pencapaian kini memakai baris bergaris rambut dan label editorial, bukan kartu bersarang.
+- **Pesan status lebih terbaca.** Snackbar dengan warna semantik memilih label hitam atau putih dari warnanya, jadi pesan sukses hijau tetap terbaca.
 - **Pindah tab lebih mulus.** Setiap tab tetap hidup saat berpindah, jadi posisi scroll bertahan, dan tab yang masuk memudar serta bergeser alih-alih me-remount seluruh stack.
 - **Motion yang terasa fisik.** Kurva ease-out kuat, feedback mengecil saat tombol isi ditekan, track XP beranimasi, dan hero yang masuk dengan memudar, semuanya tetap mengikuti pengaturan kurangi gerak.
 - **Onboarding didesain ulang.** Kartu ilustrasi berstempel, judul editorial, progres tersegmentasi, dan tombol utama bersama.

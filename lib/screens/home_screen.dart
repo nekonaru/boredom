@@ -609,10 +609,23 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    Icons.tune,
-                                    size: 18,
-                                    color: pal.textSecondary,
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: pal.surfaceElevated.withValues(
+                                        alpha: 0.8,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppKit.rSm,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.tune,
+                                      size: 17,
+                                      color: pal.textSecondary,
+                                    ),
                                   ),
                                   const SizedBox(width: AppKit.md),
                                   Expanded(
@@ -620,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       s.filterTitle,
                                       style: TextStyle(
                                         color: pal.textPrimary,
-                                        fontSize: 13,
+                                        fontSize: AppKit.fsBody,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),

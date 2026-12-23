@@ -25,41 +25,44 @@ class DailyChallengeCard extends StatelessWidget {
     );
     final code = s.code;
 
-    return Container(
-      padding: const EdgeInsets.all(AppKit.lg),
-      decoration: BoxDecoration(
-        color: completed ? pal.success.withValues(alpha: 0.1) : pal.surface,
-        borderRadius: BorderRadius.circular(AppKit.rXl),
-        border: Border.all(
-          color: completed
-              ? pal.success.withValues(alpha: 0.4)
-              : pal.textSecondary.withValues(alpha: 0.3),
-        ),
+    return AppKit.card(
+      color: completed ? pal.success.withValues(alpha: 0.1) : pal.surface,
+      border: Border.all(
+        color: completed ? pal.success.withValues(alpha: 0.4) : pal.hairline,
       ),
+      padding: const EdgeInsets.all(AppKit.lg),
       child: Row(
         children: [
-          Text(challenge.emoji, style: const TextStyle(fontSize: 30)),
-          const SizedBox(width: 12),
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: completed
+                  ? pal.success.withValues(alpha: 0.16)
+                  : pal.surfaceElevated,
+              borderRadius: BorderRadius.circular(AppKit.rSm),
+            ),
+            child: Text(challenge.emoji, style: const TextStyle(fontSize: 22)),
+          ),
+          const SizedBox(width: AppKit.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  s.todayChallenge,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
+                Text(s.todayChallenge, style: AppKit.microLabel(context)),
                 const SizedBox(height: 2),
                 Text(
-                  localizedTitle(en: challenge.title, id: challenge.titleId, code: code),
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+                  localizedTitle(
+                    en: challenge.title,
+                    id: challenge.titleId,
+                    code: code,
+                  ),
+                  style: AppKit.displayStyle(
+                    context,
+                    size: AppKit.fsSubtitle,
+                    weight: FontWeight.w600,
+                    letterSpacing: -0.2,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -69,12 +72,16 @@ class DailyChallengeCard extends StatelessWidget {
                     id: challenge.descriptionId,
                     code: code,
                   ),
-                  style: TextStyle(color: pal.textSecondary, fontSize: 12, height: 1.3),
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsCaption,
+                    height: 1.35,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppKit.sm),
           completed
               ? Icon(Icons.check_circle, color: pal.success)
               : ElevatedButton(
@@ -83,38 +90,47 @@ class DailyChallengeCard extends StatelessWidget {
                     final outcome = await showModalBottomSheet<MissionOutcome>(
                       context: context,
                       isScrollControlled: true,
-                      builder: (sheetContext) => SafeArea(
+                      builder: (sheetContext) => AppKit.sheetShell(
+                        sheetContext,
                         child: Padding(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppKit.lg,
+                            AppKit.md,
+                            AppKit.lg,
+                            AppKit.lg,
+                          ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 s.outcomeQuestion,
-                                style: TextStyle(
-                                  color: pal.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                style: AppKit.displayStyle(
+                                  context,
+                                  size: AppKit.fsTitle,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppKit.lg),
                               _OutcomeOption(
                                 label: s.outcomeDone,
                                 emoji: '✅',
-                                onTap: () => Navigator.of(sheetContext)
-                                    .pop(MissionOutcome.done),
+                                onTap: () => Navigator.of(
+                                  sheetContext,
+                                ).pop(MissionOutcome.done),
                               ),
                               _OutcomeOption(
                                 label: s.outcomePartial,
                                 emoji: '🟡',
-                                onTap: () => Navigator.of(sheetContext)
-                                    .pop(MissionOutcome.partial),
+                                onTap: () => Navigator.of(
+                                  sheetContext,
+                                ).pop(MissionOutcome.partial),
                               ),
                               _OutcomeOption(
                                 label: s.outcomeSkipped,
                                 emoji: '⭕️',
-                                onTap: () => Navigator.of(sheetContext)
-                                    .pop(MissionOutcome.skipped),
+                                onTap: () => Navigator.of(
+                                  sheetContext,
+                                ).pop(MissionOutcome.skipped),
                               ),
                             ],
                           ),
@@ -131,12 +147,11 @@ class DailyChallengeCard extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          gained > 0
-                              ? s.challengeDone(gained)
-                              : s.skippedSnack,
+                          gained > 0 ? s.challengeDone(gained) : s.skippedSnack,
                         ),
-                        backgroundColor:
-                            gained > 0 ? pal.success : pal.textSecondary,
+                        backgroundColor: gained > 0
+                            ? pal.success
+                            : pal.textSecondary,
                         action: provider.canUndo
                             ? SnackBarAction(
                                 label: s.undoAction,
@@ -157,8 +172,14 @@ class DailyChallengeCard extends StatelessWidget {
                     provider.clearLastUnlockedAchievements();
                   },
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   child: Text('+${challenge.rewardXp}'),
                 ),
@@ -188,22 +209,33 @@ class _OutcomeOption extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppKit.rMd),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppKit.lg, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppKit.lg,
+            vertical: 14,
+          ),
           decoration: BoxDecoration(
             color: pal.surface,
             borderRadius: BorderRadius.circular(AppKit.rMd),
+            border: Border.all(color: pal.hairline),
           ),
           child: Row(
             children: [
               Text(emoji, style: const TextStyle(fontSize: 18)),
-              const SizedBox(width: 12),
-              Text(
-                label,
-                style: TextStyle(
-                  color: pal.textPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+              const SizedBox(width: AppKit.md),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: AppKit.fsBody,
+                  ),
                 ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: pal.textSecondary.withValues(alpha: 0.6),
               ),
             ],
           ),

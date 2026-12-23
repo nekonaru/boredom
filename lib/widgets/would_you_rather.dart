@@ -42,10 +42,10 @@ class _WouldYouRather extends StatelessWidget {
           children: [
             Text(
               s.ratherTitle,
-              style: TextStyle(
-                color: pal.textPrimary,
-                fontSize: AppKit.fsSubtitle,
-                fontWeight: FontWeight.bold,
+              style: AppKit.displayStyle(
+                context,
+                size: AppKit.fsTitle,
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: AppKit.xs),
@@ -54,6 +54,7 @@ class _WouldYouRather extends StatelessWidget {
               style: TextStyle(
                 color: pal.textSecondary,
                 fontSize: AppKit.fsBody,
+                height: 1.45,
               ),
             ),
             const SizedBox(height: AppKit.md),
@@ -80,10 +81,11 @@ class _WouldYouRather extends StatelessWidget {
                                 id: mission.titleId,
                                 code: s.code,
                               ),
-                              style: TextStyle(
-                                color: pal.textPrimary,
-                                fontSize: AppKit.fsBody,
-                                fontWeight: FontWeight.bold,
+                              style: AppKit.displayStyle(
+                                context,
+                                size: AppKit.fsSubtitle,
+                                weight: FontWeight.w600,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),

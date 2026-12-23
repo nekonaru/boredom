@@ -193,6 +193,8 @@ class _MissionSheetState extends State<MissionSheet> {
                         Expanded(
                           child: Text(
                             s.missionNo(instance.missionNumber),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppKit.microLabel(context),
                           ),
                         ),

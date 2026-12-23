@@ -273,14 +273,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  Text(
-                    s.historyTitle,
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  AppKit.sectionHeader(context, s, title: s.historyTitle),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _searchController,

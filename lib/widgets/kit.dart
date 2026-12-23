@@ -491,6 +491,13 @@ class AppKit {
     return card(color: pal.surface, child: content);
   }
 
+  /// Black or white, whichever reads on [background]. Snackbars often carry a
+  /// semantic fill, so the label cannot assume the theme's text color.
+  static Color _inkOn(Color background) =>
+      ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? Colors.white
+      : Colors.black;
+
   // ---------------- SnackBar helpers ----------------
   static void showXp(
     BuildContext context,
@@ -500,14 +507,19 @@ class AppKit {
     VoidCallback? onUndo,
   }) {
     final pal = context.palette;
+    final fill = gained > 0 ? pal.success : pal.textSecondary;
+    final ink = _inkOn(fill);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(gained > 0 ? s.xpSnack(gained) : s.skippedSnack),
-        backgroundColor: gained > 0 ? pal.success : pal.textSecondary,
+        content: Text(
+          gained > 0 ? s.xpSnack(gained) : s.skippedSnack,
+          style: TextStyle(color: ink),
+        ),
+        backgroundColor: fill,
         action: onUndo != null
             ? SnackBarAction(
                 label: s.undoAction,
-                textColor: Colors.white,
+                textColor: ink,
                 onPressed: onUndo,
               )
             : null,
@@ -518,7 +530,7 @@ class AppKit {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.ac_unit, size: 16, color: Colors.white),
+              Icon(Icons.ac_unit, size: 16, color: _inkOn(pal.accent)),
               const SizedBox(width: sm),
               Expanded(child: Text(s.freezeUsed)),
             ],
@@ -541,6 +553,7 @@ class AppKit {
         SnackBar(
           content: Text(
             '${s.achievementSnack} ${a.emoji} ${localizedTitle(en: a.title, id: a.titleId, code: code)}',
+            style: TextStyle(color: _inkOn(pal.accent)),
           ),
           backgroundColor: pal.accent,
         ),
