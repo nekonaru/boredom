@@ -103,42 +103,32 @@ class StatsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.statsTitle,
-                        style: TextStyle(
-                          color: pal.textPrimary,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    AccessibleIconButton(
-                      onPressed: () async {
-                        final box = context.findRenderObject() as RenderBox?;
-                        final origin = box == null
-                            ? null
-                            : box.localToGlobal(Offset.zero) & box.size;
-                        final top = sortedCategories.first;
-                        await ShareCard.shareMonthly(
-                          missions: progress.totalMissionsCompleted,
-                          xp: progress.totalXp,
-                          streak: progress.streakDays,
-                          topCategory: top.labelFor(s.code),
-                          code: s.code,
-                          accent: pal.accent,
-                          palette: pal,
-                          background: pal.background,
-                          origin: origin,
-                        );
-                      },
-                      icon: Icons.ios_share,
-                      color: pal.textSecondary,
-                      tooltip: s.shareMonthly,
-                    ),
-                  ],
+                AppKit.pageHeader(
+                  context,
+                  title: s.statsTitle,
+                  trailing: AccessibleIconButton(
+                    onPressed: () async {
+                      final box = context.findRenderObject() as RenderBox?;
+                      final origin = box == null
+                          ? null
+                          : box.localToGlobal(Offset.zero) & box.size;
+                      final top = sortedCategories.first;
+                      await ShareCard.shareMonthly(
+                        missions: progress.totalMissionsCompleted,
+                        xp: progress.totalXp,
+                        streak: progress.streakDays,
+                        topCategory: top.labelFor(s.code),
+                        code: s.code,
+                        accent: pal.accent,
+                        palette: pal,
+                        background: pal.background,
+                        origin: origin,
+                      );
+                    },
+                    icon: Icons.ios_share,
+                    color: pal.textSecondary,
+                    tooltip: s.shareMonthly,
+                  ),
                 ),
                 const SizedBox(height: AppKit.xl),
                 Row(

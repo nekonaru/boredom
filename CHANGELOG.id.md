@@ -1,5 +1,24 @@
 # Changelog
 
+## v12.0.0
+
+Redesain visual menyeluruh: field guide menjadi jurnal lapangan editorial, dengan serif display, permukaan kertas berlapis, dock bawah kustom, dan motion yang tetap tenang.
+
+## Fitur baru
+
+- **Font display Fraunces.** Judul besar, judul halaman, angka hero, kartu misi, dan celebration kini memakai serif editorial yang dibundel; teks isi tetap memakai font UI yang ringkas.
+- **Dock bawah mengambang.** Navigation bar bawaan diganti satu strip kertas dengan indikator aksen yang bergeser, ikon yang membesar, dan label yang tetap terbaca pada skala teks besar.
+- **Hero dek misi.** Orb hero menjadi tumpukan kartu berlapis dengan tekstur titik ala buku lapangan, stempel dadu, dan feedback saat ditekan.
+
+## Peningkatan
+
+- **Palet lebih hangat dan dalam.** Ink, paper, dan raised paper disetel ulang di mode gelap, terang, dan hitam pekat, dan garis rambut diwarnai dari tinta agar tetap terlihat di mode terang.
+- **Bahasa bentuk lebih lembut.** Semua radius naik satu tingkat, dari chip sampai sheet, dan kartu terbaca sebagai lembar kertas, bukan kotak abu-abu datar.
+- **Satu suara editorial.** Header halaman, label bagian dengan garis aksen, zone, baris, chip, empty state, dan sheet kini memakai tata bahasa visual yang sama.
+- **Pindah tab lebih mulus.** Setiap tab tetap hidup saat berpindah, jadi posisi scroll bertahan, dan tab yang masuk memudar serta bergeser alih-alih me-remount seluruh stack.
+- **Motion yang terasa fisik.** Kurva ease-out kuat, feedback mengecil saat tombol isi ditekan, track XP beranimasi, dan hero yang masuk dengan memudar, semuanya tetap mengikuti pengaturan kurangi gerak.
+- **Onboarding didesain ulang.** Kartu ilustrasi berstempel, judul editorial, progres tersegmentasi, dan tombol utama bersama.
+
 ## v11.9.0
 
 Emoji dekoratif terakhir di chrome menjadi ikon, dan pembaca layar berhenti mengumumkan dekorasi.

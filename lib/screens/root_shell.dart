@@ -15,6 +15,7 @@ import 'collection_screen.dart';
 import 'profile_screen.dart';
 import '../widgets/kit.dart';
 import '../widgets/lazy_indexed_stack.dart';
+import '../widgets/nav_dock.dart';
 
 /// Bottom-nav shell. Tab switches cross-fade so the change feels smooth
 /// instead of an instant swap. A sixth Collection tab is optional and can be
@@ -113,7 +114,6 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
   @override
   Widget build(BuildContext context) {
     final s = context.str;
-    final pal = context.palette;
     final collection = context.select<BoredomProvider, bool>(
       (p) => p.showCollectionTab,
     );
@@ -126,16 +126,40 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
       (_) => const ProfileScreen(),
     ];
     final index = _index.clamp(0, screens.length - 1);
+    final pal = context.palette;
+    // Opaque, pre-blended wash: a semi-transparent gradient stop rendered
+    // stronger than its alpha on some backends, and this keeps the tint
+    // exactly 5 percent in every theme.
+    final wash = Color.alphaBlend(
+      pal.accent.withValues(alpha: 0.05),
+      pal.background,
+    );
     return Scaffold(
-      body: AppKit.pageDirectionalTransition(
-        key: ValueKey<int>(index),
-        forward: _forward,
-        child: LazyIndexedStack(index: index, builders: screens),
-        duration: AppKit.motion(context, const Duration(milliseconds: 240)),
+      body: DecoratedBox(
+        // A barely-there wash of the accent at the top: the page reads as
+        // lit paper instead of a flat fill, without a glow on any element.
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.topCenter,
+            radius: 1.4,
+            colors: [wash, pal.background],
+          ),
+        ),
+        child: _TabTransition(
+          index: index,
+          forward: _forward,
+          // The key resets the stack only when the destination list itself
+          // changes (the optional Collection tab), never on a normal switch.
+          child: LazyIndexedStack(
+            key: ValueKey<int>(screens.length),
+            index: index,
+            builders: screens,
+          ),
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppNavDock(
         selectedIndex: index,
-        onDestinationSelected: (i) {
+        onSelected: (i) {
           // A short selection click makes tab changes feel native, and it
           // honours the haptics setting like every other pulse.
           if (_index != i && context.read<BoredomProvider>().hapticsEnabled) {
@@ -146,45 +170,104 @@ class _RootShellState extends State<RootShell> with RestorationMixin {
             _setIndex(i);
           });
         },
-        backgroundColor: pal.surface,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        animationDuration: AppKit.motion(
-          context,
-          const Duration(milliseconds: 200),
-        ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
+        items: [
+          NavDockItem(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
             label: s.navHome,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history),
+          NavDockItem(
+            icon: Icons.history_outlined,
+            selectedIcon: Icons.history_rounded,
             label: s.navMissions,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart),
+          NavDockItem(
+            icon: Icons.bar_chart_outlined,
+            selectedIcon: Icons.bar_chart_rounded,
             label: s.navStats,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.emoji_events_outlined),
-            selectedIcon: const Icon(Icons.emoji_events),
+          NavDockItem(
+            icon: Icons.emoji_events_outlined,
+            selectedIcon: Icons.emoji_events_rounded,
             label: s.navAchievements,
           ),
           if (collection)
-            NavigationDestination(
-              icon: const Icon(Icons.collections_bookmark_outlined),
-              selectedIcon: const Icon(Icons.collections_bookmark),
+            NavDockItem(
+              icon: Icons.collections_bookmark_outlined,
+              selectedIcon: Icons.collections_bookmark_rounded,
               label: s.navCollection,
             ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
+          NavDockItem(
+            icon: Icons.person_outline,
+            selectedIcon: Icons.person_rounded,
             label: s.navProfile,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Directional fade for tab switches that keeps every tab alive.
+///
+/// The previous build wrapped the whole stack in an AnimatedSwitcher with a
+/// changing key, which remounted every screen on each switch and threw away
+/// scroll offsets and other state. This animates the stable stack instead:
+/// the incoming tab fades in and slides from the side it came from.
+class _TabTransition extends StatefulWidget {
+  final int index;
+  final bool forward;
+  final Widget child;
+
+  const _TabTransition({
+    required this.index,
+    required this.forward,
+    required this.child,
+  });
+
+  @override
+  State<_TabTransition> createState() => _TabTransitionState();
+}
+
+class _TabTransitionState extends State<_TabTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppKit.motionNormal,
+    value: 1,
+  );
+  late final Animation<double> _curved = CurvedAnimation(
+    parent: _controller,
+    curve: AppKit.easeOut,
+  );
+  double _direction = 1;
+
+  @override
+  void didUpdateWidget(covariant _TabTransition old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      _direction = widget.forward ? 1 : -1;
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.motionReduced) return widget.child;
+    return FadeTransition(
+      opacity: _curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: Offset(_direction * 0.03, 0),
+          end: Offset.zero,
+        ).animate(_curved),
+        child: widget.child,
       ),
     );
   }

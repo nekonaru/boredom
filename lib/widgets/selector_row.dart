@@ -43,7 +43,7 @@ class SelectorRow<T> extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 44,
+          height: 50,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: options.length,
@@ -51,25 +51,12 @@ class SelectorRow<T> extends StatelessWidget {
             itemBuilder: (context, index) {
               final opt = options[index];
               final isSelected = opt.value == selected;
-              return ChoiceChip(
-                label: Text('${opt.emoji}  ${opt.label}'),
-                selected: isSelected,
-                onSelected: (_) => onChanged(opt.value),
-                showCheckmark: false,
-                backgroundColor: pal.surface,
-                selectedColor: pal.accent,
-                labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : pal.textSecondary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppKit.fsBody,
-                ),
-                side: BorderSide(
-                  color: isSelected
-                      ? pal.accent
-                      : pal.textSecondary.withValues(alpha: 0.3),
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppKit.rMd),
+              return Center(
+                child: AppKit.chip(
+                  context,
+                  label: '${opt.emoji}  ${opt.label}',
+                  selected: isSelected,
+                  onTap: () => onChanged(opt.value),
                 ),
               );
             },
