@@ -1,5 +1,24 @@
 # Changelog
 
+## v12.0.0
+
+A full visual redesign: the field guide becomes an editorial field journal, with a display serif, layered paper surfaces, a custom bottom dock and motion that stays calm.
+
+## New features
+
+- **Fraunces display face.** Headlines, page titles, hero numbers, the mission card and celebrations now use a bundled editorial serif; body text keeps the compact UI face.
+- **Floating bottom dock.** The stock navigation bar is replaced by one paper strip with a sliding accent indicator, growing icons and labels that stay readable at large text scales.
+- **Mission deck hero.** The hero orb becomes a layered card deck with a dotted field texture, a die stamp and press feedback.
+
+## Improvements
+
+- **Warmer, deeper palette.** Ink, paper and raised paper are retuned in dark, light and true black, and the hairline is tinted from the ink so it stays visible in light mode.
+- **Softer shape language.** Every radius steps up, from chips to sheets, and cards read as paper slips instead of flat gray boxes.
+- **One editorial voice.** Page headers, section labels with an accent tick and rule, zones, rows, chips, empty states and sheets now share the same visual grammar.
+- **Smoother tabs.** Switching tabs keeps each tab alive, so scroll positions survive, and the incoming tab fades and slides in instead of remounting the whole stack.
+- **Motion that feels physical.** Strong ease-out curves, press-scale feedback on filled buttons, an animated XP track and a fading hero entrance, all still routed through the reduce-motion setting.
+- **Redesigned onboarding.** A stamped illustration card, an editorial title, segmented progress and the shared primary button.
+
 ## v11.9.0
 
 The last decorative emoji in chrome become icons, and screen readers stop announcing decoration.
