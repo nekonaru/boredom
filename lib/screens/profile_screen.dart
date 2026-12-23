@@ -68,14 +68,7 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                s.profileTitle,
-                style: TextStyle(
-                  color: pal.textPrimary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              AppKit.pageHeader(context, title: s.profileTitle),
               const SizedBox(height: AppKit.xl),
               AppKit.card(
                 color: pal.surface,

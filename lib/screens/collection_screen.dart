@@ -29,6 +29,8 @@ class CollectionScreen extends StatelessWidget {
     final selectedPackId = provider.selectedPackId;
 
     return Scaffold(
+      // Transparent so the shell's accent wash shows through on this tab.
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: AppKit.contentWidth(
           child: ListView(
@@ -39,15 +41,10 @@ class CollectionScreen extends StatelessWidget {
               AppKit.xxl,
             ),
             children: [
-              AppKit.sectionHeader(context, s, title: s.collectionTitle),
-              const SizedBox(height: AppKit.sm),
-              Text(
-                s.collectionDesc,
-                style: TextStyle(
-                  color: pal.textSecondary,
-                  fontSize: AppKit.fsBody,
-                  height: 1.5,
-                ),
+              AppKit.pageHeader(
+                context,
+                title: s.collectionTitle,
+                subtitle: s.collectionDesc,
               ),
               const SizedBox(height: AppKit.xxl),
               AppKit.sectionHeader(context, s, title: s.navMissions),

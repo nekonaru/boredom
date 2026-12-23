@@ -328,13 +328,13 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
       constraints: const BoxConstraints(maxWidth: 340),
       decoration: BoxDecoration(
         color: pal.surfaceElevated,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(AppKit.rHero),
+        border: Border.all(color: accent.withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: 0.35),
+            color: accent.withValues(alpha: 0.25),
             blurRadius: 48,
-            spreadRadius: -10,
+            spreadRadius: -12,
           ),
         ],
       ),
@@ -343,27 +343,36 @@ class _CelebrationOverlayState extends State<_CelebrationOverlay>
         children: [
           // Decorative: the title and subtitle are the announcement.
           ExcludeSemantics(
-            child: Text(widget.emoji, style: const TextStyle(fontSize: 52)),
+            child: Container(
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent.withValues(alpha: 0.14),
+              ),
+              child: Text(widget.emoji, style: const TextStyle(fontSize: 36)),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppKit.lg),
           Text(
             widget.title,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              height: 1.25,
+            style: AppKit.displayStyle(
+              context,
+              size: AppKit.fsTitle,
+              height: 1.2,
+              letterSpacing: -0.3,
             ),
           ),
           if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppKit.sm),
             Text(
               widget.subtitle!,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: pal.textSecondary,
-                fontSize: 13,
+                fontSize: AppKit.fsBody,
                 height: 1.4,
               ),
             ),

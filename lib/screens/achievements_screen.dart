@@ -80,39 +80,30 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               ),
               sliver: SliverList.list(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          s.achievementsTitle,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: pal.textPrimary,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  AppKit.pageHeader(
+                    context,
+                    title: s.achievementsTitle,
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppKit.md,
+                        vertical: AppKit.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: pal.accent.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(AppKit.rPill),
+                        border: Border.all(
+                          color: pal.accent.withValues(alpha: 0.35),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppKit.sm,
-                          vertical: AppKit.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: pal.accent.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '$unlockedCount/${all.length}',
-                          style: TextStyle(
-                            color: pal.accentText,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
+                      child: Text(
+                        '$unlockedCount/${all.length}',
+                        style: TextStyle(
+                          color: pal.accentText,
+                          fontWeight: FontWeight.bold,
+                          fontSize: AppKit.fsCaption,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: AppKit.md),
                   AchievementFilters(

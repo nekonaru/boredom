@@ -193,12 +193,7 @@ class _MissionSheetState extends State<MissionSheet> {
                         Expanded(
                           child: Text(
                             s.missionNo(instance.missionNumber),
-                            style: TextStyle(
-                              color: pal.textSecondary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              letterSpacing: 1.2,
-                            ),
+                            style: AppKit.microLabel(context),
                           ),
                         ),
                         _ActionIcon(
@@ -291,19 +286,39 @@ class _MissionSheetState extends State<MissionSheet> {
                     ),
                     const SizedBox(height: AppKit.xl),
                     Center(
-                      child: Text(
-                        mission.emoji,
-                        style: const TextStyle(fontSize: 56),
+                      child: Container(
+                        width: 88,
+                        height: 88,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppKit.rHero),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              pal.accent.withValues(alpha: 0.26),
+                              pal.surfaceElevated,
+                            ],
+                          ),
+                          border: Border.all(
+                            color: pal.accent.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Text(
+                          mission.emoji,
+                          style: const TextStyle(fontSize: 44),
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppKit.md),
                     Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: pal.textPrimary,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
+                      style: AppKit.displayStyle(
+                        context,
+                        size: AppKit.fsHeadline,
+                        height: 1.1,
+                        letterSpacing: -0.6,
                       ),
                     ),
                     const SizedBox(height: AppKit.md),
@@ -312,7 +327,7 @@ class _MissionSheetState extends State<MissionSheet> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: pal.textSecondary,
-                        fontSize: 16,
+                        fontSize: AppKit.fsSubtitle,
                         height: 1.5,
                       ),
                     ),

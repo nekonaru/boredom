@@ -17,19 +17,66 @@ class AppKit {
   static const double xxl = 32.0;
 
   // ---------------- Border radius ----------------
-  static const double rSm = 10.0;
-  static const double rMd = 14.0;
-  static const double rLg = 16.0;
-  static const double rXl = 18.0;
-  static const double rPill = 28.0;
+  // v12 softens the whole app: one step larger everywhere, so surfaces read
+  // as paper slips rather than boxes. Pill is effectively a stadium.
+  static const double rSm = 12.0;
+  static const double rMd = 16.0;
+  static const double rLg = 20.0;
+  static const double rXl = 24.0;
+  static const double rHero = 28.0;
+  static const double rPill = 999.0;
 
-  // ---------------- Typography tokens (v5) ----------------
+  // ---------------- Typography tokens (v12) ----------------
+  /// Display face, bundled for the editorial voice. Only headlines, hero
+  /// numbers and page titles use it; anything the user reads for long stays
+  /// in the UI face.
+  static const String fontDisplay = 'Fraunces';
+
+  static const double fsMicro = 10.0;
   static const double fsCaption = 11.0;
   static const double fsBody = 13.0;
   static const double fsSubtitle = 16.0;
   static const double fsTitle = 20.0;
   static const double fsHeadline = 28.0;
   static const double fsDisplay = 34.0;
+  static const double fsHero = 44.0;
+
+  /// Display text: the serif face with a weight and optical size that match
+  /// the requested size, tight tracking and short leading. One helper keeps
+  /// every headline consistent instead of repeating variations everywhere.
+  static TextStyle displayStyle(
+    BuildContext context, {
+    double size = fsHeadline,
+    FontWeight weight = FontWeight.w600,
+    Color? color,
+    double height = 1.08,
+    double letterSpacing = -0.6,
+  }) {
+    final pal = context.palette;
+    return TextStyle(
+      fontFamily: fontDisplay,
+      fontSize: size,
+      fontWeight: weight,
+      fontVariations: [
+        FontVariation('wght', weight.value.toDouble()),
+        FontVariation('opsz', size),
+      ],
+      color: color ?? pal.textPrimary,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  /// Small uppercase label used above section groups and inside stamps.
+  static TextStyle microLabel(BuildContext context, {Color? color}) {
+    final pal = context.palette;
+    return TextStyle(
+      color: color ?? pal.textSecondary,
+      fontSize: fsCaption,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.4,
+    );
+  }
 
   /// Widest a page body gets. On a tablet the content stays a readable
   /// column instead of stretching edge to edge.
@@ -55,10 +102,10 @@ class AppKit {
   static const double borderOpacityLight = 0.08;
   static const double borderOpacityDark = 0.10;
 
-  // ---------------- Motion tokens (v5) ----------------
-  static const Duration motionFast = Duration(milliseconds: 150);
-  static const Duration motionNormal = Duration(milliseconds: 250);
-  static const Duration motionSlow = Duration(milliseconds: 400);
+  // ---------------- Motion tokens (v12) ----------------
+  static const Duration motionFast = Duration(milliseconds: 140);
+  static const Duration motionNormal = Duration(milliseconds: 240);
+  static const Duration motionSlow = Duration(milliseconds: 380);
 
   /// UI motion stays under 300ms. [motionSlow] is reserved for entrances and
   /// sheets. Reduced motion keeps the change legible but removes movement.
@@ -67,8 +114,12 @@ class AppKit {
     Duration duration = motionNormal,
   ]) => context.motionReduced ? motionFast : duration;
 
-  static Curve get easeOut => Curves.easeOutCubic;
-  static Curve get easeInOut => Curves.easeInOutCubic;
+  /// Strong ease-out: fast start, long settle. The default for anything
+  /// entering or reacting to a tap.
+  static Curve get easeOut => const Cubic(0.23, 1, 0.32, 1);
+
+  /// Strong ease-in-out for elements moving on screen.
+  static Curve get easeInOut => const Cubic(0.77, 0, 0.175, 1);
 
   /// Combines the system font scale with the in-app preference. Clamped so a
   /// huge system scale cannot push the layout past what the app supports.
@@ -83,8 +134,9 @@ class AppKit {
   }
 
   // ---------------- Cards ----------------
-  /// Plain surface card used everywhere. Defaults to a subtle border so
-  /// every card reads as a discrete surface in both dark and light themes.
+  /// Plain surface card used everywhere. The hairline is derived from the
+  /// card color, so it stays visible in light mode too, and dark paper gets a
+  /// whisper of a top highlight like light catching a page.
   static Widget card({
     Key? key,
     required Widget child,
@@ -93,18 +145,31 @@ class AppKit {
     EdgeInsetsGeometry? padding,
     Border? border,
   }) {
+    final base = color ?? const Color(0xFF1B1B23);
+    final light = base.computeLuminance() > 0.5;
+    final hairline = light
+        ? const Color(0xFF101015).withValues(alpha: 0.10)
+        : const Color(0xFFFFFFFF).withValues(alpha: 0.08);
     return Container(
       key: key,
       padding: padding,
       decoration: BoxDecoration(
         color: color,
+        gradient: light
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                    const Color(0xFFFFFFFF).withValues(alpha: 0.025),
+                    base,
+                  ),
+                  base,
+                ],
+              ),
         borderRadius: BorderRadius.circular(radius),
-        border:
-            border ??
-            Border.all(
-              color: const Color(0xFFFFFFFF).withValues(alpha: 0.06),
-              width: 1,
-            ),
+        border: border ?? Border.all(color: hairline, width: borderWidth),
       ),
       child: child,
     );
@@ -118,34 +183,54 @@ class AppKit {
     bool loading = false,
     Color? backgroundColor,
     double height = 56,
+    IconData? icon,
   }) {
     final pal = context.palette;
+    final enabled = onPressed != null && !loading;
+    final fill = backgroundColor ?? pal.accent;
+    final ink = backgroundColor != null ? Colors.white : pal.onAccent;
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: ElevatedButton(
-        onPressed: loading ? null : () => onPressed?.call(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? pal.accent,
-          // Computed, not hardcoded white: on a bright accent white fails.
-          foregroundColor: backgroundColor != null
-              ? Colors.white
-              : pal.onAccent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(rPill),
+      child: _AppPressable(
+        enabled: enabled,
+        child: ElevatedButton(
+          onPressed: enabled ? () => onPressed() : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: fill,
+            foregroundColor: ink,
+            disabledBackgroundColor: pal.emptyBar,
+            disabledForegroundColor: pal.textSecondary,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(rPill),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        child: loading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(Colors.white),
+          child: loading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation(ink),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18),
+                      const SizedBox(width: sm),
+                    ],
+                    Flexible(child: Text(label)),
+                  ],
                 ),
-              )
-            : Text(label),
+        ),
       ),
     );
   }
@@ -157,36 +242,57 @@ class AppKit {
     bool loading = false,
     Color? foregroundColor,
     double height = 56,
+    IconData? icon,
   }) {
     final pal = context.palette;
+    final ink = foregroundColor ?? pal.accentText;
+    final enabled = onPressed != null && !loading;
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: OutlinedButton(
-        onPressed: loading ? null : () => onPressed?.call(),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: foregroundColor ?? pal.accent,
-          side: BorderSide(color: foregroundColor ?? pal.accent),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(rPill),
+      child: _AppPressable(
+        enabled: enabled,
+        child: OutlinedButton(
+          onPressed: enabled ? () => onPressed() : null,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ink,
+            side: BorderSide(color: ink.withValues(alpha: 0.45)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(rPill),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        child: loading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(Colors.white),
+          child: loading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation(ink),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18),
+                      const SizedBox(width: sm),
+                    ],
+                    Flexible(child: Text(label)),
+                  ],
                 ),
-              )
-            : Text(label),
+        ),
       ),
     );
   }
 
   // ---------------- Section header ----------------
+  /// Small editorial label that opens a group: an accent tick, the title in
+  /// caps, and a hairline running to the edge of the column.
   static Widget sectionHeader(
     BuildContext context,
     AppStrings s, {
@@ -197,19 +303,26 @@ class AppKit {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Marked as a heading so screen reader users can jump between
-        // sections instead of reading everything linearly.
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.4,
+        Row(
+          children: [
+            Container(
+              width: 14,
+              height: 2,
+              decoration: BoxDecoration(
+                color: pal.accent,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
+            const SizedBox(width: sm),
+            // Marked as a heading so screen reader users can jump between
+            // sections instead of reading everything linearly.
+            Semantics(
+              header: true,
+              child: Text(title.toUpperCase(), style: microLabel(context)),
+            ),
+            const SizedBox(width: md),
+            Expanded(child: Container(height: 1, color: pal.hairline)),
+          ],
         ),
         if (subtitle != null) ...[
           const SizedBox(height: xs),
@@ -219,6 +332,59 @@ class AppKit {
               color: pal.textSecondary,
               fontSize: 12,
               height: 1.5,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Page title block: an optional micro stamp, the title in the display
+  /// face, and an optional supporting line. One shape for every tab so the
+  /// app reads as one document.
+  static Widget pageHeader(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    String? stamp,
+    Widget? trailing,
+  }) {
+    final pal = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (stamp != null) ...[
+          Text(stamp.toUpperCase(), style: microLabel(context)),
+          const SizedBox(height: sm),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: displayStyle(
+                    context,
+                    size: fsDisplay,
+                    height: 1.02,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: md), trailing],
+          ],
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: sm),
+          Text(
+            subtitle,
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: fsSubtitle,
+              height: 1.4,
             ),
           ),
         ],
@@ -236,21 +402,32 @@ class AppKit {
     final pal = context.palette;
     return card(
       color: pal.surface,
+      padding: const EdgeInsets.all(lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: pal.textSecondary),
-          const SizedBox(height: sm),
+          Icon(icon, size: 16, color: pal.accentText),
+          const SizedBox(height: md),
           Text(
             value,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: displayStyle(
+              context,
+              size: fsHeadline,
+              height: 1.0,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: xs),
-          Text(label, style: TextStyle(color: pal.textSecondary, fontSize: 12)),
+          Text(
+            label,
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: fsCaption,
+              height: 1.3,
+            ),
+          ),
         ],
       ),
     );
@@ -264,54 +441,54 @@ class AppKit {
     required String? subtitle,
     required bool value,
     required void Function()? onChanged,
+    bool bare = false,
   }) {
     final pal = context.palette;
-    return card(
-      color: pal.surface,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(rMd),
-        onTap: () => onChanged?.call(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: lg, vertical: md),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: pal.textSecondary),
-              const SizedBox(width: md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+    final content = InkWell(
+      borderRadius: BorderRadius.circular(rMd),
+      onTap: () => onChanged?.call(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: lg, vertical: md),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: pal.textSecondary),
+            const SizedBox(width: md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: pal.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: fsBody,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: xs),
                     Text(
-                      title,
+                      subtitle,
                       style: TextStyle(
-                        color: pal.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        color: pal.textSecondary,
+                        fontSize: fsCaption,
                       ),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: xs),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: pal.textSecondary,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              Switch(
-                value: value,
-                onChanged: (_) => onChanged?.call(),
-                activeThumbColor: pal.accent,
-              ),
-            ],
-          ),
+            ),
+            Switch(
+              value: value,
+              onChanged: (_) => onChanged?.call(),
+              activeThumbColor: pal.accent,
+            ),
+          ],
         ),
       ),
     );
+    if (bare) return content;
+    return card(color: pal.surface, child: content);
   }
 
   // ---------------- SnackBar helpers ----------------
@@ -373,7 +550,9 @@ class AppKit {
 
   // ---------------- New components (v5) ----------------
 
-  /// Selectable chip used for filters and one-of-many choices.
+  /// Selectable chip used for filters and one-of-many choices. Selection is a
+  /// solid accent fill with a computed label color, so it reads as pressed in
+  /// instead of merely tinted.
   static Widget chip(
     BuildContext context, {
     required String label,
@@ -394,13 +573,13 @@ class AppKit {
           padding: const EdgeInsets.symmetric(horizontal: md, vertical: sm),
           decoration: BoxDecoration(
             color: selected
-                ? pal.accent.withValues(alpha: 0.2)
-                : pal.emptyBar.withValues(alpha: 0.6),
+                ? pal.accent
+                : pal.surfaceElevated.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(rPill),
             border: Border.all(
               color: selected
                   ? pal.accent
-                  : pal.textSecondary.withValues(alpha: 0.25),
+                  : pal.textSecondary.withValues(alpha: 0.22),
             ),
           ),
           child: Row(
@@ -410,17 +589,19 @@ class AppKit {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? pal.accent : pal.textSecondary,
+                  color: selected ? pal.onAccent : pal.textSecondary,
                 ),
                 const SizedBox(width: xs),
               ],
-              Text(
-                label,
+              AnimatedDefaultTextStyle(
+                duration: motion(context),
+                curve: easeOut,
                 style: TextStyle(
-                  color: selected ? pal.accentText : pal.textSecondary,
+                  color: selected ? pal.onAccent : pal.textSecondary,
                   fontSize: fsBody,
                   fontWeight: FontWeight.w600,
                 ),
+                child: Text(label),
               ),
             ],
           ),
@@ -465,21 +646,14 @@ class AppKit {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: sm, bottom: sm),
-          child: Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: fsCaption,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-            ),
-          ),
+          padding: const EdgeInsets.only(left: xs, bottom: sm),
+          child: Text(title.toUpperCase(), style: microLabel(context)),
         ),
         Container(
           decoration: BoxDecoration(
             color: pal.surface,
             borderRadius: BorderRadius.circular(rLg),
+            border: Border.all(color: pal.hairline),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(rLg),
@@ -489,7 +663,10 @@ class AppKit {
                   if (i > 0)
                     Divider(
                       height: 1,
-                      color: pal.emptyBar.withValues(alpha: 0.6),
+                      thickness: 1,
+                      indent: lg,
+                      endIndent: lg,
+                      color: pal.hairline,
                     ),
                   children[i],
                 ],
@@ -501,8 +678,9 @@ class AppKit {
     );
   }
 
-  /// One row inside [zone]: a thin icon, a title, an optional subtitle and a
-  /// trailing widget. The whole row is tappable when [onTap] is set.
+  /// One row inside [zone]: a tile icon, a title, an optional subtitle and a
+  /// trailing widget. The whole row is tappable when [onTap] is set, and a
+  /// chevron hints at it when no trailing content is supplied.
   static Widget row({
     required BuildContext context,
     required IconData icon,
@@ -516,7 +694,16 @@ class AppKit {
       padding: const EdgeInsets.symmetric(horizontal: lg, vertical: md),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: pal.textSecondary),
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: pal.surfaceElevated.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(rSm),
+            ),
+            child: Icon(icon, size: 17, color: pal.textSecondary),
+          ),
           const SizedBox(width: md),
           Expanded(
             child: Column(
@@ -541,7 +728,14 @@ class AppKit {
               ],
             ),
           ),
-          ?trailing,
+          trailing ??
+              (onTap != null
+                  ? Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: pal.textSecondary.withValues(alpha: 0.6),
+                    )
+                  : const SizedBox.shrink()),
         ],
       ),
     );
@@ -569,17 +763,27 @@ class AppKit {
           // The emoji is an illustration; the title and subtitle carry the
           // meaning, so screen readers should not announce it.
           ExcludeSemantics(
-            child: Text(emoji, style: const TextStyle(fontSize: 40)),
+            child: Container(
+              width: 88,
+              height: 88,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    pal.accent.withValues(alpha: 0.22),
+                    pal.accent.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: Text(emoji, style: const TextStyle(fontSize: 40)),
+            ),
           ),
           const SizedBox(height: md),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: fsTitle,
-              fontWeight: FontWeight.bold,
-            ),
+            style: displayStyle(context, size: fsTitle, height: 1.15),
           ),
           const SizedBox(height: sm),
           Text(
@@ -596,8 +800,8 @@ class AppKit {
             OutlinedButton(
               onPressed: onAction,
               style: OutlinedButton.styleFrom(
-                foregroundColor: pal.accent,
-                side: BorderSide(color: pal.accent),
+                foregroundColor: pal.accentText,
+                side: BorderSide(color: pal.accentText.withValues(alpha: 0.45)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(rPill),
                 ),
@@ -617,17 +821,18 @@ class AppKit {
       decoration: BoxDecoration(
         color: pal.surfaceElevated,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(rXl)),
+        border: Border(top: BorderSide(color: pal.hairline)),
       ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: sm),
+            const SizedBox(height: md),
             Container(
-              width: 36,
+              width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: pal.emptyBar,
+                color: pal.textSecondary.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(rPill),
               ),
             ),
@@ -637,32 +842,69 @@ class AppKit {
       ),
     );
   }
+}
 
-  // ---------------- Animations ----------------
+/// One-shot entrance: fades and lifts its child into place when first built.
+/// No timers, so it settles immediately and never keeps a frame scheduled.
+class AppEntrance extends StatelessWidget {
+  final Widget child;
+  const AppEntrance({super.key, required this.child});
 
-  /// Directional slide + fade for tab switches. Moving right advances the
-  /// tab, moving left goes back, so the direction matches the gesture.
-  static Widget pageDirectionalTransition({
-    required Widget child,
-    required Key key,
-    required bool forward,
-    required Duration duration,
-  }) {
-    return AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: easeOut,
-      switchOutCurve: easeInOut,
-      transitionBuilder: (widget, animation) {
-        final direction = forward ? 1.0 : -1.0;
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: Offset(direction * 0.06, 0),
-            end: Offset.zero,
-          ).animate(animation),
-          child: FadeTransition(opacity: animation, child: widget),
-        );
-      },
-      child: KeyedSubtree(key: key, child: child),
+  @override
+  Widget build(BuildContext context) {
+    if (context.motionReduced) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppKit.motion(context, AppKit.motionSlow),
+      curve: AppKit.easeOut,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        // Keep the semantics tree during the fade so screen readers and
+        // tests see the content from the first frame.
+        alwaysIncludeSemantics: true,
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 10),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Press feedback for filled controls: scales down a touch while a finger is
+/// down and springs back on release. Uses a raw [Listener] so it composes with
+/// the button's own gesture instead of competing with it in the arena.
+class _AppPressable extends StatefulWidget {
+  final Widget child;
+  final bool enabled;
+
+  const _AppPressable({required this.child, this.enabled = true});
+
+  @override
+  State<_AppPressable> createState() => _AppPressableState();
+}
+
+class _AppPressableState extends State<_AppPressable> {
+  bool _pressed = false;
+
+  void _set(bool value) {
+    if (!widget.enabled || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: AppKit.motion(context, AppKit.motionFast),
+        curve: AppKit.easeOut,
+        child: widget.child,
+      ),
     );
   }
 }

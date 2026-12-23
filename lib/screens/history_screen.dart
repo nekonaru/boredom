@@ -123,34 +123,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               sliver: SliverList.list(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          s.missionsTitle,
-                          style: TextStyle(
-                            color: pal.textPrimary,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  AppKit.pageHeader(
+                    context,
+                    title: s.missionsTitle,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AccessibleIconButton(
+                          icon: Icons.menu_book_outlined,
+                          color: pal.textSecondary,
+                          tooltip: s.journalViewAll,
+                          onPressed: () => showJournalSheet(context),
                         ),
-                      ),
-                      AccessibleIconButton(
-                        icon: Icons.menu_book_outlined,
-                        color: pal.textSecondary,
-                        tooltip: s.journalViewAll,
-                        onPressed: () => showJournalSheet(context),
-                      ),
-                      AccessibleIconButton(
-                        icon: Icons.file_download_outlined,
-                        color: pal.textSecondary,
-                        tooltip: s.backupExport,
-                        onPressed: () async {
-                          final csv = CsvExport.buildCsv(history, code: s.code);
-                          await ShareCard.shareText(csv);
-                        },
-                      ),
-                    ],
+                        AccessibleIconButton(
+                          icon: Icons.file_download_outlined,
+                          color: pal.textSecondary,
+                          tooltip: s.backupExport,
+                          onPressed: () async {
+                            final csv = CsvExport.buildCsv(
+                              history,
+                              code: s.code,
+                            );
+                            await ShareCard.shareText(csv);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   const QuestChainSection(),

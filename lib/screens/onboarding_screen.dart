@@ -107,14 +107,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => _finish(context),
-                child: Text(
-                  s.onbSkip,
-                  style: TextStyle(color: pal.textSecondary),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppKit.xl,
+                AppKit.sm,
+                AppKit.md,
+                0,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: pal.accent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: AppKit.sm),
+                  Text(s.brand, style: AppKit.microLabel(context)),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => _finish(context),
+                    child: Text(
+                      s.onbSkip,
+                      style: TextStyle(color: pal.textSecondary),
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -129,39 +149,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : const SizedBox.shrink(),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _stepCount,
-                (i) => AnimatedContainer(
-                  duration: AppKit.motion(context),
-                  curve: AppKit.easeOut,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: i == _page ? 28 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.rectangle,
-                    borderRadius: BorderRadius.circular(6),
-                    color: i == _page
-                        ? pal.accent
-                        : pal.textSecondary.withValues(alpha: 0.4),
-                  ),
-                ),
+            // Segmented progress: the same shape language as the XP track.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppKit.xl),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _stepCount; i++)
+                    Expanded(
+                      child: AnimatedContainer(
+                        duration: AppKit.motion(context),
+                        curve: AppKit.easeOut,
+                        margin: EdgeInsets.only(
+                          right: i == _stepCount - 1 ? 0 : 6,
+                        ),
+                        height: 3,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppKit.rPill),
+                          color: i <= _page ? pal.accent : pal.emptyBar,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: AppKit.lg),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppKit.xl),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _canAdvance ? _next : null,
-                  style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor: pal.emptyBar,
-                  ),
-                  child: Text(last ? s.onbStart : s.onbNext),
-                ),
+              child: AppKit.primaryButton(
+                context: context,
+                label: last ? s.onbStart : s.onbNext,
+                onPressed: _canAdvance ? () async => _next() : null,
               ),
             ),
             const SizedBox(height: AppKit.xl),
@@ -194,7 +211,8 @@ class _OnboardingPage extends StatelessWidget {
   }
 }
 
-/// Shared layout: glowing emoji, title, body, then an interactive area.
+/// Shared layout: a stamped emoji card, an editorial title, body copy, then
+/// an interactive area.
 class _OnboardingFrame extends StatelessWidget {
   final String emoji;
   final String title;
@@ -210,50 +228,56 @@ class _OnboardingFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.palette;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: AppKit.xl),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(height: AppKit.lg),
-          Container(
-            width: 132,
-            height: 132,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  pal.accent.withValues(alpha: 0.26),
-                  pal.accent.withValues(alpha: 0),
-                ],
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: AppKit.xl),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: AppKit.xl),
+            Container(
+              width: 128,
+              height: 128,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppKit.rHero),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    pal.accent.withValues(alpha: 0.28),
+                    pal.surfaceElevated,
+                  ],
+                ),
+                border: Border.all(color: pal.accent.withValues(alpha: 0.3)),
+              ),
+              alignment: Alignment.center,
+              child: Text(emoji, style: const TextStyle(fontSize: 56)),
+            ),
+            const SizedBox(height: AppKit.xl),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppKit.displayStyle(
+                context,
+                size: AppKit.fsDisplay,
+                height: 1.05,
+                letterSpacing: -0.8,
               ),
             ),
-            alignment: Alignment.center,
-            child: Text(emoji, style: const TextStyle(fontSize: 64)),
-          ),
-          const SizedBox(height: AppKit.xl),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: AppKit.fsHeadline,
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: AppKit.md),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: pal.textSecondary,
+                fontSize: AppKit.fsSubtitle,
+                height: 1.55,
+              ),
             ),
-          ),
-          const SizedBox(height: AppKit.md),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: AppKit.fsSubtitle,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: AppKit.xl),
-          child,
-        ],
+            const SizedBox(height: AppKit.xl),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -316,16 +340,13 @@ class _OnboardingReminderStep extends StatelessWidget {
       emoji: '⏰',
       title: s.onbRemindTitle,
       body: s.onbRemindBody,
-      child: AppKit.card(
-        color: pal.surface,
-        child: AppKit.toggleRow(
-          context,
-          icon: Icons.notifications_outlined,
-          title: s.onbRemindToggle,
-          subtitle: null,
-          value: value,
-          onChanged: () => onChanged(!value),
-        ),
+      child: AppKit.toggleRow(
+        context,
+        icon: Icons.notifications_outlined,
+        title: s.onbRemindToggle,
+        subtitle: null,
+        value: value,
+        onChanged: () => onChanged(!value),
       ),
     );
   }

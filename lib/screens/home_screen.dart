@@ -100,6 +100,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Strips the closing period so the headline can end on an accent-colored
+  /// dot instead of a plain one.
+  static String _headlineLead(String headline) => headline.endsWith('.')
+      ? headline.substring(0, headline.length - 1)
+      : headline;
+
   Future<void> _openMicroAction(
     BuildContext context,
     AppStrings s,
@@ -391,19 +397,19 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: brand + quick find + streak chip.
+                // Header: brand mark + quick find.
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      s.brand,
-                      style: TextStyle(
-                        color: pal.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: pal.accent,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
+                    const SizedBox(width: AppKit.sm),
+                    Text(s.brand, style: AppKit.microLabel(context)),
                     const Spacer(),
                     AccessibleIconButton(
                       icon: Icons.search,
@@ -414,19 +420,32 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: AppKit.xl),
-                Text(
-                  s.headline,
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    height: 1.1,
+                Text.rich(
+                  TextSpan(
+                    style: AppKit.displayStyle(
+                      context,
+                      size: AppKit.fsHero,
+                      height: 1.02,
+                      letterSpacing: -1.2,
+                    ),
+                    children: [
+                      TextSpan(text: _headlineLead(s.headline)),
+                      if (s.headline.endsWith('.'))
+                        TextSpan(
+                          text: '.',
+                          style: TextStyle(color: pal.accent),
+                        ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppKit.xs),
+                const SizedBox(height: AppKit.sm),
                 Text(
                   s.subhead,
-                  style: TextStyle(color: pal.textSecondary, fontSize: 16),
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsSubtitle,
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: AppKit.xl),
                 XpBar(progress: progress),
@@ -468,7 +487,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
 
                 // The first minute: one clear action before anything else.
-                _MicroHero(onOpen: () => _openMicroAction(context, s, actions)),
+                AppEntrance(
+                  child: _MicroHero(
+                    onOpen: () => _openMicroAction(context, s, actions),
+                  ),
+                ),
                 Center(
                   child: TextButton.icon(
                     onPressed: () async {
@@ -768,6 +791,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               subtitle: s.quickWinsDesc,
                               value: quickWins,
                               onChanged: () => actions.setQuickWins(!quickWins),
+                              bare: true,
                             ),
                             const SizedBox(height: AppKit.lg),
                             AppKit.toggleRow(
@@ -778,6 +802,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               value: favoritesOnly,
                               onChanged: () =>
                                   actions.setFavoritesOnly(!favoritesOnly),
+                              bare: true,
                             ),
                             const SizedBox(height: AppKit.lg),
                             AppKit.toggleRow(
@@ -787,6 +812,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               subtitle: s.chaosDesc,
                               value: chaosMode,
                               onChanged: () => actions.setChaosMode(!chaosMode),
+                              bare: true,
                             ),
                             const SizedBox(height: AppKit.lg),
                           ],
@@ -800,8 +826,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   // already the invitation.
                   AppKit.primaryButton(
                     context: context,
-                    label:
-                        '${chaosMode ? '☢️ ' : '🎲 '}${chaosMode ? s.chaosButton : s.boredButton}',
+                    label: chaosMode ? s.chaosButton : s.boredButton,
+                    icon: chaosMode
+                        ? Icons.warning_amber_rounded
+                        : Icons.casino_outlined,
                     backgroundColor: chaosMode ? pal.danger : null,
                     onPressed: () async {
                       buzzIfEnabled(context);
@@ -1097,95 +1125,55 @@ class _MicroHero extends StatefulWidget {
 class _MicroHeroState extends State<_MicroHero> {
   bool _pressed = false;
 
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.str;
-    final pal = context.palette;
-    final scale = _pressed ? 0.97 : 1.0;
-    // The signature moment of the app: one big orb, not another card.
     return RepaintBoundary(
       child: Column(
         children: [
-          Semantics(
-            button: true,
-            // The orb announces its own visible promise. The action button
-            // below keeps the CTA label, so screen readers never hear the
-            // same label twice.
-            label: s.microHeroTitle,
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: widget.onOpen,
-              onTapDown: (_) => setState(() => _pressed = true),
-              onTapUp: (_) => setState(() => _pressed = false),
-              onTapCancel: () => setState(() => _pressed = false),
-              // One finite breath on arrival. A repeating ticker would never
-              // settle and would keep burning frames while Home is idle.
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: AppKit.motion(
-                  context,
-                  const Duration(milliseconds: 2400),
-                ),
-                curve: Curves.easeInOut,
-                builder: (context, t, child) {
-                  final breath = 1.0 + 0.02 * (t < 0.5 ? t * 2 : (1 - t) * 2);
-                  return Transform.scale(scale: scale * breath, child: child);
+          Padding(
+            padding: const EdgeInsets.only(top: AppKit.md),
+            child: Semantics(
+              button: true,
+              // The card announces its own visible promise. The action button
+              // below keeps the CTA label, so screen readers never hear the
+              // same label twice.
+              label: s.microHeroTitle,
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () {
+                  buzzIfEnabled(context);
+                  widget.onOpen();
                 },
-                child: Container(
-                  width: 196,
-                  height: 196,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        pal.accent,
-                        pal.accent.withValues(alpha: 0.55),
-                        pal.surface,
-                      ],
-                      stops: const [0.0, 0.72, 1.0],
-                    ),
-                    // No glow: a zero-offset colored halo is decoration, and
-                    // the radial gradient already carries the depth.
-                  ),
-                  alignment: Alignment.center,
-                  // The orb is a fixed graphic. Its text is decorative
-                  // because the same CTA exists as a fully scalable button
-                  // right below, so clamping here avoids an overflow at 2x
-                  // instead of growing the circle without bound.
-                  child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.3,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('🎲', style: TextStyle(fontSize: 40)),
-                        const SizedBox(height: AppKit.xs),
-                        Text(
-                          s.microHeroTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          s.microHeroSubtitle,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: AppKit.fsCaption,
-                          ),
-                        ),
-                      ],
-                    ),
+                onTapDown: (_) => _setPressed(true),
+                onTapUp: (_) => _setPressed(false),
+                onTapCancel: () => _setPressed(false),
+                child: AnimatedScale(
+                  scale: _pressed ? 0.98 : 1.0,
+                  duration: AppKit.motion(context, AppKit.motionFast),
+                  curve: AppKit.easeOut,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _backPaper(context, top: -10, inset: 16, alpha: 0.45),
+                      _backPaper(context, top: -5, inset: 8, alpha: 0.7),
+                      _frontCard(context, s),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: AppKit.lg),
+          const SizedBox(height: AppKit.xl),
           AppKit.primaryButton(
             context: context,
             label: s.microHeroButton,
+            icon: Icons.casino_outlined,
             onPressed: () async {
               widget.onOpen();
             },
@@ -1194,4 +1182,131 @@ class _MicroHeroState extends State<_MicroHero> {
       ),
     );
   }
+
+  /// A sheet of paper peeking above the front card, so the hero reads as a
+  /// small deck instead of one flat rectangle. Each sheet keeps a hint of the
+  /// accent so the layers stay distinguishable on a dark page.
+  Widget _backPaper(
+    BuildContext context, {
+    required double top,
+    required double inset,
+    required double alpha,
+  }) {
+    final pal = context.palette;
+    return Positioned(
+      top: top,
+      left: inset,
+      right: inset,
+      bottom: 8,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            pal.accent.withValues(alpha: 0.10 * alpha),
+            pal.surfaceElevated,
+          ),
+          borderRadius: BorderRadius.circular(AppKit.rHero),
+          border: Border.all(color: pal.hairline),
+        ),
+      ),
+    );
+  }
+
+  Widget _frontCard(BuildContext context, AppStrings s) {
+    final pal = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppKit.xl),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              pal.accent.withValues(alpha: 0.18),
+              pal.surfaceElevated,
+            ),
+            pal.surface,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(AppKit.rHero),
+        border: Border.all(color: pal.accent.withValues(alpha: 0.28)),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _DotGridPainter(
+                  color: pal.textPrimary.withValues(alpha: 0.05),
+                ),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: pal.accent,
+                      borderRadius: BorderRadius.circular(AppKit.rMd),
+                    ),
+                    child: Icon(
+                      Icons.casino_rounded,
+                      color: pal.onAccent,
+                      size: 24,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text('01', style: AppKit.microLabel(context)),
+                ],
+              ),
+              const SizedBox(height: AppKit.xl + AppKit.xs),
+              Text(
+                s.microHeroTitle,
+                style: AppKit.displayStyle(
+                  context,
+                  size: AppKit.fsDisplay,
+                  letterSpacing: -0.8,
+                ),
+              ),
+              const SizedBox(height: AppKit.xs),
+              Text(
+                s.microHeroSubtitle,
+                style: TextStyle(
+                  color: pal.textSecondary,
+                  fontSize: AppKit.fsBody,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Static dot grid used on the hero card: a field-notebook texture drawn once
+/// per repaint, so it costs nothing while scrolling.
+class _DotGridPainter extends CustomPainter {
+  final Color color;
+  const _DotGridPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    const gap = 14.0;
+    for (double y = 8; y < size.height; y += gap) {
+      for (double x = 8; x < size.width; x += gap) {
+        canvas.drawCircle(Offset(x, y), 1, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DotGridPainter old) => old.color != color;
 }
