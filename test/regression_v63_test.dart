@@ -7,6 +7,7 @@ import 'package:boredom/providers/boredom_provider.dart';
 import 'package:boredom/providers/language_provider.dart';
 import 'package:boredom/providers/theme_provider.dart';
 import 'package:boredom/screens/root_shell.dart';
+import 'package:boredom/widgets/nav_dock.dart';
 import 'package:boredom/services/app_navigator.dart';
 import 'package:boredom/services/internal_router.dart';
 import 'package:boredom/services/reminder_service.dart';
@@ -60,16 +61,14 @@ void main() {
         isNot(ReminderService.channelId('id')),
       );
       // Any unknown code falls back to the English channel.
-      expect(
-        ReminderService.channelId('xx'),
-        ReminderService.channelId('en'),
-      );
+      expect(ReminderService.channelId('xx'), ReminderService.channelId('en'));
     });
   });
 
   group('v6.3 shell', () {
-    testWidgets('applies a pending link on first frame and clears it',
-        (tester) async {
+    testWidgets('applies a pending link on first frame and clears it', (
+      tester,
+    ) async {
       final provider = BoredomProvider();
       await provider.init();
 
@@ -94,7 +93,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      final bar = tester.widget<AppNavDock>(find.byType(AppNavDock));
       expect(bar.selectedIndex, 2);
       expect(AppNavigator.link.value, isNull);
     });

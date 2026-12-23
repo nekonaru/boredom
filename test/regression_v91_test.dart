@@ -7,6 +7,7 @@ import 'package:boredom/providers/boredom_provider.dart';
 import 'package:boredom/providers/language_provider.dart';
 import 'package:boredom/providers/theme_provider.dart';
 import 'package:boredom/screens/root_shell.dart';
+import 'package:boredom/widgets/nav_dock.dart';
 import 'package:boredom/services/day_clock.dart';
 import 'package:boredom/services/storage_service.dart';
 
@@ -41,9 +42,7 @@ void main() {
 
   group('v9.1 restoration', () {
     testWidgets('the selected tab survives a process restart', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'boredom_onboarding_done': true,
-      });
+      SharedPreferences.setMockInitialValues({'boredom_onboarding_done': true});
       StorageService.instance.clearCache();
       final provider = BoredomProvider();
       await provider.init();
@@ -71,7 +70,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        tester.widget<AppNavDock>(find.byType(AppNavDock)).selectedIndex,
         2,
       );
 
@@ -80,7 +79,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        tester.widget<AppNavDock>(find.byType(AppNavDock)).selectedIndex,
         2,
       );
     });
