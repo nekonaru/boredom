@@ -152,10 +152,10 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
       children: [
         Text(
           s.microCheckinTitle,
-          style: TextStyle(
-            color: pal.textPrimary,
-            fontSize: AppKit.fsSubtitle,
-            fontWeight: FontWeight.bold,
+          style: AppKit.displayStyle(
+            context,
+            size: AppKit.fsTitle,
+            letterSpacing: -0.3,
           ),
         ),
         const SizedBox(height: AppKit.md),
@@ -220,10 +220,10 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
           child: Text(
             s.microReflectTitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: AppKit.fsSubtitle,
-              fontWeight: FontWeight.bold,
+            style: AppKit.displayStyle(
+              context,
+              size: AppKit.fsTitle,
+              letterSpacing: -0.3,
             ),
           ),
         ),
@@ -247,7 +247,6 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
             hintText: s.microReflectHint,
             counterText: '',
             isDense: true,
-            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: AppKit.lg),
@@ -285,10 +284,10 @@ class _MicroActionSheetState extends State<_MicroActionSheet> {
               code: s.code,
             ),
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: AppKit.fsSubtitle,
-              fontWeight: FontWeight.bold,
+            style: AppKit.displayStyle(
+              context,
+              size: AppKit.fsTitle,
+              letterSpacing: -0.3,
             ),
           ),
         ),

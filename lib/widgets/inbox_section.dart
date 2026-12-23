@@ -30,7 +30,10 @@ class _InboxSectionState extends State<InboxSection> {
       (p) => p.savedMissions,
     );
     final actions = context.read<BoredomProvider>();
-    final decks = <String>{'', ...saved.map((e) => e.deckId).where((d) => d.isNotEmpty)};
+    final decks = <String>{
+      '',
+      ...saved.map((e) => e.deckId).where((d) => d.isNotEmpty),
+    };
     if (!decks.contains(_deck)) _deck = '';
 
     final visible = saved.where((e) => e.deckId == _deck).toList()
@@ -56,14 +59,7 @@ class _InboxSectionState extends State<InboxSection> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                s.deckTitle,
-                style: TextStyle(
-                  color: pal.textSecondary,
-                  fontSize: AppKit.fsBody,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: Text(s.deckTitle, style: AppKit.microLabel(context)),
             ),
             if (_deck.isNotEmpty)
               AccessibleIconButton(
@@ -86,14 +82,17 @@ class _InboxSectionState extends State<InboxSection> {
                                 controller: controller,
                                 autofocus: true,
                                 style: TextStyle(
-                                    color: pal.textPrimary, fontSize: 14),
+                                  color: pal.textPrimary,
+                                  fontSize: 14,
+                                ),
                                 decoration: InputDecoration(
                                   labelText: s.deckRename,
                                   filled: true,
                                   fillColor: pal.surface,
                                   border: OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(AppKit.rMd),
+                                    borderRadius: BorderRadius.circular(
+                                      AppKit.rMd,
+                                    ),
                                     borderSide: BorderSide.none,
                                   ),
                                 ),
@@ -148,7 +147,10 @@ class _InboxSectionState extends State<InboxSection> {
         const SizedBox(height: AppKit.sm),
         Text(
           s.deckSavedCount(visible.length),
-          style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+          style: TextStyle(
+            color: pal.textSecondary,
+            fontSize: AppKit.fsCaption,
+          ),
         ),
         const SizedBox(height: AppKit.sm),
         if (visible.isEmpty)
@@ -199,7 +201,10 @@ class _InboxTile extends StatelessWidget {
                 children: [
                   Text(
                     localizedTitle(
-                        en: mission.title, id: mission.titleId, code: code),
+                      en: mission.title,
+                      id: mission.titleId,
+                      code: code,
+                    ),
                     style: TextStyle(
                       color: pal.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -208,7 +213,10 @@ class _InboxTile extends StatelessWidget {
                   ),
                   Text(
                     '+${mission.baseXp} XP',
-                    style: TextStyle(color: pal.textSecondary, fontSize: AppKit.fsCaption),
+                    style: TextStyle(
+                      color: pal.textSecondary,
+                      fontSize: AppKit.fsCaption,
+                    ),
                   ),
                 ],
               ),
@@ -233,9 +241,9 @@ class _InboxTile extends StatelessWidget {
                 final instance = await actions.restoreSavedMission(mission.id);
                 if (!context.mounted) return;
                 if (instance == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(s.inboxDone)),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(s.inboxDone)));
                   return;
                 }
                 await showMissionSheet(context);
@@ -246,9 +254,9 @@ class _InboxTile extends StatelessWidget {
               onPressed: () async {
                 await actions.removeSavedMission(mission.id);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(s.inboxDone)),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(s.inboxDone)));
                 }
               },
               icon: Icons.delete_outline,

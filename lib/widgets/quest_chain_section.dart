@@ -34,7 +34,7 @@ class QuestChainSection extends StatelessWidget {
       padding: const EdgeInsets.all(AppKit.lg),
       decoration: BoxDecoration(
         color: pal.surface,
-        borderRadius: BorderRadius.circular(AppKit.rXl),
+        borderRadius: BorderRadius.circular(AppKit.rLg),
         border: Border.all(color: pal.accent.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -43,7 +43,7 @@ class QuestChainSection extends StatelessWidget {
           Row(
             children: [
               Text(chain.emoji, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppKit.sm),
               Expanded(
                 child: Text(
                   localizedTitle(
@@ -51,10 +51,10 @@ class QuestChainSection extends StatelessWidget {
                     id: chain.titleId,
                     code: code,
                   ),
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+                  style: AppKit.displayStyle(
+                    context,
+                    size: AppKit.fsTitle,
+                    letterSpacing: -0.3,
                   ),
                 ),
               ),
@@ -268,81 +268,123 @@ class _NoActiveChain extends StatelessWidget {
     );
     final actions = context.read<BoredomProvider>();
 
-    return Container(
-      padding: const EdgeInsets.all(AppKit.lg),
-      decoration: BoxDecoration(
-        color: pal.surface,
-        borderRadius: BorderRadius.circular(AppKit.rXl),
-      ),
+    return AppKit.card(
+      color: pal.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '🧩 ${s.chainsTitle}',
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppKit.lg,
+              AppKit.lg,
+              AppKit.lg,
+              AppKit.sm,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            s.chainsDesc,
-            style: TextStyle(color: pal.textSecondary, fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-          ...chains.map(
-            (chain) => Padding(
-              padding: const EdgeInsets.only(bottom: AppKit.sm),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppKit.rMd),
-                onTap: () => actions.startChain(chain.id),
-                child: Container(
-                  padding: const EdgeInsets.all(AppKit.md),
-                  decoration: BoxDecoration(
-                    color: pal.surfaceElevated,
-                    borderRadius: BorderRadius.circular(AppKit.rMd),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(chain.emoji, style: const TextStyle(fontSize: 22)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              localizedTitle(
-                                en: chain.title,
-                                id: chain.titleId,
-                                code: code,
-                              ),
-                              style: TextStyle(
-                                color: pal.textPrimary,
-                                fontWeight: FontWeight.w600,
-                                fontSize: AppKit.fsBody,
-                              ),
-                            ),
-                            Text(
-                              s.chainStepsReward(
-                                chain.steps.length,
-                                chain.rewardXp,
-                              ),
-                              style: TextStyle(
-                                color: pal.textSecondary,
-                                fontSize: AppKit.fsCaption,
-                              ),
-                            ),
-                          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text('🧩', style: const TextStyle(fontSize: 18)),
+                    const SizedBox(width: AppKit.sm),
+                    Expanded(
+                      child: Text(
+                        s.chainsTitle,
+                        style: AppKit.displayStyle(
+                          context,
+                          size: AppKit.fsTitle,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      Icon(Icons.chevron_right, color: pal.textSecondary),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppKit.xs),
+                Text(
+                  s.chainsDesc,
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsCaption,
+                    height: 1.5,
                   ),
+                ),
+              ],
+            ),
+          ),
+          // Rows share the card surface and separate by hairlines, instead of
+          // each one being its own card inside a card.
+          for (var i = 0; i < chains.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: AppKit.lg,
+                endIndent: AppKit.lg,
+                color: pal.hairline,
+              ),
+            InkWell(
+              onTap: () => actions.startChain(chains[i].id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppKit.lg,
+                  vertical: AppKit.md,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: pal.surfaceElevated,
+                        borderRadius: BorderRadius.circular(AppKit.rSm),
+                      ),
+                      child: Text(
+                        chains[i].emoji,
+                        style: const TextStyle(fontSize: 20),
+                      ),
+                    ),
+                    const SizedBox(width: AppKit.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            localizedTitle(
+                              en: chains[i].title,
+                              id: chains[i].titleId,
+                              code: code,
+                            ),
+                            style: TextStyle(
+                              color: pal.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: AppKit.fsBody,
+                            ),
+                          ),
+                          Text(
+                            s.chainStepsReward(
+                              chains[i].steps.length,
+                              chains[i].rewardXp,
+                            ),
+                            style: TextStyle(
+                              color: pal.textSecondary,
+                              fontSize: AppKit.fsCaption,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: pal.textSecondary.withValues(alpha: 0.6),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
+          ],
+          const SizedBox(height: AppKit.sm),
         ],
       ),
     );

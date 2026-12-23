@@ -18,7 +18,6 @@ class WeeklyInsights extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.str;
-    final pal = context.palette;
     final code = s.code;
     final history = context.select<BoredomProvider, List<CompletedMission>>(
       (p) => p.history,
@@ -34,15 +33,8 @@ class WeeklyInsights extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          s.insightsTitle,
-          style: TextStyle(
-            color: pal.textSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
+        Text(s.insightsTitle, style: AppKit.microLabel(context)),
+        const SizedBox(height: AppKit.md),
         ...items.map((i) => _InsightTile(insight: i, code: code, s: s)),
         // The gap lives in here, not in the caller. Sibling SizedBoxes in
         // Home left ~56pt of dead space for exactly the new players this
@@ -67,63 +59,67 @@ class _InsightTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.palette;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: pal.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Text(insight.emoji, style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    insight.title(code),
-                    style: TextStyle(
-                      color: pal.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    insight.detail(code),
-                    style: TextStyle(
-                      color: pal.textSecondary,
-                      fontSize: 12,
-                      height: 1.3,
-                    ),
-                  ),
-                  if (insight.categoryName != null) ...[
-                    const SizedBox(height: AppKit.sm),
-                    TextButton(
-                      onPressed: () async {
-                        final provider = context.read<BoredomProvider>();
-                        final ok = await provider
-                            .rollFromCategory(insight.categoryName!);
-                        if (ok && context.mounted) {
-                          await showMissionSheet(context);
-                        }
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: pal.accentText,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(44, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(s.insightRollAction),
-                    ),
-                  ],
-                ],
-              ),
+      padding: const EdgeInsets.only(bottom: AppKit.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: pal.surfaceElevated,
+              borderRadius: BorderRadius.circular(AppKit.rSm),
             ),
-          ],
-        ),
+            child: Text(insight.emoji, style: const TextStyle(fontSize: 18)),
+          ),
+          const SizedBox(width: AppKit.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  insight.title(code),
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: AppKit.fsBody,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  insight.detail(code),
+                  style: TextStyle(
+                    color: pal.textSecondary,
+                    fontSize: AppKit.fsCaption,
+                    height: 1.35,
+                  ),
+                ),
+                if (insight.categoryName != null) ...[
+                  const SizedBox(height: AppKit.xs),
+                  TextButton(
+                    onPressed: () async {
+                      final provider = context.read<BoredomProvider>();
+                      final ok = await provider.rollFromCategory(
+                        insight.categoryName!,
+                      );
+                      if (ok && context.mounted) {
+                        await showMissionSheet(context);
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: pal.accentText,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(44, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(s.insightRollAction),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

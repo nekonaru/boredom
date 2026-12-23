@@ -7,11 +7,7 @@ import '../widgets/kit.dart';
 class FollowThroughRing extends StatelessWidget {
   final double? rate;
   final String label;
-  const FollowThroughRing({
-    super.key,
-    required this.rate,
-    required this.label,
-  });
+  const FollowThroughRing({super.key, required this.rate, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +23,10 @@ class FollowThroughRing extends StatelessWidget {
             height: 96,
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: value),
-              duration: AppKit.motion(context, const Duration(milliseconds: 700)),
+              duration: AppKit.motion(
+                context,
+                const Duration(milliseconds: 700),
+              ),
               curve: AppKit.easeOut,
               builder: (context, animated, _) => CustomPaint(
                 painter: _RingPainter(
@@ -37,13 +36,13 @@ class FollowThroughRing extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    rate == null
-                        ? '-'
-                        : '${(animated * 100).round()}%',
-                    style: TextStyle(
-                      color: pal.textPrimary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                    rate == null ? '-' : '${(animated * 100).round()}%',
+                    style: AppKit.displayStyle(
+                      context,
+                      size: AppKit.fsTitle,
+                      weight: FontWeight.w600,
+                      height: 1.0,
+                      letterSpacing: -0.3,
                     ),
                   ),
                 ),
@@ -54,7 +53,10 @@ class FollowThroughRing extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(color: pal.textSecondary, fontSize: 12),
+            style: TextStyle(
+              color: pal.textSecondary,
+              fontSize: AppKit.fsCaption,
+            ),
           ),
         ],
       ),
@@ -75,7 +77,8 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = 9.0;
-    final rect = Offset(stroke / 2, stroke / 2) &
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
     canvas.drawArc(
       rect,

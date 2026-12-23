@@ -119,22 +119,15 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.dailyPromptTitle,
-            style: TextStyle(
-              color: pal.textSecondary,
-              fontSize: AppKit.fsCaption,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.6,
-            ),
-          ),
+          Text(s.dailyPromptTitle, style: AppKit.microLabel(context)),
           const SizedBox(height: AppKit.xs),
           Text(
             localizedTitle(en: prompt.text, id: prompt.textId, code: s.code),
-            style: TextStyle(
-              color: pal.textPrimary,
-              fontSize: AppKit.fsBody,
-              fontWeight: FontWeight.w600,
+            style: AppKit.displayStyle(
+              context,
+              size: AppKit.fsTitle,
+              height: 1.2,
+              letterSpacing: -0.3,
             ),
           ),
           const SizedBox(height: AppKit.sm),
@@ -142,11 +135,7 @@ class _DailyPromptCardState extends State<DailyPromptCard> {
             controller: _controller,
             maxLines: 2,
             maxLength: 200,
-            decoration: const InputDecoration(
-              isDense: true,
-              border: OutlineInputBorder(),
-              counterText: '',
-            ),
+            decoration: const InputDecoration(isDense: true, counterText: ''),
           ),
           const SizedBox(height: AppKit.sm),
           Align(

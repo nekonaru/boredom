@@ -23,25 +23,27 @@ class WeeklyChallengeCard extends StatelessWidget {
     final challenge = WeeklyChallenge.forDate(DateTime.now());
     final actions = context.read<BoredomProvider>();
     return AppKit.card(
-      color: pal.surfaceElevated,
+      color: pal.accent.withValues(alpha: 0.08),
+      border: Border.all(color: pal.accent.withValues(alpha: 0.22)),
       padding: const EdgeInsets.all(AppKit.lg),
       child: Row(
         children: [
-          Text(challenge.emoji, style: const TextStyle(fontSize: 30)),
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: pal.accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppKit.rSm),
+            ),
+            child: Text(challenge.emoji, style: const TextStyle(fontSize: 22)),
+          ),
           const SizedBox(width: AppKit.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  s.weeklyChallengeTitle,
-                  style: TextStyle(
-                    color: pal.textSecondary,
-                    fontSize: AppKit.fsCaption,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
+                Text(s.weeklyChallengeTitle, style: AppKit.microLabel(context)),
                 const SizedBox(height: AppKit.xs),
                 Text(
                   localizedTitle(
@@ -49,15 +51,17 @@ class WeeklyChallengeCard extends StatelessWidget {
                     id: challenge.titleId,
                     code: s.code,
                   ),
-                  style: TextStyle(
-                    color: pal.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                  style: AppKit.displayStyle(
+                    context,
+                    size: AppKit.fsSubtitle,
+                    weight: FontWeight.w600,
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: AppKit.sm),
           FilledButton(
             onPressed: () async {
               final ok = await actions.rollFromCategory(challenge.category);
@@ -70,7 +74,9 @@ class WeeklyChallengeCard extends StatelessWidget {
             },
             style: FilledButton.styleFrom(
               backgroundColor: pal.accent,
+              foregroundColor: pal.onAccent,
               minimumSize: const Size(64, 40),
+              padding: const EdgeInsets.symmetric(horizontal: AppKit.md),
             ),
             child: Text('+${challenge.rewardXp}'),
           ),
